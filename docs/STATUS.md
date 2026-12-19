@@ -25,6 +25,7 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 
 ## 마지막으로 멈춘 곳
 
+- 12/19 SHOP-01 섬 가게: 부두 옆 줄무늬 가판대(18,-5)에서 Space → 🐚 섬 가게. 가방 물건을 `price`만큼 조개로 팔고, 오늘의 물건 3개(서울 날짜마다 바뀜)를 2배 값에 산다 (`server/domain/shop.cjs`, `client/shop/shop.js`, 화면 `docs/images/shop.png`·`shop-stall.png`). 다음: Gemini LAVA-01 패치.
 - 12/19 Gemini PET-01 용용이 패치 적용(충돌 없음): 주둥이·뿔·날개 퍼덕임·꼬리 흔들기·아기용 표정. 화면 확인 `docs/images/pet-dragon.png`.
 - 12/19 UI-02d 도감: 메뉴 → 📖 도감. 물고기 15·작물 5·요리 3·펫 4, 처음 찾은 날(서울 날짜) 저장, 모르는 건 ???+힌트 (`server/domain/dex.cjs`, `client/dex/dex.js`, `docs/images/dex.png`).
 - 12/19 Gemini CHAR-04 패치 적용(충돌 없음): 꾸익씨 크기 0.84, 외곽선·머리 볼륨·512px 얼굴·옷깃. 화면 확인 완료.

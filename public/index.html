@@ -97,7 +97,9 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <dialog id=bag aria-labelledby="bagTitle"></dialog>
 <dialog id=dex aria-labelledby="dexTitle"><div class="menu-head"><h2 id=dexTitle>📖 꾸익 도감</h2><button type=button class="menu-close" id=closeDex aria-label="도감 닫기">×</button></div><div id=dexBody><p>도감을 불러오는 중…</p></div></dialog>
 <style>#dex{width:min(520px,94vw);max-height:84vh;overflow:auto;border:none;border-radius:26px;padding:20px;background:#fff9e9;color:#374d45}#dex::backdrop{background:#132b385c}.dex-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.dex-tabs button{border:2px solid #efdcc3;border-radius:16px;padding:7px 11px;background:#fff}.dex-tabs button[aria-pressed=true]{background:#ffe29a}.dex-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dex-card{display:flex;flex-direction:column;gap:3px;padding:10px 8px;border-radius:14px;min-height:62px;font-size:13px}.dex-card.known{background:#fff;border:2px solid #cfe6c7}.dex-card.unknown{background:#efe8da;color:#8d826d;border:2px dashed #d9ccb2}.dex-card small{font-size:11px}@media(max-width:420px){.dex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
-<script src="src/client/bag/bag.js"></script><script src="src/client/dex/dex.js"></script>
+<dialog id=shop aria-labelledby="shopTitle"><div class="menu-head"><h2 id=shopTitle>🐚 섬 가게</h2><button type=button class="menu-close" id=closeShop aria-label="가게 닫기">×</button></div><div id=shopBody><p>가게 문 여는 중…</p></div></dialog>
+<style>#shop{width:min(460px,94vw);max-height:84vh;overflow:auto;border:none;border-radius:26px;padding:20px;background:#fff9e9;color:#374d45}#shop::backdrop{background:#132b385c}#shop h3{margin:14px 0 6px;font-size:15px}.shop-shells{margin:0;font-weight:700;color:#8a5a2b}.shop-row{display:flex;align-items:center;gap:6px;padding:8px 10px;margin:5px 0;border-radius:14px;background:#fff;border:2px solid #efdcc3}.shop-row span{flex:1}.shop-row button{border:none;border-radius:12px;padding:7px 10px;background:#ffe29a;font-weight:700}.shop-row button:disabled{opacity:.45}</style>
+<script src="src/client/bag/bag.js"></script><script src="src/client/dex/dex.js"></script><script src="src/client/shop/shop.js"></script>
 <style>
 .actor-panel{box-sizing:border-box;width:min(400px,92vw);max-width:92vw;max-height:84vh;max-height:84dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(12px,5vw,22px);border:0;border-radius:22px;background:#fff9e9;color:#354a42}
 .actor-panel h2,.actor-panel h3{margin:.35em 0;line-height:1.2}.actor-panel p{margin:.4em 0;line-height:1.45}
@@ -488,6 +490,13 @@ for(const y of [2.68,2.25]){
   flag.rotation.z=-Math.PI/2
 }
 const homeLandscape=HomeTerrain.build(T,s)
+// SHOP-01: a small shell stall with a striped awning (server shop.stall = 18,-5).
+{const stall=new T.Group(),wood=new T.MeshStandardMaterial({color:0xb7814f,roughness:.8})
+ const counter=new T.Mesh(new T.BoxGeometry(2.2,.9,.9),wood);counter.position.y=.45;stall.add(counter)
+ for(const sx of[-1,1])for(const sz of[-.4,.4]){const post=new T.Mesh(new T.CylinderGeometry(.06,.06,2.2,8),wood);post.position.set(sx,1.1,sz);stall.add(post)}
+ for(let i=0;i<5;i++){const stripe=new T.Mesh(new T.BoxGeometry(.48,.08,1.3),new T.MeshStandardMaterial({color:i%2?0xfff4e0:0x6ec3d4}));stripe.position.set(-.96+i*.48,2.22,0);stripe.rotation.x=-.12;stall.add(stripe)}
+ const shell=new T.Mesh(new T.SphereGeometry(.22,12,8),new T.MeshStandardMaterial({color:0xffb38a}));shell.scale.set(1,.55,1);shell.position.set(.5,.98,0);stall.add(shell)
+ stall.traverse(m=>{if(m.isMesh)m.castShadow=true});stall.position.set(18,HomeTerrain.heightAt?.(18,-6.3)||0,-6.3);stall.name='shopStall';s.add(stall)}
 // VIEW-02: expanded island trees fade when they sit between the follow camera and the player.
 for(const tree of homeLandscape.trees||[]){
  const parts=[],instances=[]
@@ -1324,6 +1333,7 @@ function useSeat(seat=seating()){
 }
 function context(){
 const seat=seating();if(seat)return seat.label
+if(!room&&near(18,-5)<2.6)return '섬 가게'
 const farming=farmChoice()
 if(farming)return farming[0]
 if(voyage.prompt())return voyage.prompt()
@@ -1344,6 +1354,7 @@ s.background=n?new T.Color(0x6b584f):null;s.fog=n?null:outdoorFog;plant.hidden=!
 me.p.position.set(x,0,z)}
 use.onclick=()=>{
 if(useSeat())return
+if(!room&&near(18,-5)<2.6){openShop();return}
 const farming=farmChoice();if(farming){if(farming[1]){goal=null;actions.push(farming[1])}else tell(farming[0]);return}
 if(voyage.useAction())return
 if(room&&near(0,-3)<1.25){voyage.rest();return}
@@ -1468,6 +1479,7 @@ if(peer?.greet&&peer.greet!==seenGreeting){seenGreeting=peer.greet;const pal=gua
 const landed=!!((bite||fishRhythm.reel)&&d.caught&&d.caught!==catchStamp);if(d.care)startCare(d.care);bite=d.bite;catchStamp=d.caught;fishRhythm={teases:d.teases,reel:d.reel};catchSpecies=d.expedition?.catch||0
 backpack.update(d)
 if(d.dex){dexView=d.dex;showDex()}
+shopState={shells:d.shells||0,stock:d.shop||shopState.stock,bag:d.bag||[]};if(shop.open)showShop()
 if(Array.isArray(d.closet)&&d.closet.join()!==myCloset.join())myCloset=d.closet
 if(dress.open)showCloset()
 showFarm(d.farm);myFarmMotion=d.farmMotion
@@ -1659,6 +1671,12 @@ function petsMet(){try{return JSON.parse(localStorage.petsMet||'[]')}catch{retur
 function showDex(){if(!dexView)return;const html=DexView.renderDex(dexView,dexTab,petsMet());if(html!==dexHtml){dexHtml=html;dexBody.innerHTML=html}}
 dexButton.onclick=()=>{menu.close();keys={};goal=null;localStorage.petsMet=JSON.stringify([...new Set([...petsMet(),...petParty])]);dex.showModal();showDex();wakeSync()}
 closeDex.onclick=()=>dex.close()
+// SHOP-01: the stall by the harbour. Selling pays shells; today's three cost shells (server checks).
+let shopState={shells:0,stock:[],bag:[]},shopHtml=''
+function showShop(){const html=ShopView.renderShop(shopState);if(html!==shopHtml){shopHtml=html;shopBody.innerHTML=html}}
+function openShop(){keys={};goal=null;shopHtml='';shop.showModal();showShop();wakeSync()}
+closeShop.onclick=()=>shop.close()
+shopBody.onclick=e=>{const act=e.target.closest?.('[data-act]')?.dataset.act;if(act){actions.push(act);wakeSync()}}
 dexBody.onclick=e=>{const tab=e.target.closest?.('[data-tab]')?.dataset.tab;if(tab){dexTab=tab;showDex()}}
 menu.addEventListener('click',e=>{if(e.target===menu)menu.close();else if(e.target.closest('button')&&e.target.id!=='soundToggle'&&e.target.id!=='seedButton'&&e.target.id!=='closeMenu')menu.close()})
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.isComposing&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.isContentEditable&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){e.preventDefault();if(menu.open)menu.close();else{goal=null;menu.showModal()}}})
@@ -1669,7 +1687,7 @@ let last=0
 function frame(t){
 let dt=Math.min(.1,(t-last)/1000);let step=Math.min(.2,(t-last)*.005);last=t
 let dx=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dz=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0)
-if(voyage.locked()||bag.open||menu.open||picnic?.seat||voyage.seated||voyage.sailing()||voyage.resting||journal.open||care.open||crewPanel.open||dex.open){goal=null;dx=dz=0}
+if(voyage.locked()||bag.open||menu.open||picnic?.seat||voyage.seated||voyage.sailing()||voyage.resting||journal.open||care.open||crewPanel.open||dex.open||shop.open){goal=null;dx=dz=0}
 if(dx||dz)goal=null
 if(goal){dx=goal.x-x;dz=goal.z-z;if(Math.hypot(dx,dz)<.06)goal=null}
 let l=Math.hypot(dx,dz),v=Math.min(1,step/(l||1))
