@@ -356,7 +356,7 @@
         const steps=Math.max(6,Math.round(t.h/.16)),run=(b-a)/steps,rise=(y1-y0)/steps
         const stairs=new T.InstancedMesh(new T.BoxGeometry(1,1,1),material(0xffffff),steps)
         stairs.name=t.id+'-stairs-'+name;stairs.castShadow=stairs.receiveShadow=true
-        const stoneTones=[0xb9a78c,0xa8957a,0xc4b398,0x9d8a70]
+        const stoneTones=[0xb3a38a,0xad9c82,0xb8a88f,0xa99880]
         for(let i=0;i<steps;i++){
           const top=Math.max(y0,y1)===y1?y0+rise*(i+1):y0+rise*i,h=top+.25
           stairs.setMatrixAt(i,new T.Matrix4().makeScale(Math.abs(run)+.02,h,2*k-.08).setPosition(a+run*(i+.5),top-h/2+.012,z))
@@ -366,8 +366,8 @@
         const edge=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),material(0x9c907f),steps*2)
         edge.name=t.id+'-stair-stones-'+name;edge.castShadow=true
         for(let i=0;i<steps*2;i++){
-          const side=i%2?1:-1,u=(Math.floor(i/2)+.5)/steps,y=y0+(y1-y0)*u,size=.17+((i*37)%5)*.025
-          edge.setMatrixAt(i,new T.Matrix4().compose(new T.Vector3(a+(b-a)*u,y+.06,z+side*(k+.05)),
+          const side=i%2?1:-1,u=(Math.floor(i/2)+.5)/steps,y=y0+(y1-y0)*u,size=.11+((i*37)%5)*.018
+          edge.setMatrixAt(i,new T.Matrix4().compose(new T.Vector3(a+(b-a)*u,y+.02,z+side*(k+.08)),
             new T.Quaternion().setFromEuler(new T.Euler(i*.7,i*1.3,0)),new T.Vector3(size*1.2,size,size)))
         }
         group.add(edge)

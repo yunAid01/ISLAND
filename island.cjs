@@ -13,6 +13,7 @@ const assets = new Map([
   ['src/client/island-water.js', ['src/client/island-water.js', 'application/javascript;charset=utf-8']],
   ['src/client/home-districts.js', ['src/client/home-districts.js', 'application/javascript;charset=utf-8']],
   ['src/shared/home-terrain.js', ['src/shared/home-terrain.js', 'application/javascript;charset=utf-8']],
+  ['src/shared/outfit-code.js', ['src/shared/outfit-code.js', 'application/javascript;charset=utf-8']],
   ['src/shared/mist-terrain.js', ['src/shared/mist-terrain.js', 'application/javascript;charset=utf-8']],
   ['src/client/voyage.js', ['src/client/voyage.js', 'application/javascript;charset=utf-8']],
   ['src/client/gag/comic.js', ['src/client/gag/comic.js', 'application/javascript;charset=utf-8']],

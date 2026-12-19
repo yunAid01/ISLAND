@@ -1,4 +1,5 @@
 (function (root) {
+  const Outfit = typeof module === 'object' && module.exports ? require('../../shared/outfit-code.js') : root.OutfitCode;
   'use strict';
   const defaults = Object.freeze({
     yun: Object.freeze({look:'03001',suit:'81bdddfff3db00'}),
@@ -10,8 +11,18 @@
   const hairNames = ['가르마','둥근 단발','낮은 양갈래','동글 올림머리'];
   const hairColorNames = ['초코','밤색','금발','검정'];
   const shirtNames = ['하늘색','분홍색','노란색','연두색'];
-  const patternNames = ['단색','줄무늬','도트','체크','하트'];
-  const cutNames = ['티셔츠','원피스','목도리 세트'];
+  const patternNames = Outfit.patternNames;
+  const cutNames = Outfit.cutNames;
+  // One painter for every suit texture (꾸익씨 and the animal friends share it).
+  function paintSuit(g,code){
+    const pattern=+code[12];
+    g.fillStyle='#'+code.slice(0,6);g.fillRect(0,0,512,256);g.fillStyle='#'+code.slice(6,12);
+    if(pattern===1)for(let i=0;i<8;i++)g.fillRect(0,i*32,512,12);
+    if(pattern===2)for(let i=0;i<8;i++)for(let j=0;j<12;j++){g.beginPath();g.arc((j+(i%2)*.5)*512/12,16+i*32,8,0,Math.PI*2);g.fill();}
+    if(pattern===3){g.globalAlpha=.5;for(let i=0;i<16;i++){g.fillRect(0,i*16,512,8);g.fillRect(i*32,0,16,256)}g.globalAlpha=1}
+    if(pattern===4){g.font='bold 32px Arial';g.textAlign='center';for(let i=0;i<6;i++)for(let j=0;j<10;j++)g.fillText('♥',(j+(i%2)*.5)*51.2,32+i*42)}
+    if(pattern===5){for(let i=0;i<32;i++)g.fillRect(i*16+6,0,3,256);g.globalAlpha=.35;for(let i=0;i<32;i++)g.fillRect(i*16+13,0,1,256);g.globalAlpha=1}
+  }
   function createKkuikWardrobe(T, rig, profile, makeCanvas=()=>document.createElement('canvas')) {
     const park = profile === 'park';
     if (!defaults[profile]) throw new TypeError('Unknown profile');
@@ -71,6 +82,31 @@
     const knot=part(body,ribbonMat,.20,.62,.40,.10,.22,.08);knot.rotation.z=.30;
     const accentMat=new T.MeshStandardMaterial({roughness:.96});
     scarf.material=knot.material=accentMat;
+    // CHAR-02 pajama set: notched collar, chest pocket, buttons, long sleeves and trousers with piped cuffs.
+    // Built once and only shown/hidden, so changing clothes never adds meshes.
+    const pajama=new T.Group();pajama.name='wardrobe-pajama';body.add(pajama);
+    const buttonMat=new T.MeshStandardMaterial({color:0x111014,roughness:.5});
+    const collarParts=[];
+    for(const side of [-1,1]){
+      const lapel=part(pajama,coat.material,side*.13,.9,.31,.17,.06,.12);lapel.rotation.set(-.5,0,side*-.65);collarParts.push(lapel);
+      const piping=part(pajama,accentMat,side*.15,.885,.335,.15,.018,.11);piping.rotation.set(-.5,0,side*-.65);
+    }
+    collarParts[0].name='pajama-collar';
+    const pocket=part(pajama,coat.material,-.2,.69,.405,.11,.09,.025);pocket.name='pajama-pocket';
+    part(pajama,accentMat,-.2,.77,.415,.11,.016,.022);
+    for(const y of [.8,.67])part(pajama,buttonMat,0,y,.44,.028,.028,.014);
+    const limbs=[];
+    for(const arm of rig.arms||[]){
+      const j=Math.sign(arm.position.x);
+      const sleeve=part(arm,coat.material,j*.064,-.15,.045,.142,.21,.165);sleeve.name='pajama-sleeve';
+      const cuff=part(arm,accentMat,j*.064,-.33,.045,.13,.03,.152);cuff.name='pajama-cuff';
+      limbs.push(sleeve,cuff);
+    }
+    for(const leg of rig.legs||[]){
+      const trouser=part(leg,coat.material,0,-.11,.045,.19,.15,.232);trouser.name='pajama-trouser';
+      const cuff=part(leg,accentMat,0,-.235,.045,.175,.03,.215);cuff.name='pajama-cuff';
+      limbs.push(trouser,cuff);
+    }
     let lastSkin=-1,lastSuit=null;
     const texture=canvas=>{const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;return map};
     function drawFace(tone) {
@@ -102,16 +138,11 @@
     }
     function drawSuit(code) {
       const canvas=makeCanvas();canvas.width=512;canvas.height=256;
-      const g=canvas.getContext('2d'),base='#'+code.slice(0,6),accent='#'+code.slice(6,12),pattern=+code[12];
-      g.fillStyle=base;g.fillRect(0,0,512,256);g.fillStyle=accent;
-      if(pattern===1)for(let i=0;i<8;i++)g.fillRect(0,i*32,512,12);
-      if(pattern===2)for(let i=0;i<8;i++)for(let j=0;j<12;j++){g.beginPath();g.arc((j+(i%2)*.5)*512/12,16+i*32,8,0,Math.PI*2);g.fill();}
-      if(pattern===3){g.globalAlpha=.5;for(let i=0;i<16;i++){g.fillRect(0,i*16,512,8);g.fillRect(i*32,0,16,256)}g.globalAlpha=1}
-      if(pattern===4){g.font='bold 32px Arial';g.textAlign='center';for(let i=0;i<6;i++)for(let j=0;j<10;j++)g.fillText('♥',(j+(i%2)*.5)*51.2,32+i*42)}
+      paintSuit(canvas.getContext('2d'),code);
       return texture(canvas);
     }
     function style(look,suit) {
-      if(typeof look!=='string'||!/^\d{5}$/.test(look)||!/^[0-3]{4}[012]$/.test(look)||typeof suit!=='string'||!/^[a-f0-9]{12}[0-4][0-2]$/.test(suit))return false;
+      if(typeof look!=='string'||!/^\d{5}$/.test(look)||!/^[0-3]{4}[012]$/.test(look)||!Outfit.isSuit(suit))return false;
       const tone=+look[0];
       if(tone!==lastSkin){
         faceMat.map?.dispose();faceMat.map=drawFace(tone);faceMat.needsUpdate=true;
@@ -124,7 +155,8 @@
       if(suit!==lastSuit){
         coat.material.map?.dispose();coat.material.map=drawSuit(suit);coat.material.color.set(0xffffff);coat.material.needsUpdate=true;
         accentMat.color.set('#'+suit.slice(6,12));
-        skirt.visible=suit[13]==='1';scarf.visible=knot.visible=suit[13]==='2';lastSuit=suit;
+        skirt.visible=suit[13]==='1';scarf.visible=knot.visible=suit[13]==='2';
+        pajama.visible=suit[13]==='3';for(const p of limbs)p.visible=pajama.visible;lastSuit=suit;
       }
       return true;
     }
@@ -183,10 +215,10 @@
     actor.animate=(...args)=>{legacyAnimate(...args);followHead()};
     actor.express=(...args)=>{legacyExpress(...args);followHead()};
     return {wear(code){
-      if(typeof code!=='string'||!/^[a-f0-9]{12}[0-4][0-2]$/.test(code))return false;
+      if(!Outfit.isSuit(code))return false;
       suit=code;refresh();return true;
     }};
   }
-  const api={createKkuikWardrobe,attachPlayerWardrobe,defaults,hairNames,hairColorNames,shirtNames,patternNames,cutNames,tops};
+  const api={createKkuikWardrobe,attachPlayerWardrobe,defaults,hairNames,hairColorNames,shirtNames,patternNames,cutNames,tops,paintSuit,outfits:Outfit.outfits};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.KkuikWardrobe=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
