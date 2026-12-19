@@ -91,11 +91,13 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <dialog id="journal" aria-label="항해 수첩"></dialog>
 <script src="src/client/gag/comic.js"></script><script src="src/client/island-water.js"></script><script src="src/client/coast-beach.js"></script><script src="src/client/home-districts.js"></script><script src="src/shared/home-terrain.js"></script><script src="src/shared/mist-terrain.js"></script><script src="src/client/voyage.js"></script>
 <footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id=menuButton type=button aria-haspopup="dialog">☰ 메뉴<span class=keyHint> M</span></button></footer>
-<dialog id="menu" aria-labelledby="menuTitle"><div class="menu-head"><h2 id="menuTitle">🏝️ 꾸익 수첩</h2><button type="button" class="menu-close" id="closeMenu" aria-label="메뉴 닫기">×</button></div><div class="menu-grid"><button id="dressButton" type="button" onclick="menu.close();dress.showModal()">👕 옷장</button><button id="openCare" type="button" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" type="button" aria-haspopup="dialog">🧸 펫 친구들</button><button id="openJournal" type="button">⛵ 항해 수첩</button><button id="plant" type="button">🌼 꽃 심기</button><button id=seedButton type="button" hidden>🌱 씨앗</button><button id="love" type="button">♥ 하트</button><button id="viewToggle" type="button">🎥 시점</button><button id="zoomButton" type="button" onclick="mapCam.zoom=eyeCam.zoom=mapCam.zoom===1?1.65:1;mapCam.updateProjectionMatrix();eyeCam.updateProjectionMatrix();menu.close()">🔍 확대</button><button id="soundToggle" type="button">🔊 소리 켜짐</button></div><p class="menu-foot">메뉴 M · 가방 B · 닫기 Esc</p></dialog>
+<dialog id="menu" aria-labelledby="menuTitle"><div class="menu-head"><h2 id="menuTitle">🏝️ 꾸익 수첩</h2><button type="button" class="menu-close" id="closeMenu" aria-label="메뉴 닫기">×</button></div><div class="menu-grid"><button id="dressButton" type="button" onclick="menu.close();dress.showModal()">👕 옷장</button><button id="dexButton" type="button" aria-haspopup="dialog">📖 도감</button><button id="openCare" type="button" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" type="button" aria-haspopup="dialog">🧸 펫 친구들</button><button id="openJournal" type="button">⛵ 항해 수첩</button><button id="plant" type="button">🌼 꽃 심기</button><button id=seedButton type="button" hidden>🌱 씨앗</button><button id="love" type="button">♥ 하트</button><button id="viewToggle" type="button">🎥 시점</button><button id="zoomButton" type="button" onclick="mapCam.zoom=eyeCam.zoom=mapCam.zoom===1?1.65:1;mapCam.updateProjectionMatrix();eyeCam.updateProjectionMatrix();menu.close()">🔍 확대</button><button id="soundToggle" type="button">🔊 소리 켜짐</button></div><p class="menu-foot">메뉴 M · 가방 B · 닫기 Esc</p></dialog>
 <link rel="stylesheet" href="src/client/bag/bag.css"><link rel="stylesheet" href="src/client/menu/menu.css">
 <style>@media(pointer:coarse){.keyHint{display:none}footer button{min-height:44px}}</style>
 <dialog id=bag aria-labelledby="bagTitle"></dialog>
-<script src="src/client/bag/bag.js"></script>
+<dialog id=dex aria-labelledby="dexTitle"><div class="menu-head"><h2 id=dexTitle>📖 꾸익 도감</h2><button type=button class="menu-close" id=closeDex aria-label="도감 닫기">×</button></div><div id=dexBody><p>도감을 불러오는 중…</p></div></dialog>
+<style>#dex{width:min(520px,94vw);max-height:84vh;overflow:auto;border:none;border-radius:26px;padding:20px;background:#fff9e9;color:#374d45}#dex::backdrop{background:#132b385c}.dex-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.dex-tabs button{border:2px solid #efdcc3;border-radius:16px;padding:7px 11px;background:#fff}.dex-tabs button[aria-pressed=true]{background:#ffe29a}.dex-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dex-card{display:flex;flex-direction:column;gap:3px;padding:10px 8px;border-radius:14px;min-height:62px;font-size:13px}.dex-card.known{background:#fff;border:2px solid #cfe6c7}.dex-card.unknown{background:#efe8da;color:#8d826d;border:2px dashed #d9ccb2}.dex-card small{font-size:11px}@media(max-width:420px){.dex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<script src="src/client/bag/bag.js"></script><script src="src/client/dex/dex.js"></script>
 <style>
 .actor-panel{box-sizing:border-box;width:min(400px,92vw);max-width:92vw;max-height:84vh;max-height:84dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(12px,5vw,22px);border:0;border-radius:22px;background:#fff9e9;color:#354a42}
 .actor-panel h2,.actor-panel h3{margin:.35em 0;line-height:1.2}.actor-panel p{margin:.4em 0;line-height:1.45}
@@ -1442,7 +1444,7 @@ async function sync(){
 if(!profile||busy)return;
 busy=true
 let sent=outbox[0],a=actions.shift()
-try{let res=await fetch('sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,x,z,room,bench:voyage.seated,sitting:!!picnic?.seat,look,suits,tool,after,profile,join:!ready,flowerTag,say:sent?.text,nonce:sent?.nonce,action:a}),signal:AbortSignal.timeout(3500)})
+try{let res=await fetch('sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,x,z,room,bench:voyage.seated,sitting:!!picnic?.seat,look,suits,tool,after,profile,join:!ready,flowerTag,dexOpen:dex.open||undefined,say:sent?.text,nonce:sent?.nonce,action:a}),signal:AbortSignal.timeout(3500)})
 if(hostedGame && [401,403].includes(res.status)){profile=null;sessionStorage.removeItem(playerKey);location.replace('/');return}
 if(hostedGame && res.status===409){statusBox.textContent='다른 세션이 사용 중이에요. 잠시 후 다시 연결합니다.';return}
 if(res.status===409){picnic?.reset();profile=null;ready=false;peer=null;sessionStorage.removeItem(playerKey);entrance.show('이 프로필은 사용 중이에요. 다른 프로필을 골라 주세요.');return}
@@ -1465,6 +1467,7 @@ friendMotion.push(peer?.pet,received)
 if(peer?.greet&&peer.greet!==seenGreeting){seenGreeting=peer.greet;const pal=guards.find(g=>g.palId===peer.pal);if(pal)pal.joy=performance.now()+2100}
 const landed=!!((bite||fishRhythm.reel)&&d.caught&&d.caught!==catchStamp);if(d.care)startCare(d.care);bite=d.bite;catchStamp=d.caught;fishRhythm={teases:d.teases,reel:d.reel};catchSpecies=d.expedition?.catch||0
 backpack.update(d)
+if(d.dex){dexView=d.dex;showDex()}
 if(Array.isArray(d.closet)&&d.closet.join()!==myCloset.join())myCloset=d.closet
 if(dress.open)showCloset()
 showFarm(d.farm);myFarmMotion=d.farmMotion
@@ -1650,6 +1653,13 @@ syncSoundLabel()
 soundToggle.onclick=()=>{const next=!islandAudio.isMuted();islandAudio.setMuted(next);localStorage.soundMuted=next?'1':'0';syncSoundLabel();if(!next){islandAudio.unlock();islandAudio.pop('ui')}}
 menuButton.onclick=()=>{goal=null;islandAudio.pop('ui');if(!menu.open)menu.showModal()}
 closeMenu.onclick=()=>menu.close()
+// UI-02d: 도감. The server sends the dex view only while this dialog is open.
+let dexTab='fish',dexView=null,dexHtml=''
+function petsMet(){try{return JSON.parse(localStorage.petsMet||'[]')}catch{return []}}
+function showDex(){if(!dexView)return;const html=DexView.renderDex(dexView,dexTab,petsMet());if(html!==dexHtml){dexHtml=html;dexBody.innerHTML=html}}
+dexButton.onclick=()=>{menu.close();keys={};goal=null;localStorage.petsMet=JSON.stringify([...new Set([...petsMet(),...petParty])]);dex.showModal();showDex();wakeSync()}
+closeDex.onclick=()=>dex.close()
+dexBody.onclick=e=>{const tab=e.target.closest?.('[data-tab]')?.dataset.tab;if(tab){dexTab=tab;showDex()}}
 menu.addEventListener('click',e=>{if(e.target===menu)menu.close();else if(e.target.closest('button')&&e.target.id!=='soundToggle'&&e.target.id!=='seedButton'&&e.target.id!=='closeMenu')menu.close()})
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.isComposing&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.isContentEditable&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){e.preventDefault();if(menu.open)menu.close();else{goal=null;menu.showModal()}}})
 addEventListener('pointerdown',()=>islandAudio.unlock(),{once:true})
@@ -1659,7 +1669,7 @@ let last=0
 function frame(t){
 let dt=Math.min(.1,(t-last)/1000);let step=Math.min(.2,(t-last)*.005);last=t
 let dx=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dz=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0)
-if(voyage.locked()||bag.open||menu.open||picnic?.seat||voyage.seated||voyage.sailing()||voyage.resting||journal.open||care.open||crewPanel.open){goal=null;dx=dz=0}
+if(voyage.locked()||bag.open||menu.open||picnic?.seat||voyage.seated||voyage.sailing()||voyage.resting||journal.open||care.open||crewPanel.open||dex.open){goal=null;dx=dz=0}
 if(dx||dz)goal=null
 if(goal){dx=goal.x-x;dz=goal.z-z;if(Math.hypot(dx,dz)<.06)goal=null}
 let l=Math.hypot(dx,dz),v=Math.min(1,step/(l||1))

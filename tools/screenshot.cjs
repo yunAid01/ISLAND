@@ -39,7 +39,7 @@ const port = 38476;
     if (await pick.count()) await pick.first().click();
     await page.waitForTimeout(4000);
     // SHOT_OPEN=dress (or bag, menu…) opens that dialog before the spot shots.
-    if (process.env.SHOT_OPEN) { await page.evaluate(id => document.getElementById(id).showModal(), process.env.SHOT_OPEN); await page.waitForTimeout(600); }
+    if (process.env.SHOT_OPEN) { await page.evaluate(id => { const el = document.getElementById(id); el.showModal ? el.showModal() : el.click() }, process.env.SHOT_OPEN); await page.waitForTimeout(1200); }
     if (outfit) {
       await page.evaluate(name => { suits[0] = KkuikWardrobe.outfits[name]; saveStyles(); }, outfit);
       await page.waitForTimeout(800);

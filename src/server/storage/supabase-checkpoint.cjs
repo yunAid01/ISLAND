@@ -42,7 +42,7 @@ function cleanState(value) {
   const clean = { schemaVersion: 1, profiles: {}, flowers: [] };
   if(Object.hasOwn(value,'farm')){const farm=require('../domain/farm.cjs');if(!farm.loadable(value.farm))return null;clean.farm=farm.upgrade(value.farm);}
   for (const [id, player] of Object.entries(value.profiles)) {
-    if (!shape(player, playerFields, [...playerFields, 'voyage', 'crops', 'items', 'closet'])) return null;
+    if (!shape(player, playerFields, [...playerFields, 'voyage', 'crops', 'items', 'closet', 'dex'])) return null;
     const { snack, fish, harvest, full, look, suits } = player;
     if (![snack, fish, harvest, full].every(n => Number.isSafeInteger(n) && n >= 0) || full > 100
       || (look !== null && (typeof look !== 'string' || !/^[0-3]{4}[012]$/.test(look)))
@@ -52,6 +52,7 @@ function cleanState(value) {
     if(Object.hasOwn(player,'crops')){if(!Number.isSafeInteger(player.crops)||player.crops<0)return null;clean.profiles[id].crops=player.crops;}
     if(Object.hasOwn(player,'items')){if(!require('../../shared/items.js').valid(player.items))return null;clean.profiles[id].items={...player.items};}
     if(Object.hasOwn(player,'closet')){if(!require('../../shared/closet.js').valid(player.closet))return null;clean.profiles[id].closet=[...player.closet];}
+    if(Object.hasOwn(player,'dex')){if(!require('../domain/dex.cjs').valid(player.dex))return null;clean.profiles[id].dex={...player.dex};}
     if (Object.hasOwn(player,'voyage')) {
       const rules = require('../domain/voyage.cjs');
       if (!shape(player.voyage,Object.keys(rules.fresh())) || !rules.valid(player.voyage)) return null;

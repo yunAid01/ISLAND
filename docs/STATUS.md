@@ -25,6 +25,7 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 
 ## 마지막으로 멈춘 곳
 
+- 12/19 UI-02d 도감: 메뉴 → 📖 도감. 물고기 15·작물 5·요리 3·펫 4, 처음 찾은 날(서울 날짜) 저장, 모르는 건 ???+힌트 (`server/domain/dex.cjs`, `client/dex/dex.js`, `docs/images/dex.png`).
 - 12/19 Gemini CHAR-04 패치 적용(충돌 없음): 꾸익씨 크기 0.84, 외곽선·머리 볼륨·512px 얼굴·옷깃. 화면 확인 완료.
 - 12/19 UI-02c 옷장: 서버에 저장되는 내 옷장(최대 24벌, 처음 6벌), 나/내 복슬이 탭, 옷 카드 눌러 입기, ×로 빼기, "지금 옷을 옷장에 넣기" (`shared/closet.js`, `character/closet-view.js`, 화면 `docs/images/closet.png`).
 - 12/19 Gemini 2차 패치 적용: MOVE-01 겹침 방지(`character/separation.js`), UI-02b 아래 버튼 정리 + ☰ 메뉴(`menu/menu.css`). 패치 3(수확물 쓰기)은 이미 만든 `pantry.cjs`와 겹쳐서 빼고, 아이디어인 **친구에게 선물**(`gift:<id>`)만 옮겼다.
