@@ -25,6 +25,7 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 
 ## 마지막으로 멈춘 곳
 
+- 12/19 Gemini WORLD-RELIEF-01 패치 적용(다람쥐 섬과 겹친 곳 손으로 합침: 스크립트 목록, 몬스터 만들기 분기 둘 다 남김): 안개섬 달빛 신전, 원정 섬 3D 높낮이, 일반 몬스터 6종 3D·배회. 화면 `docs/images/mist-relief.png`. 다음: 바람 효과.
 - 12/19 Gemini DRAGON-SQUIRREL-01 패치 적용(스크립트 목록 충돌만 손으로 합침): 용용이 모양 다듬기 + 새 항해 섬 **다람쥐 섬(5번)**: 참나무 집·가을 마을·도토리 대왕, 물고기 3종(도감 18종), 장비 6번째 도토리 방패. 그에 맞춰 가방 아이템 `acorn-shield`(wear5)와 지도 항해 섬 5곳을 더했다. 화면 `docs/images/squirrel-island.png`.
 - 12/19 MAP-01 섬 지도: ☰ 메뉴 → 🗺️ 지도. "본섬 가까이"(두 집·광장·가게·부두·낚시 데크·사과밭·밭·서쪽 고원), "섬 전체"(서쪽 고원까지), "항해 지도"(부두에서 안개섬 1·아마존 강섬 2·얼음섬 3·용암섬 4로 가는 뱃길). 🔵 나, 🩷 여친(같은 섬일 때), 항해 섬에 있으면 "나 여기!". 땅 모양은 `HomeTerrain.walkable`로 그린다 (`client/map/island-map.js`, 화면 `docs/images/map-home.png`·`map-sea.png`).
 - 12/19 PET-02 여친 펫 보이기 + 펫끼리 놀기: 내가 고른 펫 친구들(`pets`)을 sync로 보내면 서버가 `Pets.normalize`로 거르고 상대 화면 `peer.pets`로 준다. 상대 곰돌이·토끼·용용이가 상대를 따라다니고, 둘이 5.5 안에 있으면 모든 펫이 둘 사이 가운데를 빙글빙글 쫓으며 깡충 뛴다(`client/character/pet-play.js`, 시간으로 정해서 따로 안 보냄). 화면 `docs/images/pets-together.png`. 다음: 섬 지도.
