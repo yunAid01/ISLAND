@@ -84,7 +84,18 @@ docs/BACKLOG.md 맨 위 카드 → 관련 코드·테스트 읽기 → (큰 작�
 실제 세이브, 초대 주소(비밀 키 포함), API 키·비밀번호, **실명·연락처·사는 곳**, 다른 게임 화면을 캡처한 레퍼런스 이미지.
 비밀은 Render 환경 변수에만. `npm run check`가 흔한 실수를 잡지만 커밋 전에 한 번 더 본다.
 
-## 8. 보고 형식 (작업이 끝날 때)
+## 8. 폴더 구조는 규칙이다
+
+초보자도 읽을 수 있게 유지한다. 쉬운 안내서는 `docs/START-HERE.md`.
+
+- 새 파일은 정해진 서랍에만: 화면 부품 `src/client/<기능>/`, 공용 지형 `src/shared/`, 규칙 `src/server/domain/`, 저장 `src/server/storage/`,
+  테스트 `tests/<unit|integration|scene>/<기능>.test.cjs`, 개발 도구 `tools/`, 문서 `docs/`, 스크린샷 `docs/images/`.
+- 맨 바깥(루트)에 새 파일·폴더를 만들지 않는다. 꼭 필요하면 이 표와 `tests/unit/repo-structure.test.cjs`를 같이 고친다.
+- 주요 폴더마다 `README.md`가 있다. 파일을 더하거나 옮기면 그 폴더 README 표도 같은 커밋에서 고친다.
+- 문서는 쉬운 말 먼저, 기술 용어는 뒤에. 표·이모지 제목으로 한눈에 보이게.
+- `tests/unit/repo-structure.test.cjs`가 위 규칙을 매번 검사한다.
+
+## 9. 보고 형식 (작업이 끝날 때)
 
 ```
 카드: <ID 제목>

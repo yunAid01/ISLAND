@@ -32,7 +32,7 @@ try {
   const pattern = new RegExp(`^tests/${layer ? layer + '/' : '(?:unit|integration|scene)/'}.+\\.test\\.(?:cjs|mjs|js)$`);
   const suites = paths.filter(f => pattern.test(f) && fs.existsSync(f)).sort();
   if (!suites.length) throw Error('No test suites found for ' + (layer || 'tests/'));
-  if (!layer) for (const required of ['tests/unit/profile.test.cjs', 'tests/unit/profile-access.test.cjs', 'tests/integration/auth-01.test.cjs']) {
+  if (!layer) for (const required of ['tests/unit/profile.test.cjs', 'tests/unit/profile-access.test.cjs', 'tests/integration/auth-01.test.cjs', 'tests/unit/repo-structure.test.cjs']) {
     if (!suites.includes(required)) throw Error('Release suite is missing: ' + required);
   }
   run(process.execPath, ['--test', '--test-reporter=dot', ...suites], { inherit: true });
