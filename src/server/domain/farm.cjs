@@ -1,4 +1,5 @@
 'use strict';
+const Items = require('../../shared/items.js');
 // FARM-02: shared 4×4 field in the south meadow. Each plot is [crop, stamp]:
 //   crop  -1 = empty, otherwise an index into `seeds`
 //   stamp  0 = empty, 1 = planted (needs water), >1 = time (ms) it is ready to pick
@@ -53,7 +54,8 @@ function act(plots, player, action, now) {
   }
   if (hit[1] === 'Pick' && !player.tool && plot[1] > 1 && plot[1] <= now) {
     plots[i] = [-1, 0];
-    player.crops = (player.crops || 0) + crops[kind].yield;
+    player.items ??= {};
+    if (!Items.add(player.items, kind, crops[kind].yield)) return null; // bag full: the crop stays ripe
     return { act: 'pick', crop: kind };
   }
   return null;

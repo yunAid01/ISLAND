@@ -87,18 +87,21 @@ test('authenticated sessions load bag assets and pick fruit independently', asyn
 test('동일한 재고를 반복 받으면 당근 DOM을 다시 쓰지 않고 변경된 수량만 반영한다', () => {
   const {nodes, bag} = session()
   const crop = nodes['.bag-crops'] ??= {}
-  let value = '0', writes = 0
+  let value = '없음', writes = 0
   Object.defineProperty(crop, 'textContent', {
     get: () => value,
     set: next => { value = String(next); writes++ }
   })
-  for (let i = 0; i < 100; i++) bag.update({snack:3,fish:0,crops:0})
+  const crops = list => ({snack:3,fish:0,bag:[{id:'hand',kind:'tool',n:undefined},...list]})
+  for (let i = 0; i < 100; i++) bag.update(crops([]))
   assert.equal(writes, 0)
-  bag.update({snack:3,fish:0,crops:2})
-  bag.update({snack:3,fish:0,crops:2})
-  assert.equal(value, '2')
+  // ITEM-01: crops are listed by kind from the server's `bag` view.
+  const two = crops([{id:'carrot',name:'당근',kind:'crop',n:2},{id:'tomato',name:'토마토',kind:'crop',n:1}])
+  bag.update(two)
+  bag.update(two)
+  assert.equal(value, '당근 2 · 토마토 1')
   assert.equal(writes, 1)
-  bag.update({snack:3,fish:0,crops:0})
-  assert.equal(value, '0')
+  bag.update(crops([]))
+  assert.equal(value, '없음')
   assert.equal(writes, 2)
 })

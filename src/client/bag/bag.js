@@ -29,7 +29,7 @@ function createBag(dialog, trigger, names, equip, stopMoving) {
     <div class="bag-grid">
       <div>${apple}사과 <b class="bag-apples">–</b></div>
       <div>${fish}물고기 <b class="bag-fish">–</b></div>
-      <div>🌱 수확물 <b class="bag-crops">0</b></div><div class="bag-empty" aria-hidden="true"></div>
+      <div>🌱 수확물 <b class="bag-crops">없음</b></div><div class="bag-empty" aria-hidden="true"></div>
     </div>
     <p>서쪽 사과밭 · 연못 옆 낚시 데크<br>꽃삽으로 심은 꽃에 물을 주면 자라요.<br>4 별사탕 검 · 5 새싹 창 · 0 빈손<br>사용 Space · 가방 B · 닫기 Esc</p>`
 
@@ -59,8 +59,10 @@ function createBag(dialog, trigger, names, equip, stopMoving) {
       buttons.forEach((button,i) => button.setAttribute('aria-pressed', String(i === tool)))
       find('.bag-equipped').textContent = names[tool] + ' 사용 중'
     },
-    update({snack, fish, crops=0}) {
-      if (cropCount && cropCount.textContent !== String(crops)) cropCount.textContent = String(crops)
+    // `bag` is the server's Items.view list (ITEM-01); crops are shown by kind.
+    update({snack, fish, bag = []}) {
+      const crops = bag.filter(item => item.kind === 'crop').map(item => item.name + ' ' + item.n).join(' · ') || '없음'
+      if (cropCount && cropCount.textContent !== crops) cropCount.textContent = crops
       if (apples.textContent !== String(snack)) apples.textContent = snack
       if (caught.textContent !== String(fish)) caught.textContent = fish
     }

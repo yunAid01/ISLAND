@@ -4,7 +4,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const farm = require('../../src/server/domain/farm.cjs');
 const H = require('../../src/shared/home-terrain.js');
-const player = (i, tool) => { const [x, z] = farm.field[i]; return { x, z, tool, room: 0, crops: 0 }; };
+const player = (i, tool) => { const [x, z] = farm.field[i]; return { x, z, tool, room: 0 }; };
 
 test('밭은 4×4=16칸, 평평하고 걸을 수 있는 남쪽 풀밭에 있다', () => {
   assert.equal(farm.field.length, 16);
@@ -38,7 +38,7 @@ test('고른 씨앗 심기 → 물주기 → 새싹·잎·열매 → 수확', ()
   a.tool = 0;
   assert.equal(farm.act(plots, a, 'farmPick5', 2000 + grow - 1), null, 'not yet');
   assert.deepEqual(farm.act(plots, a, 'farmPick5', 2000 + grow), { act: 'pick', crop: 'tomato' });
-  assert.equal(a.crops, farm.crops.tomato.yield);
+  assert.equal(a.items.tomato, farm.crops.tomato.yield);
   assert.equal(farm.stage(plots[5], 9e12), 'empty', 'never wilts, plot is free again');
 });
 
