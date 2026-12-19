@@ -90,8 +90,9 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 </style>
 <dialog id="journal" aria-label="항해 수첩"></dialog>
 <script src="src/client/gag/comic.js"></script><script src="src/client/island-water.js"></script><script src="src/client/coast-beach.js"></script><script src="src/client/home-districts.js"></script><script src="src/shared/home-terrain.js"></script><script src="src/shared/mist-terrain.js"></script><script src="src/client/voyage.js"></script>
-<footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id="openJournal">⛵ 항해 수첩</button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id="openCare" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" aria-haspopup="dialog">🧸 펫 친구들</button><button onclick="dress.showModal()">옷장</button><button id=plant>🌼 꽃 심기</button><button id=seedButton type=button hidden>🌱 씨앗</button><button id=love>♥</button><button id=viewToggle type=button>🎥 시점</button><button onclick="mapCam.zoom=eyeCam.zoom=mapCam.zoom===1?1.65:1;mapCam.updateProjectionMatrix();eyeCam.updateProjectionMatrix()">확대</button></footer>
-<link rel="stylesheet" href="src/client/bag/bag.css">
+<footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id=menuButton type=button aria-haspopup="dialog">☰ 메뉴<span class=keyHint> M</span></button></footer>
+<dialog id="menu" aria-labelledby="menuTitle"><div class="menu-head"><h2 id="menuTitle">🏝️ 꾸익 수첩</h2><button type="button" class="menu-close" id="closeMenu" aria-label="메뉴 닫기">×</button></div><div class="menu-grid"><button id="dressButton" type="button" onclick="menu.close();dress.showModal()">👕 옷장</button><button id="openCare" type="button" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" type="button" aria-haspopup="dialog">🧸 펫 친구들</button><button id="openJournal" type="button">⛵ 항해 수첩</button><button id="plant" type="button">🌼 꽃 심기</button><button id="seedButton" type="button" hidden>🌱 씨앗</button><button id="love" type="button">♥ 하트</button><button id="viewToggle" type="button">🎥 시점</button><button id="zoomButton" type="button" onclick="mapCam.zoom=eyeCam.zoom=mapCam.zoom===1?1.65:1;mapCam.updateProjectionMatrix();eyeCam.updateProjectionMatrix();menu.close()">🔍 확대</button><button id="soundToggle" type="button">🔊 소리 켜짐</button></div><p class="menu-foot">메뉴 M · 가방 B · 닫기 Esc</p></dialog>
+<link rel="stylesheet" href="src/client/bag/bag.css"><link rel="stylesheet" href="src/client/menu/menu.css">
 <style>@media(pointer:coarse){.keyHint{display:none}footer button{min-height:44px}}</style>
 <dialog id=bag aria-labelledby="bagTitle"></dialog>
 <script src="src/client/bag/bag.js"></script>
@@ -1626,6 +1627,13 @@ function lightHome(hour){
   }
 }
 const islandAudio=IslandAudio.createAudio({muted:localStorage.soundMuted==='1'})
+function syncSoundLabel(){soundToggle.textContent=islandAudio.isMuted()?'🔇 소리 꺼짐':'🔊 소리 켜짐'}
+syncSoundLabel()
+soundToggle.onclick=()=>{const next=!islandAudio.isMuted();islandAudio.setMuted(next);localStorage.soundMuted=next?'1':'0';syncSoundLabel();if(!next){islandAudio.unlock();islandAudio.pop('ui')}}
+menuButton.onclick=()=>{goal=null;islandAudio.pop('ui');if(!menu.open)menu.showModal()}
+closeMenu.onclick=()=>menu.close()
+menu.addEventListener('click',e=>{if(e.target===menu)menu.close();else if(e.target.closest('button')&&e.target.id!=='soundToggle'&&e.target.id!=='seedButton'&&e.target.id!=='closeMenu')menu.close()})
+addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.isComposing&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.isContentEditable&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){e.preventDefault();if(menu.open)menu.close();else{goal=null;menu.showModal()}}})
 addEventListener('pointerdown',()=>islandAudio.unlock(),{once:true})
 addEventListener('keydown',()=>islandAudio.unlock(),{once:true})
 let nextStepAt=0
@@ -1633,7 +1641,7 @@ let last=0
 function frame(t){
 let dt=Math.min(.1,(t-last)/1000);let step=Math.min(.2,(t-last)*.005);last=t
 let dx=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dz=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0)
-if(voyage.locked()||bag.open||picnic?.seat||voyage.seated||voyage.sailing()||voyage.resting||journal.open||care.open||crewPanel.open){goal=null;dx=dz=0}
+if(voyage.locked()||bag.open||menu.open||picnic?.seat||voyage.seated||voyage.sailing()||voyage.resting||journal.open||care.open||crewPanel.open){goal=null;dx=dz=0}
 if(dx||dz)goal=null
 if(goal){dx=goal.x-x;dz=goal.z-z;if(Math.hypot(dx,dz)<.06)goal=null}
 let l=Math.hypot(dx,dz),v=Math.min(1,step/(l||1))

@@ -25,6 +25,7 @@ const assets = new Map([
   ['src/client/gag/comic.js', ['src/client/gag/comic.js', 'application/javascript;charset=utf-8']],
   ['src/client/bag/bag.js', ['src/client/bag/bag.js', 'application/javascript;charset=utf-8']],
   ['src/client/bag/bag.css', ['src/client/bag/bag.css', 'text/css;charset=utf-8']],
+  ['src/client/menu/menu.css', ['src/client/menu/menu.css', 'text/css;charset=utf-8']],
   ['', ['public/index.html', 'text/html;charset=utf-8']],
   ['src/client/pet-motion.js', ['src/client/pet-motion.js', 'application/javascript;charset=utf-8']],
   ['src/client/character/wardrobe.js', ['src/client/character/wardrobe.js', 'application/javascript;charset=utf-8']],
