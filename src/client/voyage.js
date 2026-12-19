@@ -641,7 +641,19 @@ function buildVoyage(){
     const accent=[0,0xffdefa,0xbfea40,0xf7fbff,0xff723d,0xe08a3a][i]
     const R=radii[i]
     if(i===1)buildMistTerrain(g)
-    else g.add(cyl(color,14,-.48,0,R,.96,R+.5))
+    else{
+      const floor=cyl(color,14,-.48,0,R,.96,R+.5)
+      if(typeof Ground!=='undefined'&&typeof document!=='undefined'){
+        const bp=[null,null,
+          {base:'#6bc467',light:'#93dd7c',deep:'#49984c',warm:'#a7cf5e',blade:'#367c3c',bladeLight:'#b6ee8b',clover:'#5ca953'},
+          {base:'#c8ecfd',light:'#eefaff',deep:'#97d2f2',warm:'#daf4ff',blade:'#8bc8ec',bladeLight:'#ffffff',clover:'#a9dff8'},
+          {base:'#563e59',light:'#74536b',deep:'#3b2842',warm:'#855148',blade:'#312036',bladeLight:'#a6654f',clover:'#6b475d'},
+          {base:'#b9bf62',light:'#d7da7d',deep:'#8f9c49',warm:'#e0b85c',blade:'#6d7c38',bladeLight:'#ece592',clover:'#9fb053'}
+        ][i]
+        if(bp){floor.material.map=Ground.texture(T,'grass',{seed:40+i,size:256,repeat:[6,6],palette:bp});floor.material.color.setHex(0xffffff)}
+      }
+      g.add(floor)
+    }
     const palettes=[[],[0x97aaa2,0xb0b6a0],[0x75b765,0xf4da64],[0x93d2fa,0xf8ffff],[0x8c5d73,0xe88a51],[0xe08a3a,0xf2c14e]]
     for(let k=0;k<9;k++){
       const t=k*2.399,dist=3.9+(k%3)*2.2

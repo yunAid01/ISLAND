@@ -179,7 +179,7 @@ function fadeCanopies(px,pz,dt,hidden){
   }
  }
 }
-const ocean=cyl(0x258eb4,0,-.95,0,85,.2);const beach=cyl(0xffedbd,0,-.56,0,22.8,.75,23.25,160);cyl(0xa5da72,0,-.21,0,11.6,.42,12)
+const ocean=cyl(0x258eb4,0,-.95,0,85,.2);const beach=cyl(0xffedbd,0,-.56,0,22.8,.75,23.25,160);const legacyInnerLawn=cyl(0xa5da72,0,-.21,0,11.6,.42,12);legacyInnerLawn.name='legacy-inner-lawn';legacyInnerLawn.visible=false
 let seed=88,rand=()=>((seed=seed*16807%2147483647)/2147483647)
 for(let i=0;i<370;i++){let x=rand()*52-26,z=rand()*44-22;if(Math.hypot(x,z)>13)ball(0xa4f0ed,x,-.84,z,.12+rand()*.5,.014,.055);else if(Math.hypot(x,z)<11)ball(i%2?0xc8e87c:0x91cf68,x,.009,z,.12,.01,.06)}
 // Rounded leaf tiers share a single draw call, including the outer grove.
@@ -415,7 +415,7 @@ return {head,body,arms,legs,ears,faceMat,face,maps,animate,express,coat,p,shadow
 function tideLine(angle){
   return Math.sin(angle)**2*(.85*Math.sin(5*angle)+.7*Math.cos(3*angle)-.4)
 }
-const lawn=cyl(0x8dc878,0,-.23,0,22,.45,22.5,160);lawn.receiveShadow=true
+const lawn=cyl(0x8dc878,0,-.23,0,22,.45,22.5,160);lawn.receiveShadow=true;lawn.visible=false
 for(const surface of [beach,lawn]){
   surface.geometry=surface.geometry.clone()
   const pos=surface.geometry.attributes.position
