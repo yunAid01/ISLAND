@@ -47,7 +47,7 @@ function cleanState(value) {
     if (![snack, fish, harvest, full].every(n => Number.isSafeInteger(n) && n >= 0) || full > 100
       || (look !== null && (typeof look !== 'string' || !/^[0-3]{4}[012]$/.test(look)))
       || (suits !== null && (!dense(suits, 2) || suits.length !== 2 ||
-        !suits.every(s => typeof s === 'string' && /^[a-f0-9]{12}[0-4][0-2]$/.test(s))))) return null;
+        !suits.every(require('../../shared/outfit-code.js').isSuit)))) return null;
     clean.profiles[id] = { snack, fish, harvest, full, look, suits: suits === null ? null : [...suits] };
     if(Object.hasOwn(player,'crops')){if(!Number.isSafeInteger(player.crops)||player.crops<0)return null;clean.profiles[id].crops=player.crops;}
     if (Object.hasOwn(player,'voyage')) {

@@ -115,9 +115,9 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <form method="dialog"><button type="submit">닫기</button></form>
 </dialog>
 <style>#dress{margin:auto 2vw auto auto;width:min(300px,72vw);max-height:86vh;padding:18px;background:#fff9ee}#dress::backdrop{background:#35281418}#dress select{padding:6px;margin:3px;background:white;border:1px solid #dccab1}#dress input{width:63px;height:38px;border:0;vertical-align:middle;padding:0}#dress hr{border:1px solid #efdcc3}</style><dialog id=dress><strong>내 캐릭터</strong><div id=choices></div><hr><strong>옷 만들기</strong> <select id=targetSuit><option>나</option><option>내 복슬이</option></select><br>
-<select id=shapeType><option>티셔츠</option><option>원피스</option><option>목도리 세트</option></select><select id=printType><option>단색</option><option>줄무늬</option><option>도트</option><option>체크</option><option>하트</option></select><br>옷 <input id=cloth type=color> 무늬 <input id=accent type=color><br><button onclick="dress.close()">완료</button></dialog>
+<select id=shapeType><option>티셔츠</option><option>원피스</option><option>목도리 세트</option><option>잠옷</option></select><select id=printType><option>단색</option><option>줄무늬</option><option>도트</option><option>체크</option><option>하트</option><option>핀스트라이프</option></select><button id=pajamaWear type=button>🌙 줄무늬 잠옷</button><br>옷 <input id=cloth type=color> 무늬 <input id=accent type=color><br><button onclick="dress.close()">완료</button></dialog>
 <dialog id=invite><strong>같은 Wi-Fi에서 만나요</strong><p>상대방 기기의 브라우저에서 아래 주소를 열어 줘.</p><div id=links></div><p>주소는 둘만 공유해 줘. 서버를 끄면 가방과 섬이 초기화돼.</p><button onclick="invite.close()">닫기</button></dialog>
-<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="src/client/scenery/ground-texture.js"></script><script src="three.min.js"></script>
+<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/shared/outfit-code.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="src/client/scenery/ground-texture.js"></script><script src="three.min.js"></script>
 <script src="src/client/profile/profile.js"></script><script src="src/client/farm/sunflower.js"></script>
 <script>
 const T=THREE,s=new T.Scene(),cam=new T.OrthographicCamera(-10,10,10,-10,.1,120),r=new T.WebGLRenderer({antialias:true})
@@ -703,13 +703,9 @@ const defaultLook=slot=>KkuikWardrobe.defaults[slot?'park':'yun'].look
 const defaultSuits=slot=>[KkuikWardrobe.defaults[slot?'park':'yun'].suit,slot?'ff86acfff4d341':'60b4bcfff1b932']
 function wear(o,code){
 if(!code||o.fabric===code)return;o.fabric=code
-let base='#'+code.slice(0,6),trim='#'+code.slice(6,12),pattern=+code[12],cut=+code[13]
+let trim='#'+code.slice(6,12),cut=+code[13]
 let c=document.createElement('canvas');c.width=512;c.height=256
-let g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,256);g.fillStyle=trim
-if(pattern===1)for(let i=0;i<8;i++)g.fillRect(0,i*32,512,12)
-if(pattern===2)for(let i=0;i<8;i++)for(let j=0;j<12;j++){g.beginPath();g.arc((j+(i%2)*.5)*512/12,16+i*32,8,0,7);g.fill()}
-if(pattern===3){g.globalAlpha=.5;for(let i=0;i<16;i++){g.fillRect(i*32,0,16,256);g.fillRect(0,i*32,512,16)}g.globalAlpha=1}
-if(pattern===4){g.font='bold 32px Arial';g.textAlign='center';for(let i=0;i<6;i++)for(let j=0;j<10;j++)g.fillText('♥',(j+(i%2)*.5)*51.2,32+i*42)}
+let g=c.getContext('2d');KkuikWardrobe.paintSuit(g,code)
 g.fillRect(0,193,512,10)
 let mat=o.coat.material;mat.map?.dispose();mat.map=new T.CanvasTexture(c);mat.map.colorSpace=T.SRGBColorSpace;mat.color.set(0xffffff);mat.needsUpdate=true
 if(!o.skirt){
@@ -729,6 +725,8 @@ if(!suits)return
 let code=suits[targetSuit.selectedIndex]
 cloth.value='#'+code.slice(0,6);accent.value='#'+code.slice(6,12);printType.selectedIndex=+code[12];shapeType.selectedIndex=+code[13]}
 targetSuit.onchange=showStyle
+// CHAR-02: one tap puts the selected 꾸익씨/friend into the pinstripe pajama set.
+pajamaWear.onclick=()=>{if(!suits)return;suits[targetSuit.selectedIndex]=KkuikWardrobe.outfits.pajama;showStyle();saveStyles()}
 for(let field of [cloth,accent,printType,shapeType])field.oninput=()=>{
 if(!suits)return
 suits[targetSuit.selectedIndex]=cloth.value.slice(1)+accent.value.slice(1)+printType.selectedIndex+shapeType.selectedIndex;saveStyles()}

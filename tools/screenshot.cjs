@@ -1,6 +1,7 @@
 'use strict';
 // Render the real game in headless Chromium and save screenshots for review/docs.
-// Usage: node tools/screenshot.cjs [outDir=docs/images] [profile=0|1] [spots]
+// Usage: node tools/screenshot.cjs [outDir=docs/images] [profile=0|1] [spots] [outfit]
+//   outfit: a ready-made outfit name (e.g. pajama) put on the player before the shots.
 //   spots: comma list of name:x:z to teleport the player and capture, e.g. harbor:22:0,pond:14:-8
 //          or 'tour' for a fixed walk around the home island.
 // Starts the server in private mode on this machine only; nothing is saved (temp save dir).
@@ -12,6 +13,7 @@ const out = path.resolve(process.argv[2] || 'docs/images');
 const profile = Number(process.argv[3] || 0);
 const TOUR = 'plaza:0:1,south-beach:0:17,harbor:22:0,pond:13:-7,north:0:-12,east-coast:15:8,west-orchard:-14:2,west-highlands:-30:0,stairs:3:13,hills-northeast:33:-23,hills-south:-9:35';
 const spots = (process.argv[4] === 'tour' ? TOUR : process.argv[4] || '').split(',').filter(Boolean).map(s => { const [name, x, z] = s.split(':'); return { name, x: +x, z: +z }; });
+const outfit = process.argv[5] || '';
 const port = 38476;
 
 (async () => {
@@ -34,6 +36,10 @@ const port = 38476;
     const pick = buttons.filter({ hasText: profile ? '박꾸익' : '윤꾸익' });
     if (await pick.count()) await pick.first().click();
     await page.waitForTimeout(4000);
+    if (outfit) {
+      await page.evaluate(name => { suits[0] = KkuikWardrobe.outfits[name]; saveStyles(); }, outfit);
+      await page.waitForTimeout(800);
+    }
     await page.screenshot({ path: path.join(out, 'home-island.png') });
     for (const spot of spots) {
       // x and z are the game's own player position; the camera follows them.

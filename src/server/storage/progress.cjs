@@ -3,11 +3,12 @@ const voyage = require('../domain/voyage.cjs');
 const farm = require('../domain/farm.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
+const { isSuit } = require('../../shared/outfit-code.js');
 const { randomUUID } = require('node:crypto');
 
 const validLook = value => typeof value === 'string' && /^[0-3]{4}[012]$/.test(value);
 const validSuits = value => Array.isArray(value) && value.length === 2 &&
-  value.every(item => typeof item === 'string' && /^[a-f0-9]{12}[0-4][0-2]$/.test(item));
+  value.every(isSuit);
 
 function validPlayer(p) {
   return p && (p.crops===undefined || Number.isSafeInteger(p.crops)&&p.crops>=0) && (p.voyage === undefined || voyage.valid(p.voyage)) && [p.snack, p.fish, p.harvest, p.full].every(n => Number.isSafeInteger(n) && n >= 0)
