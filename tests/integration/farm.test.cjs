@@ -7,17 +7,17 @@ test('shared plot restores, grows and pays only one player',async t=>{
  fs.writeFileSync(path.join(dir,'island.json'),JSON.stringify({version:1,profiles:{},flowers:[{x:1,z:1,slot:0}]}));
  let state=openProgress(dir);
  const [x,z]=farm.field[0],a=player(x,z,2),b=player(x,z,3);
- assert.equal(farm.act(state.farm,a,'farmPlant0',1000),'plant');
+ assert.equal(farm.act(state.farm,a,'farmPlant0',1000).act,'plant');
  assert.equal(farm.act(state.farm,a,'farmPlant0',1001),null);
- assert.equal(farm.act(state.farm,b,'farmWater0',1100),'water');
+ assert.equal(farm.act(state.farm,b,'farmWater0',1100).act,'water');
  await state.save('yun',a);state=openProgress(dir);assert.equal(state.flowers.length,1);
- b.tool=0; const ready=1100+farm.growMs;
+ b.tool=0; const ready=1100+farm.crops.carrot.grow;
  assert.equal(farm.act(state.farm,b,'farmPick0',ready-1),null);
- assert.equal(farm.act(state.farm,b,'farmPick0',ready),'pick');
+ assert.equal(farm.act(state.farm,b,'farmPick0',ready).act,'pick');
  a.tool=0;assert.equal(farm.act(state.farm,a,'farmPick0',ready),null);
  await state.save('park',b);state=openProgress(dir);
- assert.equal(state.restore('park',ready).crops,1);assert.equal(state.restore('yun',ready).crops,0);
- assert.equal(state.farm[0],0);
+ assert.equal(state.restore('park',ready).crops,farm.crops.carrot.yield);assert.equal(state.restore('yun',ready).crops,0);
+ assert.deepEqual(state.farm[0],[-1,0]);
  assert.equal(farm.act(state.farm,player(x+2,z,2),'farmPlant0',ready),null);
 });
 
@@ -39,16 +39,16 @@ test('hosted fixture shares farm across restart and serializes simultaneous harv
   assert.equal(apple.farmMotion.kind,'apple');
   const planted=await send(request,'yun',yun,2,'farmPlant0');assert.equal(planted.farmMotion.kind,'plant');
   const watered=await send(request,'park',park,3,'farmWater0');assert.equal(watered.farmMotion.kind,'water');
-  assert.ok(watered.farm.plots[0]>watered.now);
+  assert.ok(watered.farm.plots[0][1]>watered.now);
  });
  const checkpoint=JSON.parse(fs.readFileSync(db,'utf8'));
- checkpoint.state.farm[0]=Date.now()-1; // Advance only the isolated fake clock checkpoint.
+ checkpoint.state.farm[0][1]=Date.now()-1; // Advance only the isolated fake clock checkpoint.
  fs.writeFileSync(db,JSON.stringify(checkpoint));
  await withServer(config,async request=>{
   const park=await playerSession(request,'park'),yun=await playerSession(request,'yun');
   const out=await Promise.all([send(request,'park',park,0,'farmPick0'),send(request,'yun',yun,0,'farmPick0')]);
-  assert.equal(out[0].crops+out[1].crops,1);
+  assert.equal(out[0].crops+out[1].crops,farm.crops.carrot.yield);
   assert.equal(out.filter(o=>o.farmMotion?.kind==='pick').length,1);
-  assert.ok(out.every(o=>o.farm.plots[0]===0));
+  assert.ok(out.every(o=>o.farm.plots[0][0]===-1&&o.farm.plots[0][1]===0));
  });
 });

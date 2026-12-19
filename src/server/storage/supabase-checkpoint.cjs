@@ -40,7 +40,7 @@ function cleanState(value) {
   if (!shape(value, ['schemaVersion', 'profiles', 'flowers'], ['schemaVersion', 'profiles', 'flowers', 'farm']) || value.schemaVersion !== 1
       || !shape(value.profiles, [], [...profiles]) || !dense(value.flowers, limits.flowers)) return null;
   const clean = { schemaVersion: 1, profiles: {}, flowers: [] };
-  if(Object.hasOwn(value,'farm')){if(!require('../domain/farm.cjs').valid(value.farm))return null;clean.farm=[...value.farm];}
+  if(Object.hasOwn(value,'farm')){const farm=require('../domain/farm.cjs');if(!farm.loadable(value.farm))return null;clean.farm=farm.upgrade(value.farm);}
   for (const [id, player] of Object.entries(value.profiles)) {
     if (!shape(player, playerFields, [...playerFields, 'voyage', 'crops'])) return null;
     const { snack, fish, harvest, full, look, suits } = player;

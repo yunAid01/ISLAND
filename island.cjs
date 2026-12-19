@@ -188,9 +188,9 @@ const server=http.createServer(async(q,r)=>{
  else{u.harvest=now+20000;u.snack+=2;u.farmMotion={kind:'apple',at:now};msg='사과 2개를 땄어'}}
  const farmAction=farm.act(progress.farm,u,action,now)
  if(farmAction){
-   const crop=farm.kinds[Number(action.at(-1))], label=crop==='sunflower'?'해바라기':'당근';
-   u.farmMotion={kind:farmAction,at:now,crop};
-   msg={plant:label+' 씨앗을 심었어!',water:'물이 스며들었어. 20초 뒤에 자라!',pick:label+' 수확물을 가방에 넣었어!'}[farmAction];
+   const {act,crop}=farmAction, info=farm.crops[crop];
+   u.farmMotion={kind:act,at:now,crop};
+   msg={plant:info.name+' 씨앗을 심었어!',water:'물이 스며들었어. '+Math.round(info.grow/1000)+'초 뒤에 열려!',pick:info.name+' '+info.yield+'개를 가방에 넣었어!'}[act];
  }
  const pet=u.pet??={full:52,last:now}
  const petTerrain=onHome?HomeTerrain:v.land===1&&v.arrive<=now?MistTerrain:null
@@ -244,7 +244,7 @@ const server=http.createServer(async(q,r)=>{
  sessionTrips.set(profile,v)
  const appearance = { look: u.look, suits: u.suits }
  r.end(JSON.stringify({expedition,now,saveStatus,appearance,ack:chat.some(m=>m.ackKey===id+':'+nonce)?nonce:null,
- chat:chat.filter(m=>m.seq>(Number(after)||0)).map(m=>({seq:m.seq,slot:m.slot,text:m.text,mine:m.id===id})),care,links:arrived?links:undefined,slot:u.slot,flowerTag:tag,flowers:flowerTag===tag?undefined:flowers,farm:{field:farm.field,kinds:farm.kinds,plots:progress.farm},farmMotion:u.farmMotion,crops:u.crops||0,msg,fish:u.fish,snack:u.snack,bite:u.bite?(now>=u.bite?2:1):0,...fishing(u),gag:u.gag,rest:u.rest,pet:{sampledAt:pet.last,warp:pet.warp,x:pet.x,z:pet.z,room:pet.room,happy:pet.happy>now,full:Math.round(pet.full),mine:true},swing:u.swing,caught:u.caught,peer:peer&&{farmMotion:peer.farmMotion,spark:peer.spark,bench:peer.bench,worn:peer.voyage.worn,strike:peer.strike,sitting:peer.sitting,caught:peer.caught,catchSpecies:peer.voyage.catch,bite:peer.bite?(now>=peer.bite?2:1):0,...fishing(peer),gag:peer.gag,rest:peer.rest,tool:peer.tool,swing:peer.swing,greet:peer.greet,pal:peer.pal,pet:{sampledAt:peer.pet.last,warp:peer.pet.warp,x:peer.pet.x,z:peer.pet.z,room:peer.room,happy:peer.pet.happy>now},suits:peer.suits,x:peer.x,z:peer.z,room:peer.room,look:peer.look,slot:peer.slot,heart:now-peer.heart<1800}}))
+ chat:chat.filter(m=>m.seq>(Number(after)||0)).map(m=>({seq:m.seq,slot:m.slot,text:m.text,mine:m.id===id})),care,links:arrived?links:undefined,slot:u.slot,flowerTag:tag,flowers:flowerTag===tag?undefined:flowers,farm:farm.view(progress.farm),farmMotion:u.farmMotion,crops:u.crops||0,msg,fish:u.fish,snack:u.snack,bite:u.bite?(now>=u.bite?2:1):0,...fishing(u),gag:u.gag,rest:u.rest,pet:{sampledAt:pet.last,warp:pet.warp,x:pet.x,z:pet.z,room:pet.room,happy:pet.happy>now,full:Math.round(pet.full),mine:true},swing:u.swing,caught:u.caught,peer:peer&&{farmMotion:peer.farmMotion,spark:peer.spark,bench:peer.bench,worn:peer.voyage.worn,strike:peer.strike,sitting:peer.sitting,caught:peer.caught,catchSpecies:peer.voyage.catch,bite:peer.bite?(now>=peer.bite?2:1):0,...fishing(peer),gag:peer.gag,rest:peer.rest,tool:peer.tool,swing:peer.swing,greet:peer.greet,pal:peer.pal,pet:{sampledAt:peer.pet.last,warp:peer.pet.warp,x:peer.pet.x,z:peer.pet.z,room:peer.room,happy:peer.pet.happy>now},suits:peer.suits,x:peer.x,z:peer.z,room:peer.room,look:peer.look,slot:peer.slot,heart:now-peer.heart<1800}}))
 
  }).catch(error => {
    const conflict = error.code === 'CHECKPOINT_CONFLICT'

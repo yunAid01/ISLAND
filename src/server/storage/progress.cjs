@@ -30,7 +30,7 @@ function load(file) {
   }
   const data = JSON.parse(raw);
   if (data?.version !== 1 || !Array.isArray(data.flowers) || data.flowers.length > 200 ||
-      (data.farm!==undefined&&!farm.valid(data.farm)) || !data.flowers.every(validFlower) || !data.profiles || typeof data.profiles !== 'object' ||
+      (data.farm!==undefined&&!farm.loadable(data.farm)) || !data.flowers.every(validFlower) || !data.profiles || typeof data.profiles !== 'object' ||
       Array.isArray(data.profiles) || !Object.entries(data.profiles).every(([id, p]) =>
         ['yun', 'park'].includes(id) && validPlayer(p))) throw Error('Invalid save');
   return data;
@@ -63,7 +63,8 @@ function openProgress(dir) {
 
 function track(data, commit, local = false) {
   let committed = JSON.stringify(data);
-  const plot = data.farm??farm.fresh();
+  // Old four-plot saves move into the first plots of the 4×4 field (FARM-02).
+  const plot = farm.upgrade(data.farm);
   return {
     flowers: data.flowers, farm: plot,
     restore(profile, now) {
@@ -80,7 +81,7 @@ function track(data, commit, local = false) {
         data.profiles[profile].voyage = structuredClone(player.voyage);
       }
       if(player.crops)data.profiles[profile].crops=player.crops;
-      if(data.farm||plot.some(n=>n!==0))data.farm=plot;
+      if(data.farm||plot.some(p=>p[1]!==0))data.farm=plot;
       const json = JSON.stringify(data);
       if (committed === json) return 'saved';
       try { await commit(json); }
