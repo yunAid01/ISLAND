@@ -1,0 +1,48 @@
+# CI/CD와 Render 배포
+
+```
+작업 브랜치 푸시 ──► GitHub CI `verify` (npm run check)
+                         │ 초록
+오너 승인 ──► main 푸시 ──► CI `verify` 초록 ──► Render가 그 커밋을 배포 (autoDeployTrigger: checksPass)
+                                              └─► CI `live-check`: /healthz의 commit == 푸시한 커밋 확인
+```
+
+- CI가 빨강이면 Render는 배포하지 않는다.
+- Render 무료 플랜: 15분 접속이 없으면 잠들고 첫 접속이 30초쯤 걸린다. 유료 전환은 오너 승인 없이 하지 않는다.
+- 세이브는 Supabase에 있다. Render 재시작·재배포로 세이브가 사라지지 않는다.
+
+## 처음 한 번 (오너가 할 일)
+
+1. **Supabase**: 전용 프로젝트에서 SQL 편집기로 `deploy/supabase/001_checkpoint.sql` 실행. 새 가입은 끄고 두 계정만 만든다.
+   (옛 프로젝트를 그대로 쓰면 지금까지의 세이브가 이어진다.)
+2. **Render**: Dashboard → **New → Blueprint** → `yunAid01/ISLAND` 선택. `render.yaml`대로 `island` 웹 서비스가 생긴다.
+   물어보는 비밀 값을 Render 화면에만 입력:
+
+   | 이름 | 내용 |
+   | --- | --- |
+   | `SUPABASE_URL` | `https://<프로젝트>.supabase.co` |
+   | `SUPABASE_PUBLISHABLE_KEY` | 로그인 확인용 공개 키 |
+   | `SUPABASE_SECRET_KEY` | 서버 전용 키. 브라우저·Git·채팅에 절대 넣지 않기 |
+   | `ALLOWED_PROFILE_YUN_USER_ID` / `ALLOWED_PROFILE_PARK_USER_ID` | 두 사람의 Supabase 사용자 ID |
+
+3. Render 서비스 Settings에서 **Auto-Deploy = After CI checks pass**인지 확인 (블루프린트가 설정함).
+4. **GitHub** → ISLAND → Settings → Secrets and variables → Actions → **Variables**: `RENDER_URL` = `https://<서비스>.onrender.com` (끝에 `/` 없이).
+   이게 있어야 CI가 배포 완료를 확인한다. 비밀(Secrets)은 필요 없다.
+5. 옛 서비스 `kkuik-island.onrender.com`은 새 서비스 확인 뒤 Suspend (지우지 말고).
+
+## 배포할 때 (Claude가 하는 일)
+
+1. 작업 브랜치에서 `npm run check` 초록, CI 초록 확인.
+2. 둘이 플레이 중이 아닌지 오너에게 확인 (배포는 서버 재시작).
+3. 오너 승인 후 `main`에 작업 브랜치를 병합해 푸시.
+4. CI `live-check`가 초록이 될 때까지 확인 → `STATUS.md`에 배포 커밋 기록.
+
+## 검수판(preview)이 필요할 때
+
+- 큰 화면 변경을 오너가 미리 보고 싶을 때만 `preview` 브랜치에 작업 브랜치를 올린다.
+- Render에 두 번째 무료 서비스(브랜치 `preview`, `KKUIK_DEPLOYMENT=voyage-preview`)를 만들면 임시 저장 검수판이 된다.
+  먼저 BACKLOG `OPS-02`(로그인 위임 주소 환경 변수화)를 끝내야 새 운영 서비스의 로그인을 쓴다.
+
+## 롤백
+
+`MAINTENANCE.md` → "배포가 잘못됐을 때".
