@@ -60,6 +60,7 @@ docs/BACKLOG.md 맨 위 카드 → 관련 코드·테스트 읽기 → (큰 작�
 
 - **먼저 읽는다.** 이미 있는 함수(`ball`, `mesh`, `canopy`, `person`, `HomeTerrain`, `IslandWater` …)를 재사용한다. 지도는 `docs/ARCHITECTURE.md`, `docs/RENDERING.md`.
 - **3D는 언제나 Three.js + Blender를 함께 생각한다.** Three.js로 만들되 부품에 이름을 붙이고 축·단위를 Blender(glTF)와 맞춰, 나중에 `.glb` 모델로 바꿔 끼울 수 있게 한다. 자세한 규칙은 `docs/RENDERING.md` "Three.js + Blender 규칙".
+- **사실감 먼저, 그다음 귀엽게.** 구조·재질·빛·지형을 사실적으로 잡고 아늑한 섬 생활 분위기로 다듬는다. 다른 게임의 모양은 옮기지 않는다 (`docs/RENDERING.md`).
 - **진짜 문제를 한 문장으로.** 모호하면 코드 대신 오너에게 질문한다.
 - **가장 단순한 해결.** 지금 필요 없는 설정·추상화 금지(YAGNI). 증상이 아니라 원인을 고친다.
 - **두 사람 게임이다.** 경계 상황을 테스트로: 동시에 행동, 한 명 나갔다 들어옴, 서버 재시작, 느린 네트워크, 잘못된 입력. 연출은 두 화면에 **한 번씩만**.
