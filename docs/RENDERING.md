@@ -39,6 +39,14 @@
 - **보이는 땅 = 걸을 수 있는 땅.** 지형 함수 하나를 메쉬와 이동 판정(서버·두 화면)이 같이 쓴다. 이 원칙이 깨지면 `#44 연못 둑`, `#97 해안 경계` 같은 버그가 된다.
 - 다섯 섬의 서쪽 고원(highlands)은 `home-terrain.js`의 `west` 영역과 `voyage.cjs`의 좌표 허용 범위가 함께 바뀌어야 한다.
 
+## 바닥 질감·흩뿌리기 (src/client/scenery/)
+
+- `Ground.paint(kind, ctx, size, {seed, palette})` — `grass`(색 얼룩+풀잎+클로버), `sand`(알갱이+조개), `soil`(가로 지층). 씨앗이 같으면 두 화면이 똑같다. 이음매 없이 반복되도록 얼룩은 9칸으로 감싼다(그라디언트는 캔버스 좌표라 `translate`로 옮긴다).
+- 본섬: 잔디·확장 고원 윗면 = grass, 해변 = sand, 고원 옆면·옹벽 = soil. 질감에 색이 들어 있으니 재질 색은 흰색. 이름은 `ground-<kind>` (테스트가 확인).
+- 압출 도형(ExtrudeGeometry)은 UV가 월드 단위라 repeat가 작다(.2 ≈ 5m 한 장), 원기둥 윗면은 0..1이라 크다(9).
+- `Scatter.scatterPlan` — 최소 간격 유지하며 흩뿌리기. 풀·꽃·돌은 `garden-*` 인스턴스 묶음에 넣어 그리기 호출을 늘리지 않는다.
+- 결과 예: `docs/images/home-ground.png`
+
 ## 물 (src/client/island-water.js)
 
 - 깊은 색 → 얕은 색 → 해안 거품. 두 방향 너울이 **같은 높이 함수**로 물과 거품을 함께 움직인다 (서로 다른 수면 층이 겹쳐 깨지던 문제 해결).

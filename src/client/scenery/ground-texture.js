@@ -10,6 +10,8 @@
     sand:{base:'#f6dca2',light:'#fff0c8',deep:'#e5c486',grain:'#c9a46a',shell:'#fff7ef',shellEdge:'#f2b9a4'},
     soil:{base:'#9a7458',bands:['#b08664','#86624a','#a57b59','#735443','#bf9772','#8d6a50'],pebble:'#d9c5a8'}
   }
+  // The gradient is fixed in canvas space, so each wrapped copy shifts the canvas rather than the shape.
+  const around=size=>[-size,0,size].flatMap(dx=>[-size,0,size].map(dy=>[dx,dy]))
   function seeded(seed){let s=(seed>>>0)||1;return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
 
   function grass(g,size,p,rand){
@@ -20,7 +22,7 @@
       const grad=g.createRadialGradient(x,y,0,x,y,r)
       grad.addColorStop(0,tone+'88');grad.addColorStop(1,tone+'00')
       g.fillStyle=grad
-      for(const [dx,dy] of [[0,0],[size,0],[-size,0],[0,size],[0,-size]]){g.beginPath();g.ellipse(x+dx,y+dy,r,r*.8,0,0,TAU);g.fill()}
+      for(const [dx,dy] of around(size)){g.save();g.translate(dx,dy);g.beginPath();g.ellipse(x,y,r,r*.8,0,0,TAU);g.fill();g.restore()}
     }
     // Three-blade tufts and single blades.
     const blades=Math.round(size*size/180)
@@ -43,7 +45,8 @@
       const x=rand()*size,y=rand()*size,r=size*(.08+rand()*.14),tone=i%2?p.light:p.deep
       const grad=g.createRadialGradient(x,y,0,x,y,r)
       grad.addColorStop(0,tone+'70');grad.addColorStop(1,tone+'00')
-      g.fillStyle=grad;g.beginPath();g.ellipse(x,y,r,r*.7,0,0,TAU);g.fill()
+      g.fillStyle=grad
+      for(const [dx,dy] of around(size)){g.save();g.translate(dx,dy);g.beginPath();g.ellipse(x,y,r,r*.7,0,0,TAU);g.fill();g.restore()}
     }
     for(let i=0;i<Math.round(size*size/90);i++){
       g.fillStyle=rand()<.5?p.grain+'55':p.light+'aa'

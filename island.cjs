@@ -22,6 +22,7 @@ const assets = new Map([
   ['src/client/pet-motion.js', ['src/client/pet-motion.js', 'application/javascript;charset=utf-8']],
   ['src/client/character/wardrobe.js', ['src/client/character/wardrobe.js', 'application/javascript;charset=utf-8']],
   ['src/client/scenery/scatter.js', ['src/client/scenery/scatter.js', 'application/javascript;charset=utf-8']],
+  ['src/client/scenery/ground-texture.js', ['src/client/scenery/ground-texture.js', 'application/javascript;charset=utf-8']],
   ['src/client/touch/drag.js', ['src/client/touch/drag.js', 'application/javascript;charset=utf-8']],
   ['src/client/garden/flower-bed.js', ['src/client/garden/flower-bed.js', 'application/javascript;charset=utf-8']],
   ['src/client/landmark/ice-bell.js', ['src/client/landmark/ice-bell.js', 'application/javascript;charset=utf-8']],

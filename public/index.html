@@ -117,7 +117,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <style>#dress{margin:auto 2vw auto auto;width:min(300px,72vw);max-height:86vh;padding:18px;background:#fff9ee}#dress::backdrop{background:#35281418}#dress select{padding:6px;margin:3px;background:white;border:1px solid #dccab1}#dress input{width:63px;height:38px;border:0;vertical-align:middle;padding:0}#dress hr{border:1px solid #efdcc3}</style><dialog id=dress><strong>내 캐릭터</strong><div id=choices></div><hr><strong>옷 만들기</strong> <select id=targetSuit><option>나</option><option>내 복슬이</option></select><br>
 <select id=shapeType><option>티셔츠</option><option>원피스</option><option>목도리 세트</option></select><select id=printType><option>단색</option><option>줄무늬</option><option>도트</option><option>체크</option><option>하트</option></select><br>옷 <input id=cloth type=color> 무늬 <input id=accent type=color><br><button onclick="dress.close()">완료</button></dialog>
 <dialog id=invite><strong>같은 Wi-Fi에서 만나요</strong><p>상대방 기기의 브라우저에서 아래 주소를 열어 줘.</p><div id=links></div><p>주소는 둘만 공유해 줘. 서버를 끄면 가방과 섬이 초기화돼.</p><button onclick="invite.close()">닫기</button></dialog>
-<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="three.min.js"></script>
+<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="src/client/scenery/ground-texture.js"></script><script src="three.min.js"></script>
 <script src="src/client/profile/profile.js"></script><script src="src/client/farm/sunflower.js"></script>
 <script>
 const T=THREE,s=new T.Scene(),cam=new T.OrthographicCamera(-10,10,10,-10,.1,120),r=new T.WebGLRenderer({antialias:true})
@@ -1669,25 +1669,20 @@ function paintIsland(){
       ctx.moveTo(x,y);ctx.bezierCurveTo(x+28,y+4,x+90,y-6,x+140,y);ctx.stroke()
     }
   })
-  const speckle=paint(512,(ctx,w)=>{
-    ctx.fillStyle='#fffaf0';ctx.fillRect(0,0,w,w)
-    for(let i=0;i<1650;i++){
-      const x=random()*w,y=random()*w
-      ctx.fillStyle=i%3?'#9f84512a':'#f3cb7970'
-      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2,y-2);ctx.lineTo(x+5,y+2);ctx.fill()
-    }
-  })
-  speckle.repeat.set(6,6)
-  lawn.material.map=beach.material.map=speckle
+  // HOME-DETAIL: shared painted ground (src/client/scenery/ground-texture.js), same on both screens.
+  const groundMap=(kind,seed,u,v=u)=>{const map=paint(512,(ctx,w)=>Ground.paint(kind,ctx,w,{seed}));map.name='ground-'+kind;map.repeat.set(u,v);return map}
+  lawn.material.map=groundMap('grass',31,9)
+  beach.material.map=groundMap('sand',32,10)
   const plateau=homeLandscape.group.getObjectByName('home-expanded-ground')
   if(plateau){
-    const turf=speckle.clone()
-    turf.repeat.set(.12,.12)
-    turf.needsUpdate=true
-    plateau.material.map=turf
+    // Extruded caps/sides use world units: one grass tile ≈ 5m, soil strata ≈ 1.4m tall.
+    plateau.material[0].map=groundMap('grass',33,.2);plateau.material[0].color.setHex(0xffffff);plateau.material[0].needsUpdate=true
+    plateau.material[1].map=groundMap('soil',34,.35,.7);plateau.material[1].color.setHex(0xffffff);plateau.material[1].needsUpdate=true
   }
-  lawn.material.color.setHex(0xa1ce72)
-  beach.material.color.setHex(0xffda92)
+  const soil=groundMap('soil',35,.5,1.2)
+  homeLandscape.group.traverse(o=>{if(/-retaining-wall$/.test(o.name)){o.material.map=soil;o.material.color.setHex(0xe8ddd2);o.material.needsUpdate=true}})
+  lawn.material.color.setHex(0xffffff)
+  beach.material.color.setHex(0xffffff)
   const water=paint(512,(ctx,w)=>{
     ctx.fillStyle='#f5ffff';ctx.fillRect(0,0,w,w)
     for(let i=0;i<140;i++){
