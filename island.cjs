@@ -22,6 +22,7 @@ const assets = new Map([
   ['src/client/character/closet-view.js', ['src/client/character/closet-view.js', 'application/javascript;charset=utf-8']],
   ['src/client/dex/dex.js', ['src/client/dex/dex.js', 'application/javascript;charset=utf-8']],
   ['src/client/shop/shop.js', ['src/client/shop/shop.js', 'application/javascript;charset=utf-8']],
+  ['src/client/map/island-map.js', ['src/client/map/island-map.js', 'application/javascript;charset=utf-8']],
   ['src/client/home/furniture.js', ['src/client/home/furniture.js', 'application/javascript;charset=utf-8']],
   ['src/shared/pets.js', ['src/shared/pets.js', 'application/javascript;charset=utf-8']],
   ['src/client/farm/crop-models.js', ['src/client/farm/crop-models.js', 'application/javascript;charset=utf-8']],

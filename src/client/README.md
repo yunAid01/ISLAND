@@ -16,6 +16,7 @@
 | `garden/` | 심은 꽃밭 (한 번에 그리기) |
 | `gag/` | 화장실 코믹 연출 시간표 |
 | `landmark/` | 얼음섬 얼음 종탑, 용암섬 화산(`lava-volcano.js`), 아마존 강섬 거대 나무·동물(`amazon-rainforest.js`), 얼음섬·안개섬 꾸밈(`ice-and-mist.js`) |
+| `map/` | 섬 지도(`island-map.js`, MAP-01) |
 | `menu/` | 하단 4버튼에 맞춘 크림색 2열 주머니 메뉴 스타일(`menu.css`) |
 | `picnic/` | 돗자리 앉기 |
 | `profile/` | 프로필 선택 화면, 로그인 화면, 커플 스티커 |

@@ -25,6 +25,7 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 
 ## 마지막으로 멈춘 곳
 
+- 12/19 MAP-01 섬 지도: ☰ 메뉴 → 🗺️ 지도. "본섬 가까이"(두 집·광장·가게·부두·낚시 데크·사과밭·밭·서쪽 고원), "섬 전체"(서쪽 고원까지), "항해 지도"(부두에서 안개섬 1·아마존 강섬 2·얼음섬 3·용암섬 4로 가는 뱃길). 🔵 나, 🩷 여친(같은 섬일 때), 항해 섬에 있으면 "나 여기!". 땅 모양은 `HomeTerrain.walkable`로 그린다 (`client/map/island-map.js`, 화면 `docs/images/map-home.png`·`map-sea.png`).
 - 12/19 PET-02 여친 펫 보이기 + 펫끼리 놀기: 내가 고른 펫 친구들(`pets`)을 sync로 보내면 서버가 `Pets.normalize`로 거르고 상대 화면 `peer.pets`로 준다. 상대 곰돌이·토끼·용용이가 상대를 따라다니고, 둘이 5.5 안에 있으면 모든 펫이 둘 사이 가운데를 빙글빙글 쫓으며 깡충 뛴다(`client/character/pet-play.js`, 시간으로 정해서 따로 안 보냄). 화면 `docs/images/pets-together.png`. 다음: 섬 지도.
 - 12/19 UI-02a 가방 탭: 전체·도구·먹을 것·물고기·장비·가구·요리 7탭, 칸(5열, 폰 4열)과 n/40, 칸을 고르면 아래에 그 종류의 버튼(먹기·복슬이 주기·선물 / 장착·해제 / 집 안·앞마당에 놓기 / 들기), 맨 위에 "나·복슬이" 장착 요약, ←→로 탭 넘기기. 논리는 `client/bag/bag-view.js`(시험), 화면 `docs/images/bag-tabs.png`. 마당 벤치(`garden-bench`)가 이름의 - 때문에 안 놓이던 버그도 고침. 다음: 여친 펫 보이기·펫끼리 놀기 → 섬 지도.
 - 12/19 Gemini ICE-MIST-01 패치 적용(충돌 없음): 얼음섬 빙하 궁전·오로라·극지 동물·서리 보스, 안개섬 꽃·다람쥐, 4개 섬 보스 아레나. 화면 `docs/images/ice-island.png`·`mist-island.png`.

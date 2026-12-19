@@ -91,15 +91,17 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <dialog id="journal" aria-label="항해 수첩"></dialog>
 <script src="src/client/gag/comic.js"></script><script src="src/client/island-water.js"></script><script src="src/client/coast-beach.js"></script><script src="src/client/home-districts.js"></script><script src="src/shared/home-terrain.js"></script><script src="src/shared/mist-terrain.js"></script><script src="src/client/voyage.js"></script>
 <footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id=menuButton type=button aria-haspopup="dialog">☰ 메뉴<span class=keyHint> M</span></button></footer>
-<dialog id="menu" aria-labelledby="menuTitle"><div class="menu-head"><h2 id="menuTitle">🏝️ 꾸익 수첩</h2><button type="button" class="menu-close" id="closeMenu" aria-label="메뉴 닫기">×</button></div><div class="menu-grid"><button id="dressButton" type="button" onclick="menu.close();dress.showModal()">👕 옷장</button><button id="dexButton" type="button" aria-haspopup="dialog">📖 도감</button><button id="openCare" type="button" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" type="button" aria-haspopup="dialog">🧸 펫 친구들</button><button id="openJournal" type="button">⛵ 항해 수첩</button><button id="plant" type="button">🌼 꽃 심기</button><button id=seedButton type="button" hidden>🌱 씨앗</button><button id="love" type="button">♥ 하트</button><button id="viewToggle" type="button">🎥 시점</button><button id="zoomButton" type="button" onclick="mapCam.zoom=eyeCam.zoom=mapCam.zoom===1?1.65:1;mapCam.updateProjectionMatrix();eyeCam.updateProjectionMatrix();menu.close()">🔍 확대</button><button id="soundToggle" type="button">🔊 소리 켜짐</button></div><p class="menu-foot">메뉴 M · 가방 B · 닫기 Esc</p></dialog>
+<dialog id="menu" aria-labelledby="menuTitle"><div class="menu-head"><h2 id="menuTitle">🏝️ 꾸익 수첩</h2><button type="button" class="menu-close" id="closeMenu" aria-label="메뉴 닫기">×</button></div><div class="menu-grid"><button id="dressButton" type="button" onclick="menu.close();dress.showModal()">👕 옷장</button><button id="dexButton" type="button" aria-haspopup="dialog">📖 도감</button><button id="mapButton" type="button" aria-haspopup="dialog">🗺️ 지도</button><button id="openCare" type="button" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" type="button" aria-haspopup="dialog">🧸 펫 친구들</button><button id="openJournal" type="button">⛵ 항해 수첩</button><button id="plant" type="button">🌼 꽃 심기</button><button id=seedButton type="button" hidden>🌱 씨앗</button><button id="love" type="button">♥ 하트</button><button id="viewToggle" type="button">🎥 시점</button><button id="zoomButton" type="button" onclick="mapCam.zoom=eyeCam.zoom=mapCam.zoom===1?1.65:1;mapCam.updateProjectionMatrix();eyeCam.updateProjectionMatrix();menu.close()">🔍 확대</button><button id="soundToggle" type="button">🔊 소리 켜짐</button></div><p class="menu-foot">메뉴 M · 가방 B · 닫기 Esc</p></dialog>
 <link rel="stylesheet" href="src/client/bag/bag.css"><link rel="stylesheet" href="src/client/menu/menu.css">
 <style>@media(pointer:coarse){.keyHint{display:none}footer button{min-height:44px}}</style>
 <dialog id=bag aria-labelledby="bagTitle"></dialog>
 <dialog id=dex aria-labelledby="dexTitle"><div class="menu-head"><h2 id=dexTitle>📖 꾸익 도감</h2><button type=button class="menu-close" id=closeDex aria-label="도감 닫기">×</button></div><div id=dexBody><p>도감을 불러오는 중…</p></div></dialog>
 <style>#dex{width:min(520px,94vw);max-height:84vh;overflow:auto;border:none;border-radius:26px;padding:20px;background:#fff9e9;color:#374d45}#dex::backdrop{background:#132b385c}.dex-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.dex-tabs button{border:2px solid #efdcc3;border-radius:16px;padding:7px 11px;background:#fff}.dex-tabs button[aria-pressed=true]{background:#ffe29a}.dex-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dex-card{display:flex;flex-direction:column;gap:3px;padding:10px 8px;border-radius:14px;min-height:62px;font-size:13px}.dex-card.known{background:#fff;border:2px solid #cfe6c7}.dex-card.unknown{background:#efe8da;color:#8d826d;border:2px dashed #d9ccb2}.dex-card small{font-size:11px}@media(max-width:420px){.dex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<dialog id=islandMap aria-labelledby="mapTitle"><div class="menu-head"><h2 id=mapTitle>🗺️ 꾸익 섬 지도 <small id=mapWhere></small></h2><button type=button class="menu-close" id=closeMap aria-label="지도 닫기">×</button></div><div class="dex-tabs" id=mapTabs><button type=button data-view=near aria-pressed=true>본섬 가까이</button><button type=button data-view=all aria-pressed=false>섬 전체</button><button type=button data-view=sea aria-pressed=false>항해 지도</button></div><canvas id=mapCanvas width=640 height=440></canvas><p class=map-foot>🔵 나 · 🩷 여친 · 항해 섬은 동쪽 부두에서 배를 타고 가요</p></dialog>
+<style>#islandMap{width:min(680px,96vw);border:none;border-radius:26px;padding:18px;background:#fff9e9;color:#374d45}#islandMap::backdrop{background:#132b385c}#mapCanvas{display:block;width:100%;height:auto;border-radius:18px;background:#9fd4e6}#islandMap .map-foot{margin:8px 0 0;font-size:12px;color:#6b6450}</style>
 <dialog id=shop aria-labelledby="shopTitle"><div class="menu-head"><h2 id=shopTitle>🐚 섬 가게</h2><button type=button class="menu-close" id=closeShop aria-label="가게 닫기">×</button></div><div id=shopBody><p>가게 문 여는 중…</p></div></dialog>
 <style>#shop{width:min(460px,94vw);max-height:84vh;overflow:auto;border:none;border-radius:26px;padding:20px;background:#fff9e9;color:#374d45}#shop::backdrop{background:#132b385c}#shop h3{margin:14px 0 6px;font-size:15px}.shop-shells{margin:0;font-weight:700;color:#8a5a2b}.shop-row{display:flex;align-items:center;gap:6px;padding:8px 10px;margin:5px 0;border-radius:14px;background:#fff;border:2px solid #efdcc3}.shop-row span{flex:1}.shop-row button{border:none;border-radius:12px;padding:7px 10px;background:#ffe29a;font-weight:700}.shop-row button:disabled{opacity:.45}</style>
-<script src="src/client/bag/bag-view.js"></script><script src="src/client/bag/bag.js"></script><script src="src/client/dex/dex.js"></script><script src="src/client/shop/shop.js"></script><script src="src/client/home/furniture.js"></script>
+<script src="src/client/bag/bag-view.js"></script><script src="src/client/bag/bag.js"></script><script src="src/client/dex/dex.js"></script><script src="src/client/shop/shop.js"></script><script src="src/client/map/island-map.js"></script><script src="src/client/home/furniture.js"></script>
 <style>
 .actor-panel{box-sizing:border-box;width:min(400px,92vw);max-width:92vw;max-height:84vh;max-height:84dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(12px,5vw,22px);border:0;border-radius:22px;background:#fff9e9;color:#354a42}
 .actor-panel h2,.actor-panel h3{margin:.35em 0;line-height:1.2}.actor-panel p{margin:.4em 0;line-height:1.45}
@@ -1487,6 +1489,7 @@ if(peer?.greet&&peer.greet!==seenGreeting){seenGreeting=peer.greet;const pal=gua
 const landed=!!((bite||fishRhythm.reel)&&d.caught&&d.caught!==catchStamp);if(d.care)startCare(d.care);bite=d.bite;catchStamp=d.caught;fishRhythm={teases:d.teases,reel:d.reel};catchSpecies=d.expedition?.catch||0
 backpack.update(d)
 if(d.dex){dexView=d.dex;showDex()}
+if(islandMap.open)showMap()
 if(Array.isArray(d.home)){houseList=d.home;houseLayouts[room]?.draw(d.home)}else houseList=[]
 shopState={shells:d.shells||0,stock:d.shop||shopState.stock,bag:d.bag||[]};if(shop.open)showShop()
 if(Array.isArray(d.closet)&&d.closet.join()!==myCloset.join())myCloset=d.closet
@@ -1685,6 +1688,18 @@ let shopState={shells:0,stock:[],bag:[]},shopHtml=''
 function showShop(){const html=ShopView.renderShop(shopState);if(html!==shopHtml){shopHtml=html;shopBody.innerHTML=html}}
 function openShop(){keys={};goal=null;shopHtml='';shop.showModal();showShop();wakeSync()}
 closeShop.onclick=()=>shop.close()
+// MAP-01: the island map — close-up, whole island, and the sea chart of the voyage islands.
+let mapView='near'
+function showMap(){
+  const land=voyage.land||0,view=land?'sea':mapView
+  mapWhere.textContent='· 지금 '+IslandMap.where(land)
+  for(const b of mapTabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.view===view))
+  if(view==='sea')IslandMap.chart(mapCanvas.getContext('2d'),mapCanvas.width,mapCanvas.height,land)
+  else IslandMap.draw(mapCanvas,HomeTerrain,IslandMap.views[view],{me:{x,z},partner:peer&&!peer.room&&!room?{x:peer.x,z:peer.z}:null})
+}
+mapButton.onclick=()=>{menu.close();keys={};goal=null;islandMap.showModal();showMap()}
+closeMap.onclick=()=>islandMap.close()
+mapTabs.onclick=e=>{const v=e.target.closest?.('[data-view]')?.dataset.view;if(v){mapView=v;showMap()}}
 shopBody.onclick=e=>{const act=e.target.closest?.('[data-act]')?.dataset.act;if(act){actions.push(act);wakeSync()}}
 dexBody.onclick=e=>{const tab=e.target.closest?.('[data-tab]')?.dataset.tab;if(tab){dexTab=tab;showDex()}}
 menu.addEventListener('click',e=>{if(e.target===menu)menu.close();else if(e.target.closest('button')&&e.target.id!=='soundToggle'&&e.target.id!=='seedButton'&&e.target.id!=='closeMenu')menu.close()})
@@ -1696,7 +1711,7 @@ let last=0
 function frame(t){
 let dt=Math.min(.1,(t-last)/1000);let step=Math.min(.2,(t-last)*.005);last=t
 let dx=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dz=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0)
-if(voyage.locked()||bag.open||menu.open||picnic?.seat||voyage.seated||voyage.sailing()||voyage.resting||journal.open||care.open||crewPanel.open||dex.open||shop.open){goal=null;dx=dz=0}
+if(voyage.locked()||bag.open||menu.open||picnic?.seat||voyage.seated||voyage.sailing()||voyage.resting||journal.open||care.open||crewPanel.open||dex.open||shop.open||islandMap.open){goal=null;dx=dz=0}
 if(dx||dz)goal=null
 if(goal){dx=goal.x-x;dz=goal.z-z;if(Math.hypot(dx,dz)<.06)goal=null}
 let l=Math.hypot(dx,dz),v=Math.min(1,step/(l||1))
