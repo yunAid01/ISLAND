@@ -9,7 +9,9 @@ const settings = {
   SUPABASE_URL: 'https://fixture.supabase.co',
   SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture',
   ALLOWED_PROFILE_YUN_USER_ID: 'fixture-yun',
-  ALLOWED_PROFILE_PARK_USER_ID: 'fixture-park'
+  ALLOWED_PROFILE_PARK_USER_ID: 'fixture-park',
+  // These suites exercise the optional login gate (OPEN-01 made it opt-in).
+  ISLAND_LOGIN: 'on'
 };
 // Stub only upstream fetch in the child. All requests to the game use actual HTTP.
 const provider = `
