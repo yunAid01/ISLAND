@@ -30,3 +30,28 @@
 #bag b {right:4px; border-radius:14px; padding:0 5px; min-width:10px; text-align:center; background:#365c50; color:white}
 #bag p {margin:16px 0 0; font-size:13px; line-height:1.6; color:#625d49}
 @media(max-width:390px) { #bag .bag-grid {grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* UI-02a: tabs, slots and the picked-slot panel (placeholder look; Gemini owns the final style). */
+#bag .bag-count {font-size:13px; color:#7a6a4c; background:#f3e6c8; border-radius:14px; padding:2px 9px}
+#bag .bag-equip {margin:10px 0 0; font-size:13px; color:#336a54; background:#e3f2e3; border-radius:14px; padding:6px 10px}
+#bag .bag-tabs {display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 10px}
+#bag .bag-tabs button {border:2px solid #efdcc3; border-radius:16px; padding:6px 11px; background:#fffdf6; font-size:13px}
+#bag .bag-tabs button[aria-pressed=true] {background:#ffe29a; border-color:#e8bf62}
+#bag .bag-slots {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px}
+#bag .bag-slots button {position:relative; display:grid; justify-items:center; gap:2px; min-height:74px; padding:10px 2px 6px;
+  border:2px solid #f2dfbc; background:#fffdf6; border-radius:16px; font-size:12px; box-shadow:0 3px #e9d7b3}
+#bag .bag-slots button[aria-pressed=true] {border-color:#e8a13a; background:#fff1cf; box-shadow:0 3px #e8a13a}
+#bag .bag-slots button.on {background:#def3d8; border-color:#5c9870}
+#bag .bag-slots i {font-style:normal; font-size:26px; line-height:34px}
+#bag .bag-slots svg {width:32px; height:32px}
+#bag .bag-slots b {right:4px}
+#bag .bag-none {grid-column:1/-1; color:#8d826d; text-align:center; padding:14px 0}
+#bag .bag-detail {margin-top:12px; padding:10px 12px; border-radius:18px; background:#fffdf6; border:2px dashed #ecdfc6}
+#bag .bag-detail h3 {margin:0 0 4px}
+#bag .bag-detail h3 svg {width:26px; height:26px}
+#bag .bag-detail h3 i {font-style:normal}
+#bag .bag-detail p {margin:0 0 8px}
+#bag .bag-actions {display:flex; flex-wrap:wrap; gap:7px}
+#bag .bag-actions button {position:relative; border:none; border-radius:14px; padding:9px 13px; background:#ffe29a; display:grid}
+#bag .bag-actions small {font-weight:400; font-size:11px}
+#bag .bag-keys {font-size:12px; color:#7a7360}
+@media(max-width:420px) { #bag .bag-slots {grid-template-columns:repeat(4,minmax(0,1fr))} }

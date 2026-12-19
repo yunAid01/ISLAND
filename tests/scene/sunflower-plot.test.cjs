@@ -11,8 +11,8 @@ test('flower head stays hidden until ripe, disappears on harvest and has its own
 });
 test('the real browser entry loads the field and its crops, and the server keeps rewards generic',()=>{
   const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..','..');
-  const html=fs.readFileSync(path.join(root,'public/index.html'),'utf8'), server=fs.readFileSync(path.join(root,'island.cjs'),'utf8'),bag=fs.readFileSync(path.join(root,'src/client/bag/bag.js'),'utf8');
+  const html=fs.readFileSync(path.join(root,'public/index.html'),'utf8'), server=fs.readFileSync(path.join(root,'island.cjs'),'utf8'),bag=fs.readFileSync(path.join(root,'src/client/bag/bag-view.js'),'utf8');
   assert.ok(html.includes('src/client/farm/sunflower.js')&&html.includes('src/client/farm/crop-models.js')&&html.includes('CropModels.plot')&&html.includes('CropModels.stage')&&html.includes('id=seedButton'));
   assert.ok(server.includes('farm:farm.view(progress.farm)')&&server.includes("'src/client/farm/crop-models.js'"));
-  assert.ok(bag.includes('수확물'));
+  assert.ok(bag.includes("'먹을 것'")&&bag.includes("item.kind === 'crop'")); // UI-02a: harvest lives in the 먹을 것 tab
 });

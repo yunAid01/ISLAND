@@ -31,7 +31,7 @@ function valid(h) {
   return ['1', '2', 'yard'].every(n => n === 'yard' && !h.yard || Array.isArray(h[n]) && h[n].length <= MAX && h[n].every(p => validPiece(p, n === 'yard')));
 }
 function act(h, u, action) {
-  const hit = /^(?:place:([a-z]{1,16}):(-?\d{1,2}):(-?\d{1,2})|(turn|lift):(\d{1,2}))$/.exec(action || '');
+  const hit = /^(?:place:([a-z-]{1,16}):(-?\d{1,2}):(-?\d{1,2})|(turn|lift):(\d{1,2}))$/.exec(action || '');
   if (!hit) return null;
   const yard = !u.room;
   if (!yard && u.room !== 1 && u.room !== 2) return { msg: '가구는 집 안에서 놓을 수 있어' };

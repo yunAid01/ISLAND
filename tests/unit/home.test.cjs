@@ -64,3 +64,9 @@ test('옛 저장(마당 없음)도 읽고, 마당 목록도 검사한다', () =>
   assert.equal(home.valid({ 1: [{ id: 'fence', x: 0, z: 0, r: 0 }], 2: [] }), false);
   assert.deepEqual(home.upgrade({ 1: [], 2: [] }).yard, []);
 });
+
+test('이름에 - 가 있는 마당 벤치도 놓을 수 있다', () => {
+  const h = home.fresh(), u = { room: 0, x: -6, z: 0, items: { 'garden-bench': 1 } };
+  assert.match(home.act(h, u, 'place:garden-bench:-12:1').msg, /마당 벤치/);
+  assert.equal(h.yard[0].id, 'garden-bench');
+});

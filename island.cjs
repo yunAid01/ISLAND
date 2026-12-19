@@ -32,6 +32,7 @@ const assets = new Map([
   ['src/shared/mist-terrain.js', ['src/shared/mist-terrain.js', 'application/javascript;charset=utf-8']],
   ['src/client/voyage.js', ['src/client/voyage.js', 'application/javascript;charset=utf-8']],
   ['src/client/gag/comic.js', ['src/client/gag/comic.js', 'application/javascript;charset=utf-8']],
+  ['src/client/bag/bag-view.js', ['src/client/bag/bag-view.js', 'application/javascript;charset=utf-8']],
   ['src/client/bag/bag.js', ['src/client/bag/bag.js', 'application/javascript;charset=utf-8']],
   ['src/client/bag/bag.css', ['src/client/bag/bag.css', 'text/css;charset=utf-8']],
   ['src/client/menu/menu.css', ['src/client/menu/menu.css', 'text/css;charset=utf-8']],
