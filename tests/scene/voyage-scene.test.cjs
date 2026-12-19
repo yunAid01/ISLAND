@@ -17,7 +17,7 @@ vm.runInContext(fs.readFileSync('src/shared/home-terrain.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/outfit-code.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/pets.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/closet.js','utf8'),ctx)
-for(const f of ['gag/comic.js','island-water.js','coast-beach.js','home-districts.js','voyage.js','bag/bag.js','profile/profile.js','pet-motion.js','garden/flower-bed.js','touch/drag.js','landmark/ice-bell.js','character/wardrobe.js','character/separation.js','character/closet-view.js','dex/dex.js','shop/shop.js','scenery/scatter.js','scenery/ground-texture.js','scenery/atmosphere.js','audio/island-audio.js','camera/follow-cam.js','farm/sunflower.js','farm/crop-models.js'])vm.runInContext(fs.readFileSync('src/client/'+f,'utf8'),ctx)
+for(const f of ['gag/comic.js','island-water.js','coast-beach.js','home-districts.js','voyage.js','bag/bag.js','profile/profile.js','pet-motion.js','garden/flower-bed.js','touch/drag.js','landmark/ice-bell.js','landmark/lava-volcano.js','character/wardrobe.js','character/separation.js','character/closet-view.js','dex/dex.js','shop/shop.js','scenery/scatter.js','scenery/ground-texture.js','scenery/atmosphere.js','audio/island-audio.js','camera/follow-cam.js','farm/sunflower.js','farm/crop-models.js'])vm.runInContext(fs.readFileSync('src/client/'+f,'utf8'),ctx)
 const js=html.split('<script>')[1].split('</script>')[0].replace("import('./src/client/picnic/seat.mjs')",'new Promise(()=>{})')
 vm.runInContext(js,ctx)
 vm.runInContext(`ready=true
@@ -194,6 +194,8 @@ if(i===4){
  x=oldX;z=oldZ;frame(1082)
 }
 {const bell=s.getObjectByName('landmark:ice-bell');assert.equal(!!bell&&bell.parent.visible,i===3,'ice bell shows only on ice island')
+ const vol=s.getObjectByName('landmark:lava-volcano');assert.equal(!!vol&&vol.parent.visible,i===4,'lava volcano shows only on lava island')
+ const boss=s.getObjectByName('lava-dragon-boss');assert.equal(!!boss&&boss.parent.visible,i===4,'lava dragon boss shows only on lava island')
  if(i===3){assert.equal(voyage.walkable(bell.position.x-1.15,bell.position.z),false);assert.ok(voyage.walkable(bell.position.x,bell.position.z))}}
 assert.equal(outside.visible,i===0)
 {

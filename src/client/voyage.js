@@ -89,7 +89,7 @@ function buildVoyage(){
     return x>11?'낚시 데크 ↗':x< -11?'사과밭':'← 사과밭　 부두 →'
   }
   const radii=[0,10,12,11,12]
-  let iceBell=null
+  let iceBell=null,lavaVolcano=null,lavaBoss=null
   const extras=[]
   const pond={x:14,z:-11.35,y:.124,rx:2.65,rz:1.52}
   const inFishingWater=(a,b)=>((a-pond.x)/pond.rx)**2+((b-pond.z)/pond.rz)**2<1
@@ -650,6 +650,15 @@ function buildVoyage(){
     }
     extras[i]=new Map();addFishingDeck(g,i===1?null:color)
     if(i===3)iceBell=createIceBell(T,g)
+    if(i===4&&typeof createLavaVolcano==='function'){
+      lavaVolcano=createLavaVolcano(T,g)
+      // Glowing magma fissures across the basalt floor (decorative, zero collision).
+      for(const [fx,fz,fw,fd,ry] of [[11.2,-2.8,2.1,.16,.42],[15.8,4.6,2.4,.15,-.38],[10.4,3.2,1.8,.14,.85],[18.8,-3.1,1.6,.13,-.65]]){
+        const crack=block(g,0xff6218,fx,.015,fz,fw,.02,fd)
+        crack.name='lava-crack';crack.rotation.y=ry
+        crack.material.emissive.setHex(0xff4a0e);crack.material.emissiveIntensity=.95
+      }
+    }
     for(let j=0;j<18;j++){
       const a=j*(Math.PI/9)+.45,X=14+(R-.65)*Math.cos(a),Z=(R-.65)*Math.sin(a)
       if((X>21&&Math.abs(Z)<2.1)||(Z>3&&j%2)||onPondBank(X,Z,.3))continue
@@ -699,6 +708,7 @@ function buildVoyage(){
     const m=group(g);monsters[i]=m;m.position.set(17,0,0)
     const gem=mesh(new T.OctahedronGeometry(.52),0xffcd39,17,1,0,g);treasures[i]=gem
     if(i===1){drawMistGhost=buildMistGhost(m);continue}
+    if(i===4&&typeof createLavaDragonBoss==='function'){lavaBoss=createLavaDragonBoss(T,m);continue}
     ball(accent,0,.73,0,.95,.84,.84,m)
     for(const sign of [-1,1]){
       cone(m,i===3?0x548ecc:color,sign*.5,1.48,0,.03,.67,.27)
@@ -837,6 +847,11 @@ function buildVoyage(){
   const puffs=Array.from({length:10},()=>ball(0xffedc0,0,0,0,.01))
   let stepDistance=0,foot=0,lastX=0,lastZ=0
   function addExtra(land,mob){
+    if(land===4&&(mob.kind==='salamander'||mob.kind==='golem')&&typeof createLavaDrake==='function'){
+      const drake=createLavaDrake(T,lands[land],mob.kind)
+      drake.group.userData.updateDrake=drake.update
+      return drake.group
+    }
     const o=group(lands[land])
     const wings=['bat','owl'].includes(mob.kind)
     const sturdy=['beetle','golem'].includes(mob.kind)
@@ -1027,6 +1042,7 @@ function buildVoyage(){
     const shore=seaTrip?(reduced||travel===1||fromLand===n?-1:tripLeft>2000?fromLand:n):n
     if(!room&&shore>=0)IslandWater.time(ranges[shore],t,reduceRowMotion())
     if(!room)animateShore(shore,t*.001,reduceRowMotion())
+    if(!room&&shore===4&&lavaVolcano)lavaVolcano.update(t,reduceRowMotion())
     sea.visible=!room&&shore!==0
     if(sea.visible){
       // Mist and lava carry their own coloured surface. Keep the far sea below both swell envelopes.
@@ -1102,13 +1118,21 @@ function buildVoyage(){
       const m=monsters[n],gem=treasures[n]
       m.visible=!!state.hp
       if(n===1)drawMistGhost(t)
+      else if(n===4&&lavaBoss){m.position.y=0;lavaBoss.update(t,reduceRowMotion())}
       else m.position.y=Math.abs(Math.sin(t*.004))*.32
       for(const mob of state.mobs||[]){
         let o=extras[n].get(mob.kind)
         if(!o){o=addExtra(n,mob);extras[n].set(mob.kind,o)}
-        const flying=['wisp','bat','owl'].includes(mob.kind)
-        o.visible=!!mob.hp;o.position.set(mob.x,Math.abs(Math.sin(t*(flying?.006:.003)))*(flying?.55:.16),mob.z)
-        o.rotation.y=flying?Math.sin(t*.002)*.45:.16
+        o.visible=!!mob.hp
+        if(o.userData.updateDrake){
+          o.position.set(mob.x,0,mob.z)
+          o.rotation.y=Math.sin(t*.0014+mob.x)*.28
+          o.userData.updateDrake(t,reduceRowMotion())
+        }else{
+          const flying=['wisp','bat','owl'].includes(mob.kind)
+          o.position.set(mob.x,Math.abs(Math.sin(t*(flying?.006:.003)))*(flying?.55:.16),mob.z)
+          o.rotation.y=flying?Math.sin(t*.002)*.45:.16
+        }
       }
       gem.visible=!state.hp&&!(state.gear&1<<n);gem.rotation.y=t*.004;gem.position.y=1+.18*Math.sin(t*.005)
     }
@@ -1241,7 +1265,7 @@ function buildVoyage(){
     if(a==='물고기 정리'||a==='항해 수첩')open()
     return true
   }
-  return {draw,update,homeLocation,get upland(){return peaks[state.land]},get raining(){return rain},get crossingView(){return crossingView},get raftPosition(){return boat.position},petEquipment,petGag,playCompanions,toggleCompanions(){crew=!crew},setParty(ids){party=[...ids]},get party(){return [...party]},get companionsFollowing(){return crew},prompt,useAction,fishCue,benchTarget,sailing,locked,walkable,fishingSpot,inFishingWater,onPondBank,castPoint,get arena(){return !!state.arena},chime,audio,rest,get resting(){return performance.now()<restUntil},get land(){return state.land},get seated(){return bench}}
+  return {draw,update,homeLocation,get upland(){return peaks[state.land]},get raining(){return rain},get crossingView(){return crossingView},get raftPosition(){return boat.position},petEquipment,petGag,playCompanions,toggleCompanions(){crew=!crew},setParty(ids){party=[...ids]},get party(){return [...party]},get companionsFollowing(){return crew},prompt,useAction,fishCue,benchTarget,sailing,locked,walkable,fishingSpot,inFishingWater,onPondBank,castPoint,get arena(){return !!state.arena},chime,audio,rest,get resting(){return performance.now()<restUntil},tremor(t,still){return state.land===4&&!room&&!sailing()&&lavaVolcano?lavaVolcano.tremor(t,still):{x:0,y:0,z:0}},get land(){return state.land},get seated(){return bench}}
 }
 
 // CHAR-01: the two followers are pets like 복슬이 — 곰돌이 (0) and 토끼 (1). They reuse actor() joints

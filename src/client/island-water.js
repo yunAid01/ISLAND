@@ -1,13 +1,15 @@
 (function(root){
   'use strict'
-  const palettes={home:[0x206681,0x479eb0,0x91e1d8],expedition:[0x285d82,0x4599b1,0xb2ebe4],mist:[0x2c4a72,0x426f93,0xb7e1e2],lava:[0x38485f,0x54677c,0xc5cdd2]}
+  const palettes={home:[0x206681,0x479eb0,0x91e1d8],expedition:[0x285d82,0x4599b1,0xb2ebe4],mist:[0x2c4a72,0x426f93,0xb7e1e2],lava:[0x2b2434,0x4c3648,0xff9b4a]}
   // Two swells share the same world-space height for water and its foam.
+  // Three smooth layered swells with the same 0.121 envelope for fluid wave motion.
   const displacement=`
     uniform float uSeconds,uMotion;
     float swellHeight(vec2 p){
       float first=sin(dot(p,vec2(0.43,0.66))-uSeconds*1.22);
       float second=sin(dot(p,vec2(-0.59,0.28))-uSeconds*0.84);
-      return uMotion*(first*0.078+second*0.043);
+      float third=cos(dot(p,vec2(0.24,-0.74))+uSeconds*1.56);
+      return uMotion*(first*0.062+second*0.036+third*0.023);
     }
   `
   const worldVertex=`
@@ -28,12 +30,13 @@
     varying float vLift;
     void main(){
       vec2 p=vPoint;
-      float phase=0.8*p.x+1.16*p.y+0.63*sin(0.64*p.x-0.27*p.y)+uSeconds*1.15;
+      float phase=0.8*p.x+1.16*p.y+0.63*sin(0.64*p.x-0.27*p.y+uSeconds*0.22)+uSeconds*1.15;
       float swell=0.5+0.5*sin(phase);
       float crossSwell=0.5+0.5*cos(0.33*p.x-0.78*p.y-uSeconds*0.72);
-      vec3 water=mix(uDeep,uLight,clamp(0.19+swell*0.36+crossSwell*0.22+vLift*1.28,0.07,0.89));
-      float streak=smoothstep(0.976,0.999,swell)*smoothstep(0.73,0.97,crossSwell);
-      gl_FragColor=vec4(mix(water,uGlint,streak*0.58),1.0);
+      float ripple=0.5+0.5*sin(1.45*p.x-1.1*p.y+uSeconds*1.75);
+      vec3 water=mix(uDeep,uLight,clamp(0.18+swell*0.34+crossSwell*0.21+ripple*0.08+vLift*1.45,0.06,0.91));
+      float streak=smoothstep(0.965,0.999,swell)*smoothstep(0.68,0.97,crossSwell)+smoothstep(0.94,0.995,ripple)*smoothstep(0.05,0.12,vLift)*0.45;
+      gl_FragColor=vec4(mix(water,uGlint,clamp(streak*0.62,0.0,0.88)),1.0);
       #include <colorspace_fragment>
     }`
   const foamVertex=`
