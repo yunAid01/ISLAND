@@ -8,6 +8,7 @@
 | `STATUS.md` | 누구나 | 지금 상태 |
 | `BACKLOG.md` | 누구나 | 다음 할 일 |
 | `IDEAS.md` | 누구나 | 모든 아이디어 |
+| `RENEWAL.md` | 누구나 | 리뉴얼 설계서: 가방·메뉴·옷장·도감·가게·집 꾸미기, Claude(기능)·Gemini(디자인) 나누기 |
 | `CHARACTERS.md` | 누구나 | 캐릭터·펫 |
 | `RENDERING.md` | 개발 | 3D 그리기 구조 |
 | `ARCHITECTURE.md` | 개발 | 코드 지도 |
