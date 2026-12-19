@@ -46,6 +46,7 @@ const assets = new Map([
   ['src/client/scenery/scatter.js', ['src/client/scenery/scatter.js', 'application/javascript;charset=utf-8']],
   ['src/client/camera/follow-cam.js', ['src/client/camera/follow-cam.js', 'application/javascript;charset=utf-8']],
   ['src/client/scenery/ground-texture.js', ['src/client/scenery/ground-texture.js', 'application/javascript;charset=utf-8']],
+  ['src/client/scenery/wind.js', ['src/client/scenery/wind.js', 'application/javascript;charset=utf-8']],
   ['src/client/scenery/atmosphere.js', ['src/client/scenery/atmosphere.js', 'application/javascript;charset=utf-8']],
   ['src/client/audio/island-audio.js', ['src/client/audio/island-audio.js', 'application/javascript;charset=utf-8']],
   ['src/client/touch/drag.js', ['src/client/touch/drag.js', 'application/javascript;charset=utf-8']],
