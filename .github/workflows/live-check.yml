@@ -1,0 +1,23 @@
+# Which commit is live on Render? Report only — it always finishes green so it can never hold up
+# Render's "checksPass" deploy (a job that waits for Render on the same commit deadlocks).
+# Run it from the Actions tab (or `gh api -X POST .../actions/workflows/live-check.yml/dispatches -f ref=main`)
+# a few minutes after a push to main.
+name: Live check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    if: vars.RENDER_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Compare /healthz with main
+        env:
+          URL: ${{ vars.RENDER_URL }}
+        run: |
+          body=$(curl -fsS --max-time 60 "$URL/healthz" || true)
+          live=$(printf '%s' "$body" | jq -r '.commit // empty' 2>/dev/null || true)
+          if [ "$live" = "$GITHUB_SHA" ]; then msg="✅ Live is main: $GITHUB_SHA"; else msg="⏳ Live: ${live:-unreachable} · main: $GITHUB_SHA"; fi
+          echo "$msg" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -75,7 +75,7 @@ docs/BACKLOG.md 맨 위 카드 → 관련 코드·테스트 읽기 → (큰 작�
 
 ## 6. 배포
 
-`docs/DEPLOY.md`가 절차다. 요약: `main` 푸시 → GitHub CI `verify` 초록 → Render가 그 커밋을 배포(`autoDeployTrigger: checksPass`) → CI `live-check`가 `/healthz`의 커밋이 같은지 확인.
+`docs/DEPLOY.md`가 절차다. 요약: `main` 푸시 → GitHub CI `verify` 초록 → Render가 그 커밋을 배포(`autoDeployTrigger: checksPass`) → 몇 분 뒤 `Live check` 워크플로(수동, 항상 초록)로 `/healthz`의 커밋이 같은지 확인. CI에 Render를 기다리는 job 금지(교착).
 - 배포는 서버를 재시작한다. 둘이 플레이 중일 수 있으면 오너에게 먼저 묻는다.
 - 롤백은 코드만. **DB(세이브)는 건드리지 않는다.**
 

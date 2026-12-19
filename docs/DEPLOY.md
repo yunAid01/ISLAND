@@ -4,7 +4,7 @@
 작업 브랜치 푸시 ──► GitHub CI `verify` (npm run check)
                          │ 초록
 오너 승인 ──► main 푸시 ──► CI `verify` 초록 ──► Render가 그 커밋을 배포 (autoDeployTrigger: checksPass)
-                                              └─► CI `live-check`: /healthz의 commit == 푸시한 커밋 확인
+                                              └─► (몇 분 뒤) `Live check` 워크플로를 수동 실행: /healthz commit == main?
 ```
 
 - CI가 빨강이면 Render는 배포하지 않는다.
@@ -35,7 +35,8 @@
 1. 작업 브랜치에서 `npm run check` 초록, CI 초록 확인.
 2. 둘이 플레이 중이 아닌지 오너에게 확인 (배포는 서버 재시작).
 3. 오너 승인 후 `main`에 작업 브랜치를 병합해 푸시.
-4. CI `live-check`가 초록이 될 때까지 확인 → `STATUS.md`에 배포 커밋 기록.
+4. 3~5분 뒤 Actions의 `Live check`(live-check.yml)를 실행해 ✅인지 본다 → `STATUS.md`에 배포 커밋 기록.
+   - ⚠️ CI(ci.yml)에 Render를 기다리는 job을 넣지 않는다. Render `checksPass`는 커밋의 모든 체크를 기다리므로 서로 기다리다 배포가 멈춘다(12/19에 실제로 멈췄다).
 
 ## 검수판(preview)이 필요할 때
 
