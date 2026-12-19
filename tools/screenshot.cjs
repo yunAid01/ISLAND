@@ -40,6 +40,8 @@ const port = 38476;
     await page.waitForTimeout(4000);
     // SHOT_OPEN=dress (or bag, menu…) opens that dialog before the spot shots.
     if (process.env.SHOT_OPEN) { await page.evaluate(id => { const el = document.getElementById(id); el.showModal ? el.showModal() : el.click() }, process.env.SHOT_OPEN); await page.waitForTimeout(1200); }
+    // SHOT_SAIL=4 sails from the dock to that island (1 mist … 4 lava) before the shots.
+    if (process.env.SHOT_SAIL) { await page.evaluate(n => { x = 24; z = 0; goal = null; actions.push('sail' + n); wakeSync() }, process.env.SHOT_SAIL); await page.waitForTimeout(9000); }
     if (outfit) {
       await page.evaluate(name => { suits[0] = KkuikWardrobe.outfits[name]; saveStyles(); }, outfit);
       await page.waitForTimeout(800);
