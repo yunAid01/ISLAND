@@ -1,56 +1,74 @@
-# 꾸익 섬
+# 🌿 꾸익 섬 (ISLAND)
 
-둘이 같이 사는 작은 섬 게임. 복슬이 돌보기, 낚시, 꽃, 소풍, 뗏목 원정, 공동 텃밭까지.
-Node.js 22 이상만 있으면 되고 설치할 패키지는 없습니다.
+둘이 같이 사는 작은 3D 섬 게임. 꾸익씨(윤꾸익·박꾸익)가 주인공이고, 복슬이·곰돌이·토끼 같은 펫을 돌보며
+낚시·꽃·소풍·텃밭을 하고, 뗏목을 타고 안개섬·얼음섬·화산섬·강섬으로 원정을 떠난다.
+
+![본섬](docs/images/home-island.png)
+
+Node.js 22 이상만 있으면 된다. 설치할 패키지가 없다 (Three.js는 `public/vendor`에 포함).
 
 ## 실행
 
-| 하고 싶은 것 | Windows 더블클릭 | 터미널 |
-| --- | --- | --- |
-| 내 PC에서만 해 보기 | `Private.cmd` | `npm run private` |
-| 같은 Wi‑Fi에서 둘이 하기 | `Start.cmd` | `npm start` |
+```bash
+npm run private   # 이 PC에서만 (http://127.0.0.1:38476/<비밀키>/)
+```
 
-- 동시 접속은 2명까지. 화면에 뜬 주소(비밀 키 포함)는 외부에 공유하지 않습니다.
-- 진행 상황(각자의 가방·외형·복슬이, 같이 심은 꽃)은 `%LOCALAPPDATA%\KkuikIsland\Save`에 저장되어 서버를 다시 켜도 남습니다. 다른 곳에 두려면 `ISLAND_SAVE_DIR`에 절대 경로를 지정하세요. 터미널로 실행할 땐 이 변수를 지정해야 저장됩니다. 세이브는 Git에 올리지 않습니다.
-- 외부 배포판(Render + Supabase)은 [docs/DEPLOY.md](docs/DEPLOY.md).
+```bash
+npm start         # 같은 Wi‑Fi에서 둘이
+```
+
+- 동시 접속은 2명. 화면에 뜬 주소(비밀 키 포함)는 외부에 공유하지 않는다.
+- 로컬 세이브는 `ISLAND_SAVE_DIR`(절대 경로)에 저장된다. 지정하지 않으면 저장하지 않는다.
+- 외부판(Render + Supabase): [docs/DEPLOY.md](docs/DEPLOY.md)
 
 ## 검사
 
+```bash
+npm run check                 # 비밀 검사 + 전체 테스트 + TDD 규칙
 ```
-npm run check   # 비밀 유출 검사 + 전체 테스트 + TDD 규칙 (PR 전에 이것만)
-npm run test:one tests/farm.test.cjs   # 테스트 파일 하나만
+
+```bash
+npm run test:unit             # 층별: test:unit / test:integration / test:scene
 ```
 
-VS Code에서는 **Terminal → Run Task → 꾸익 섬: 배포 전 검사 (npm run check)**로도 실행됩니다.
-GitHub에서는 PR을 열면 같은 검사가 자동으로 돌아갑니다.
+```bash
+node tools/screenshot.cjs     # 실제 렌더링을 docs/images에 캡처
+```
 
-## 작업하는 법
+## 폴더 구조
 
-**[AGENTS.md](AGENTS.md)가 유일한 표준입니다.** 사람이든 GPT든 Claude든 같은 순서로 일합니다.
+```
+island.cjs                  서버 진입점 (HTTP, /sync 두 사람 동기화, /healthz, 정적 파일)
+public/
+  index.html                게임 화면: 본섬 3D 장면, 캐릭터, 입력, UI (Three.js)
+  vendor/three.min.js       Three.js (MIT, LICENSE-three.txt)
+src/
+  client/                   브라우저 모듈 (voyage.js = 원정·항해·섬 장면, bag, profile, picnic, garden …)
+  shared/                   서버와 화면이 같이 쓰는 지형 (home-terrain, mist-terrain)
+  server/domain/            게임 규칙 순수 함수 (profile, farm, voyage, duel, gag)
+  server/storage/           저장 (로컬 파일, Supabase 체크포인트)
+  server/auth/              외부판 로그인 게이트
+tests/
+  unit/ integration/ scene/ 층별 자동 테스트 (fixtures/에 실제 서버·장면 실행기)
+scripts/                    check.cjs (전체 검사), check-tdd.cjs
+tools/                      screenshot.cjs, previews/ (독립 미리보기 페이지)
+deploy/                     Supabase SQL, 환경 변수 이름
+docs/                       문서 (아래)
+render.yaml                 Render 블루프린트
+.github/workflows/ci.yml    CI/CD
+```
 
-1. 이슈를 **작업 카드** 템플릿으로 만든다
-2. `main`에서 브랜치 → **실패하는 테스트부터** → 최소 코드 → 정리
-3. `npm run check` (검사 + TDD 규칙) → 게임에서 직접 확인
-4. `main`으로 PR (템플릿 자동) → 상대가 리뷰·병합
+## 문서
 
-AI에게 맡길 때 붙여 넣을 문장은 AGENTS.md 8번에 있습니다.
-
-## 파일 지도
-
-| 위치 | 내용 |
+| 문서 | 내용 |
 | --- | --- |
-| `index.html` | 게임 화면 (Three.js) |
-| `island.cjs` | 서버 진입점 — 접속, 동기화, 파일 제공 |
-| `src/client/` | 화면 기능별 코드 (가방, 프로필, 소풍, 원정, 복슬이 이동) |
-| `src/server/domain/` | 게임 규칙 (프로필, 텃밭, 원정, 전투) — 테스트하기 쉬운 순수 함수 |
-| `src/server/storage/` | 저장/복구 (로컬 파일, Supabase) |
-| `src/server/auth/` | 외부판 로그인 확인 |
-| `tests/` | 자동 테스트 (`npm test`가 전부 실행) |
-| `docs/DEPLOY.md` | 외부 배포 방법 |
-| `deploy/` | 배포용 환경 변수 이름, DB 테이블 SQL |
-
-## 올리면 안 되는 것
-
-실제 세이브, 게임 초대 주소(비밀 키 포함), API 키·비밀번호, 실명·연락처는 코드·커밋·스크린샷·PR에 넣지 않습니다. 비밀 값은 Render 환경 변수에만. `npm test`가 흔한 실수는 잡아 주지만 올리기 전에 한 번 더 확인하세요.
-
-아이디어 로드맵: [이슈 #4](https://github.com/yunAid01/kkuik-island/issues/4)
+| [AGENTS.md](AGENTS.md) | **작업 표준** — 브랜치 3개, TDD, 개발 원칙, 완료 기준 |
+| [docs/STATUS.md](docs/STATUS.md) | 지금 상태와 마지막으로 멈춘 곳 |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | 우선순위 작업 카드 |
+| [docs/IDEAS.md](docs/IDEAS.md) | 지금까지 나온 모든 아이디어 (분야별, 상태 표시) |
+| [docs/CHARACTERS.md](docs/CHARACTERS.md) | 캐릭터·펫 기준 |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 코드 지도, 동기화·저장 흐름 |
+| [docs/RENDERING.md](docs/RENDERING.md) | 3D 렌더링 구조, 섬·물·지형·캐릭터, 성능 |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | CI/CD와 Render 배포 |
+| [docs/MAINTENANCE.md](docs/MAINTENANCE.md) | 운영·롤백·장애 대응 |
+| [docs/LEGACY.md](docs/LEGACY.md) | 옛 저장소에서 아직 안 가져온 작업 목록 |
