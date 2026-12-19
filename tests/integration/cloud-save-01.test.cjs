@@ -147,3 +147,16 @@ test('CLOUD-SAVE-01 health names the HTTP status when the database refuses (e.g.
     assert.equal((await (await request('/healthz')).json()).save, 'UNAVAILABLE_404');
   });
 });
+
+test('CLOUD-SAVE-01 a refused key (401/403) still lets the couple in, playing without saves, and never touches the row', async t => {
+  const modeFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'island-mode-')), 'mode');
+  fs.writeFileSync(modeFile, 'refuse401');
+  const config = { ...settings, FAKE_DB: database(t), FAKE_MODE_FILE: modeFile };
+  await withServer(config, async request => {
+    const yun = await connect(request, 'yun');
+    assert.equal((await yun({})).status, 200, 'entry works while the key is being fixed');
+    assert.equal((await yun({ action: 'feed' })).status, 200);
+    assert.equal((await (await request('/healthz')).json()).save, 'MEMORY_401', 'health says nothing is being saved');
+  });
+  assert.ok(!fs.existsSync(config.FAKE_DB), 'nothing was written to the database');
+});
