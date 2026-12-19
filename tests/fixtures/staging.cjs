@@ -25,6 +25,7 @@ async function checkpoint(url, options) {
   const mode = file && fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : process.env.FAKE_MODE;
   if (options.method === 'GET') {
     if (mode === 'offline') throw Error('offline');
+    if (/^refuse[0-9]{3}$/.test(mode)) return new Response('{}', { status: +mode.slice(6) });
     if (mode === 'corrupt') return Response.json([{revision: 2, state: {}}]);
     return Response.json(row ? [row] : []);
   }
