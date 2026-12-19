@@ -26,6 +26,6 @@ jobs:
           # 403 = save loads fine; 5xx/timeout = the game cannot get in (e.g. database trouble).
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST -H 'Content-Type: application/json' \
             -d '{"id":"00000000000000000000000000000000","profile":"probe","room":0,"x":0,"z":0}' "$URL/sync" || true)
-          echo "Sync probe: $code (403 = healthy)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Sync probe: $code (400 or 403 = healthy, 503 = save down)" | tee -a "$GITHUB_STEP_SUMMARY"
           reason=$(curl -fsS --max-time 30 "$URL/healthz" | jq -r '.save // "unknown"' || echo unreachable)
           echo "Save: $reason (ok = saves load; UNAVAILABLE / INVALID_RESPONSE / CONFIGURATION = database problem)" | tee -a "$GITHUB_STEP_SUMMARY"

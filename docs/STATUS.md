@@ -25,6 +25,8 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 
 ## 마지막으로 멈춘 곳
 
+- 12/19 FARM-02 화면까지 완료: 남쪽 초원 4×4 밭(16칸), 🌱 버튼으로 씨앗 고르기(당근·딸기·토마토·해바라기·호박), 씨앗→새싹→잎→수확 모양(`src/client/farm/crop-models.js`). 다음: UI-02(가방·옷장·메뉴·도감) → BUILD-01.
+- ⚠️ 운영 저장 키가 거절됨(`/healthz` save `MEMORY_401`). 입장은 되지만 **저장 안 됨**. Render 환경변수 `SUPABASE_SECRET_KEY`를 `SUPABASE_URL`과 같은 프로젝트의 올바른 키로 바꾸면 재시작 후 `ok`가 된다.
 - 12/19 운영 `6077391` 확인 — 해변 파도(WAVE-01). 다음 후보: FARM-02 농사, BUILD-01 집짓기·꾸미기 (BACKLOG).
 - 이전: `8bdbf3d` 확인 — 로그인 없이 캐릭터 선택(OPEN-01, /session open:true). 이전 `414f383`(가까운 시점 VIEW-01). 이전: `d6d8254`(Live check ✅) — https://island-v3ow.onrender.com . CI가 Render를 기다리던 교착을 풀었다(첫 배포 뒤 오늘 푸시가 하나도 안 나가고 있었음).
 
