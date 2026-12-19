@@ -21,7 +21,7 @@ _마지막 갱신: 2026-12-19_
 
 ## 테스트
 
-- 133개, 42개 파일 (unit / integration / scene), 약 20초
+- 138개, 43개 파일 (unit / integration / scene), 약 20초
 
 ## 마지막으로 멈춘 곳
 
