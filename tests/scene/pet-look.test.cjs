@@ -72,14 +72,17 @@ test('펫 메뉴 이름이 꾸익씨 동료가 아니라 곰돌이·토끼다',(
   assert.doesNotMatch(html,/꾸익씨 동료/)
 })
 
-// PET-01: 용용이 — a green dragon pet with horns, wings, back spikes, a cream belly and a tail.
-test('용용이는 뿔·날개·등 가시·배·꼬리가 있는 초록 아기용이다',()=>{
+// PET-01: 용용이 — a chubby mint-green chibi mascot dragon with antler-nub horns,
+// rounded green ears, single right snaggletooth, yellow striped belly, wings, back nubs, and a wagging tail.
+test('용용이는 가지뿔·둥근귀·외송곳니·줄무늬 노란배·날개·등돌기·꼬리가 있는 민트초록 아기용이다',()=>{
   const {dressPet}=load()
   const dragon=rig(), bear=rig()
   dressPet(dragon,2);dressPet(bear,0)
   assert.equal(dragon.p.name,'dragon-pet')
   const count=(p,name)=>{let n=0;for(const root of [p.head,p.body])root.traverse(o=>{if(o.name===name)n++});return n}
   assert.equal(count(dragon,'dragon-horn'),2)
+  assert.equal(count(dragon,'dragon-horn-branch'),2)
+  assert.equal(count(dragon,'dragon-ear'),2)
   assert.equal(count(dragon,'dragon-wing'),2)
   assert.equal(count(dragon,'dragon-spike'),3)
   assert.equal(count(dragon,'dragon-belly'),1)
@@ -87,30 +90,33 @@ test('용용이는 뿔·날개·등 가시·배·꼬리가 있는 초록 아기�
   assert.equal(count(dragon,'bear-ear')+count(dragon,'rabbit-ear'),0)
   assert.equal(count(bear,'dragon-horn'),0)
   const green=new T.Color(dragon.arms[0].children[0].material.color)
-  assert.ok(green.g>green.r&&green.g>green.b,'green fur')
+  assert.ok(green.g>green.r&&green.g>green.b,'mint-green body')
+  assert.equal(dragon.coat.material.color.getHex(),dragon.arms[0].children[0].material.color.getHex(),'chibi green body coat')
   for(const ear of dragon.ears)assert.equal(ear.children[0].visible,false)
 })
 
-test('PET-01 퀄리티: 용용이는 뿔이 머리에 밀착되고 주둥이·날개 퍼덕임·꼬리 흔들기·4표정이 동작한다', () => {
+test('PET-01 퀄리티: 용용이는 둥근 가지뿔·볼록 볼·오른쪽 외송곳니·날개 퍼덕임·꼬리 흔들기·4표정이 동작한다', () => {
   const { dressPet } = load();
   const dragon = rig();
   const update = dressPet(dragon, 2);
-  let snout = 0, frills = 0, fangs = 0;
+  let cheeks = 0, ears = 0, fangs = 0, branches = 0;
   const horns = [], wings = [];
   let tail = null;
   for (const root of [dragon.head, dragon.body]) {
     root.traverse(o => {
-      if (o.name === 'dragon-snout') snout++;
-      if (o.name === 'dragon-frill') frills++;
+      if (o.name === 'dragon-cheek') cheeks++;
+      if (o.name === 'dragon-ear') ears++;
       if (o.name === 'dragon-fang') fangs++;
+      if (o.name === 'dragon-horn-branch') branches++;
       if (o.name === 'dragon-horn') horns.push(o);
       if (o.name === 'dragon-wing') wings.push(o);
       if (o.name === 'pet-tail') tail = o;
     });
   }
-  assert.equal(snout, 1, 'sculpted dragon snout exists');
-  assert.equal(frills, 2, 'pointed dragon cheek frills exist');
-  assert.equal(fangs, 2, '3D baby dragon fangs exist');
+  assert.equal(cheeks, 2, 'plump dumpling cheeks exist');
+  assert.equal(ears, 2, 'rounded green ears flank the horns');
+  assert.equal(branches, 2, 'antler-like rounded horn side branches exist');
+  assert.equal(fangs, 1, 'signature single right snaggletooth exists');
   assert.equal(horns.length, 2);
   for (const h of horns) assert.ok(h.position.y < 0.85, 'horns sit snugly on head, not floating: ' + h.position.y);
 

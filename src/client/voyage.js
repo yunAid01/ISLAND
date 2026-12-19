@@ -1345,14 +1345,15 @@ function buildVoyage(){
 const petLooks=[
   {name:'bear-pet',fur:'#d9975a',muzzle:'#ffe3bd',inner:0xffc9a3,furHex:0xd9975a,coat:0x8fcbe9,blush:'#ff9a86',nose:'#3b2426'},
   {name:'rabbit-pet',fur:'#fff4ea',muzzle:'#ffffff',inner:0xffb3c4,furHex:0xfff4ea,coat:0xc9b6f2,blush:'#ffa3b5',nose:'#f2879a'},
-  // PET-01 용용이: a little green dragon — cream belly, short horns, back spikes, tiny wings.
-  {name:'dragon-pet',kind:'dragon',fur:'#6cc38a',muzzle:'#d6f2c8',inner:0xfff1c4,furHex:0x6cc38a,coat:0xfff1c4,blush:'#ff9ea0',nose:'#2f6b4a'}
+  // PET-01 용용이: cute chubby mint-emerald mascot dragon — antler-nub horns, rounded ears,
+  // wavy cheek whiskers, single right snaggletooth, butter-yellow striped belly, and tiny wings.
+  {name:'dragon-pet',kind:'dragon',fur:'#49cf86',muzzle:'#49cf86',inner:0xf2e698,furHex:0x49cf86,coat:0x49cf86,blush:'#76e0a5',nose:'#1d2621'}
 ]
 const petIds=['bear','rabbit','dragon']
 function petFace(look,mood){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=384
-  const g=canvas.getContext('2d'),ink='#2a1d24'
+  const g=canvas.getContext('2d'),ink='#1d1e20'
   g.scale(1.5,1.5)
   g.fillStyle=look.fur;g.fillRect(0,0,256,256)
   g.lineCap=g.lineJoin='round';g.strokeStyle=ink
@@ -1366,32 +1367,37 @@ function petFace(look,mood){
   }
   const surprise=mood==='surprise',pout=mood==='pout',grin=mood==='grin',blink=mood==='blink'
   const rabbit=look.name==='rabbit-pet',dragon=look.kind==='dragon'
-  // 곰돌이: a wide round muzzle. 토끼: a small muzzle with two front teeth. 용용이: soft mint snout + baby fang.
-  oval(128,dragon?164:166,dragon?48:rabbit?28:46,dragon?30:rabbit?22:33,look.muzzle)
+  // 곰돌이: a wide round muzzle. 토끼: a small muzzle with two front teeth. 용용이: seamless chubby mint-green face.
+  if(!dragon)oval(128,166,rabbit?28:46,rabbit?22:33,look.muzzle)
   for(const side of [-1,1]){
     g.save();g.translate(128,0);g.scale(side,1)
-    oval(70,162,15,9,look.blush)
-    if(blink||grin)pen('M30 130 Q44 120 58 130',7)
-    else if(surprise){oval(44,128,13,16,ink);oval(40,122,5,5,'white')}
+    if(dragon){
+      // Signature cute black wavy cheek-whisker curve on both chubby cheeks.
+      pen('M66 164 Q79 144 92 166',5.5)
+    }else oval(70,162,15,9,look.blush)
+    if(blink||grin)pen('M28 128 Q43 116 58 128',6.5)
+    else if(surprise){oval(43,126,13,16,ink);oval(39,120,5,5,'white')}
     else if(dragon){
-      // Expressive golden-iris vertical-slit baby dragon eyes + emerald brow ridge.
-      pen('M26 108 Q44 100 62 110',4.5)
-      oval(44,128,13.5,15.5,'#254f38');oval(44,128,11,13,'#f6d45c');oval(44,128,5.4,11.5,ink)
-      oval(40,121,4.6,4.6,'white');oval(48,134,2.5,2.5,'white')
+      // Big adorable vertical-oval glossy mascot eyes with upper-left sparkle.
+      oval(41,126,12.5,16.5,ink)
+      oval(37,119,4.8,5.4,'white')
     }
     else{oval(44,130,10,12,ink);oval(41,125,4,4,'white')}
-    if(pout)pen('M28 108 L58 116',5)
+    if(pout)pen('M26 105 L56 114',5)
     g.restore()
   }
   if(dragon){
-    // Cute baby-dragon nostrils instead of a dog nose.
-    oval(115,152,4.5,3.2,look.nose);oval(141,152,4.5,3.2,look.nose)
-    if(surprise)oval(128,180,9,11,ink)
-    else if(pout)pen('M114 182 Q128 173 142 182',5)
-    else if(grin)pen('M108 170 Q128 197 148 170 Z',5,'#ff8fa0')
-    else{
-      pen('M110 172 Q128 185 146 172',5)
-      pen('M133 176 L137 185 L141 175 Z',2.5,'#ffffff')
+    // Two tiny cute nostril dots close together between the eyes.
+    oval(118,148,3.2,2.8,look.nose);oval(138,148,3.2,2.8,look.nose)
+    if(surprise)oval(128,179,9,11,ink)
+    else if(pout)pen('M102 182 Q128 170 154 182',5)
+    else if(grin){
+      pen('M92 167 Q128 202 164 167 Z',5,'#ff9aa8')
+      pen('M146 177 L153 192 L160 174 Z',2.5,'#ffffff')
+    }else{
+      // Wide friendly curved smile with ONE signature white triangular snaggletooth on the right.
+      pen('M88 168 Q128 192 168 168',5.2)
+      pen('M145 178 L153 195 L161 175 Z',2.5,'#ffffff')
     }
   }else{
     oval(128,152,12,8,look.nose)
@@ -1428,24 +1434,27 @@ function dressPet(p,index){
     p.arms[i].children[0].material.color.set(look.furHex)
     p.legs[i].children[0].material.color.set(look.furHex)
     if(dragon){
-      // Curved swept-back multi-segment dragon horns + pointed cheek frills + wide bat-like dragon wings.
-      const horn=new T.Group();horn.name='dragon-horn';horn.position.set(.34*side,.60,.02);p.head.add(horn)
-      horn.rotation.set(-.28,0,-.36*side)
-      ball(0xd49b42,0,-.06,0,.14,.065,.14,horn)
-      peak(horn,0xffe28f,0,.12,-.02,.085,.28,.13)
-      const tip=peak(horn,0xffc95c,0,.32,-.11,.025,.24,.082);tip.rotation.x=-.48
-      // Pointed dragon ear-frills / cheek-fins so the head breaks out of a round sphere silhouette.
-      const frill=new T.Group();frill.name='dragon-frill';frill.position.set(.62*side,.16,-.06);p.head.add(frill)
-      const fin1=peak(frill,0x49a670,.12*side,.06,-.04,.02,.32,.11);fin1.rotation.set(-.22,0,-1.28*side)
-      const fin2=peak(frill,0x9ee6b8,.08*side,-.06,-.03,.02,.22,.08);fin2.rotation.set(-.18,0,-1.45*side)
-      // Wide articulated bat-like dragon wings visible from both front and back views.
-      const wing=new T.Group();wing.name='dragon-wing';wing.position.set(.34*side,.72,-.26);p.body.add(wing)
-      const spar1=ball(0x3a8c5c,.24*side,.14,-.04,.28,.055,.055,wing);spar1.rotation.z=.46*side
-      const spar2=ball(0x3a8c5c,.52*side,.16,-.10,.26,.045,.045,wing);spar2.rotation.z=-.24*side
-      peak(wing,0xffe28f,.44*side,.28,-.06,.012,.12,.038).rotation.z=-.3*side
-      const web1=ball(0x8df0a8,.30*side,.06,-.09,.30,.22,.04,wing);web1.rotation.set(.16,-.28*side,.38*side)
-      const web2=ball(0x6ad68f,.54*side,.02,-.14,.26,.18,.038,wing);web2.rotation.set(.18,-.32*side,.14*side)
-      const goldTrim=ball(0xffe27a,.42*side,-.09,-.12,.22,.055,.035,wing);goldTrim.rotation.z=.22*side
+      // Chunky rounded pale-lime antler-nub horns standing upright on top of the head.
+      const horn=new T.Group();horn.name='dragon-horn';horn.position.set(.23*side,.66,-.02);p.head.add(horn)
+      horn.rotation.set(-.05,0,-.12*side)
+      peak(horn,0xdfeb94,0,.22,0,.115,.44,.125)
+      ball(0xdfeb94,0,.44,0,.116,.11,.116,horn)
+      // Cute rounded outward side-branch nub halfway up each horn.
+      const branch=new T.Group();branch.name='dragon-horn-branch';branch.position.set(.11*side,.23,0);horn.add(branch)
+      const stub=peak(branch,0xdfeb94,.06*side,0,0,.078,.17,.085);stub.rotation.z=-Math.PI/2*side
+      ball(0xdfeb94,.14*side,0,0,.08,.08,.08,branch)
+      // Rounded mint-green cat-like ears flanking the horns with deeper-mint inner hollows.
+      const ear=new T.Group();ear.name='dragon-ear';ear.position.set(.54*side,.50,-.04);p.head.add(ear)
+      ear.rotation.z=-.38*side
+      ball(0x49cf86,0,.06,0,.22,.25,.14,ear)
+      ball(0x34a86a,0,.05,.08,.12,.14,.06,ear)
+      // Plump lower cheeks giving the signature cute dumpling-head mascot silhouette.
+      const cheek=ball(0x49cf86,.44*side,-.17,.14,.38,.32,.34,p.head)
+      cheek.name='dragon-cheek'
+      // Cute compact rounded baby dragon wings on the back (flap happily when moving).
+      const wing=new T.Group();wing.name='dragon-wing';wing.position.set(.30*side,.66,-.28);p.body.add(wing)
+      const web1=ball(0x49cf86,.20*side,.06,-.06,.24,.17,.055,wing);web1.rotation.set(.14,-.28*side,.32*side)
+      const web2=ball(0xdfeb94,.24*side,.02,-.08,.16,.11,.04,wing);web2.rotation.set(.14,-.28*side,.28*side)
       dragonWings.push({wing,side})
     }else if(rabbit){
       const ear=ball(look.furHex,.27*side,.86,-.05,.16,.46,.12,p.head)
@@ -1459,32 +1468,22 @@ function dressPet(p,index){
   }
   // A round tail: fluffy white for 토끼, small and fur-coloured for 곰돌이, articulated dragon tail for 용용이.
   if(dragon){
-    // Projecting sculpted baby-dragon snout with flared nostrils, jaw chin, and twin 3D white fangs.
-    const snout=new T.Group();snout.name='dragon-snout';snout.position.set(0,-.11,.68);p.head.add(snout)
-    ball(0x6cc38a,0,.06,-.06,.24,.15,.20,snout)
-    ball(0xd6f2c8,0,-.02,.04,.27,.15,.22,snout)
-    ball(0xc4e8b5,0,-.11,.02,.20,.08,.16,snout)
-    for(const s0 of [-1,1]){
-      ball(0x52ad73,.10*s0,.05,.15,.065,.052,.055,snout)
-      ball(0x204d34,.10*s0,.05,.19,.03,.024,.025,snout)
-      const fang=peak(snout,0xffffff,.11*s0,-.09,.17,.008,.09,.032)
-      fang.name='dragon-fang';fang.rotation.x=Math.PI
-    }
-    // Tall golden-amber dorsal dragon crest fins along the spine.
+    // Single signature white triangular snaggletooth on the right side of the smile.
+    const fang=peak(p.head,0xffffff,.16,-.32,.68,.006,.11,.045)
+    fang.name='dragon-fang';fang.rotation.set(Math.PI-.12,0,-.12)
+    // 3 soft rounded pale-lime dorsal nubs down the back.
     for(let k=0;k<3;k++){
-      const sp=peak(p.body,0xffc952,0,.95-k*.22,-.42-k*.05,.015,.28-k*.025,.11-k*.01)
-      sp.name='dragon-spike';sp.rotation.x=-.76-k*.08
+      const sp=ball(0xdfeb94,0,.86-k*.21,-.42-k*.03,.085,.10,.11,p.body)
+      sp.name='dragon-spike'
     }
-    // Ribbed cream dragon belly scales.
-    const belly=ball(look.inner,0,.55,.38,.32,.36,.14,p.body);belly.name='dragon-belly'
-    for(let r=-1;r<=1;r++)ball(0xe2be78,0,r*.24,.84,.76,.085,.18,belly)
-    // Long sweeping 3-segment S-curved dragon tail with golden dorsal fin and spade tip.
-    dragonTail=new T.Group();dragonTail.name='pet-tail';dragonTail.position.set(0,.34,-.42);p.body.add(dragonTail)
-    const seg1=ball(look.furHex,0,-.02,-.20,.16,.14,.26,dragonTail);seg1.rotation.x=-.20
-    const seg2=ball(look.furHex,.06,.04,-.46,.12,.11,.24,dragonTail);seg2.rotation.set(.18,-.22,0)
-    const seg3=ball(0x52ad73,.14,.14,-.70,.09,.085,.20,dragonTail);seg3.rotation.set(.32,-.30,0)
-    peak(dragonTail,0xffc952,.03,.12,-.36,.012,.16,.065).rotation.x=-.55
-    const tip=peak(dragonTail,0xffbe42,.20,.24,-.90,.015,.28,.13);tip.rotation.set(-1.15,-.32,0)
+    // Pale butter-yellow oval belly patch with 2 horizontal mint-green stripes.
+    const belly=ball(look.inner,0,.48,.40,.34,.36,.12,p.body);belly.name='dragon-belly'
+    for(const ry of [-.20,.20])ball(0x49cf86,0,ry,.86,.74,.075,.16,belly)
+    // Cute chubby wagging baby dragon tail with a soft pale-lime tip.
+    dragonTail=new T.Group();dragonTail.name='pet-tail';dragonTail.position.set(0,.34,-.40);p.body.add(dragonTail)
+    const seg1=ball(look.furHex,0,-.02,-.18,.18,.16,.24,dragonTail);seg1.rotation.x=-.14
+    const seg2=ball(look.furHex,0,.04,-.40,.13,.12,.20,dragonTail);seg2.rotation.x=.22
+    ball(0xdfeb94,0,.11,-.56,.09,.09,.10,dragonTail)
   }else ball(rabbit?0xffffff:look.furHex,0,.5,-.46,rabbit?.17:.12,rabbit?.17:.12,rabbit?.17:.12,p.body).name='pet-tail'
   let yaw=0
   return (age,t,distance,dt)=>{
