@@ -20,3 +20,5 @@ jobs:
           live=$(printf '%s' "$body" | jq -r '.commit // empty' 2>/dev/null || true)
           if [ "$live" = "$GITHUB_SHA" ]; then msg="✅ Live is main: $GITHUB_SHA"; else msg="⏳ Live: ${live:-unreachable} · main: $GITHUB_SHA"; fi
           echo "$msg" | tee -a "$GITHUB_STEP_SUMMARY"
+          start=$(curl -fsS --max-time 30 "$URL/session" || echo 'login required')
+          echo "Start: $start" | tee -a "$GITHUB_STEP_SUMMARY"
