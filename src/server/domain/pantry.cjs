@@ -11,8 +11,8 @@ const recipes = Object.freeze({
 const FAVOURITE = 'strawberry';
 const edible = id => ['crop', 'food'].includes(Items.get(id)?.kind) && Items.get(id).full > 0;
 
-function act(u, pet, action, now) {
-  const hit = /^(eat|give|cook):([a-z-]{1,24})$/.exec(action || '');
+function act(u, pet, action, now, partner) {
+  const hit = /^(eat|give|gift|cook):([a-z-]{1,24})$/.exec(action || '');
   if (!hit) return null;
   const [, verb, id] = hit, items = u.items ??= {};
   if (verb === 'cook') {
@@ -26,6 +26,17 @@ function act(u, pet, action, now) {
     for (const [need, n] of Object.entries(recipe.needs)) Items.take(items, need, n);
     Items.add(items, recipe.makes, 1);
     return { msg: dish + ' 완성! 가방에 넣었어', motion: 'cook' };
+  }
+  if (verb === 'gift') {
+    // Idea from Gemini's patch 2: hand one to the other 꾸익씨 standing close by.
+    const item = Items.get(id);
+    if (!item || !Items.get(id).stack) return { msg: '그건 선물할 수 없어' };
+    if (!items[id]) return { msg: item.name + '이(가) 가방에 없어' };
+    if (!partner || partner.room !== u.room || Math.hypot(u.x - partner.x, u.z - partner.z) > 2.8) return { msg: '친구 가까이에서 선물해 줘' };
+    if (!Items.add(partner.items ??= {}, id, 1)) return { msg: '친구 가방이 꽉 찼어' };
+    Items.take(items, id, 1);
+    u.heart = partner.heart = now;
+    return { msg: item.name + '을(를) 선물했어! ♥' };
   }
   if (!edible(id)) return { msg: '그건 먹을 수 없어' };
   const item = Items.get(id);

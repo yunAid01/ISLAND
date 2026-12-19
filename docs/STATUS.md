@@ -25,6 +25,7 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 
 ## 마지막으로 멈춘 곳
 
+- 12/19 Gemini 2차 패치 적용: MOVE-01 겹침 방지(`character/separation.js`), UI-02b 아래 버튼 정리 + ☰ 메뉴(`menu/menu.css`). 패치 3(수확물 쓰기)은 이미 만든 `pantry.cjs`와 겹쳐서 빼고, 아이디어인 **친구에게 선물**(`gift:<id>`)만 옮겼다.
 - 12/19 FARM-02 ③ 수확물 쓰기: 가방에서 먹기·복슬이 주기(딸기 최애)·요리(집 안: 채소 수프=당근+토마토, 딸기잼=딸기 2, 호박파이=호박 1). 규칙 `src/server/domain/pantry.cjs`. 팔기는 SHOP-01에서.
 - 12/19 PET-01: 펫 용용이 추가(초록 아기용) + 같이 다니는 펫 최대 3마리(복슬이 + 둘 고르기, `🧸 펫 친구들`). 용용이 모양 다듬기는 Gemini 몫.
 - 12/19 ITEM-01 1단계: `src/shared/items.js`(아이템 목록·가방 규칙). 밭 수확물이 종류별로 `items`에 저장되고 가방에 "당근 2 · 토마토 1"로 보인다(옛 `crops` 합계는 당근으로 옮김). 다음: UI-02a 가방 화면(탭·칸) — 디자인은 Gemini.

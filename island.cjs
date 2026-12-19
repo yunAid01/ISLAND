@@ -217,7 +217,7 @@ const server=http.createServer(async(q,r)=>{
    else if(!voyage.dockWalk(v.land,pet.x,pet.z)){pet.x=x;pet.z=z}
  }
  // FARM-02 ③: eat / give to 복슬이 / cook from my bag.
- let care;const used=pantry.act(u,pet,action,now);if(used){msg=used.msg;care=used.care;if(used.motion)u.farmMotion={kind:used.motion,at:now}}
+ let care;const used=pantry.act(u,pet,action,now,[...users.values()].find(p=>p!==u));if(used){msg=used.msg;care=used.care;if(used.motion)u.farmMotion={kind:used.motion,at:now}}
  else if(action==='feed'||action==='pat'){
  if(room!==pet.room||Math.hypot(x-pet.x,z-pet.z)>2.6)msg='먼저 복슬이를 불러 줘'
  else if(action==='feed'&&pet.full>95)msg='복슬이는 배가 불러'

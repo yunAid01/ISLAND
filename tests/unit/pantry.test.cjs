@@ -53,3 +53,13 @@ test('모르는 동작은 null (다른 처리로 넘어간다)', () => {
   assert.equal(pantry.act(me({}), pet(), 'feed', 1), null);
   assert.equal(pantry.act(me({}), pet(), undefined, 1), null);
 });
+
+test('선물하기: 가까이 있는 친구 가방으로 하나 옮겨 가고, 멀면 안 된다 (Gemini 2차 패치 아이디어)', () => {
+  const u = me({ tomato: 2 }), friend = { x: 1, z: 0, room: 0, items: {} };
+  assert.match(pantry.act(u, pet(), 'gift:tomato', 1, friend).msg, /선물/);
+  assert.deepEqual([u.items.tomato, friend.items.tomato], [1, 1]);
+  assert.ok(u.heart === 1 && friend.heart === 1);
+  assert.match(pantry.act(u, pet(), 'gift:tomato', 2, { ...friend, x: 9 }).msg, /가까이/);
+  assert.match(pantry.act(u, pet(), 'gift:tomato', 2, null).msg, /가까이/);
+  assert.equal(u.items.tomato, 1);
+});
