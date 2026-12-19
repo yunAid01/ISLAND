@@ -6,6 +6,7 @@
 | `island-water.js` | 바다 물결·너울·해안 거품 |
 | `home-districts.js` | 본섬 구역(마을·항구·과수원…) |
 | `pet-motion.js` | 펫이 끊기지 않고 부드럽게 걷기 |
+| `audio/` | 에셋 없는 Web Audio 발소리·효과음(`island-audio.js`) |
 | `bag/` | 가방 |
 | `camera/` | 따라가는 가까운 시점(`follow-cam.js`, 30° 위·뒤) — `🎥 시점` 버튼으로 전체 보기와 바꿈 |
 | `character/` | 꾸익씨 옷장(`wardrobe.js`), 쉬는 동료 산책(`companion-roam.js`) |
@@ -15,7 +16,7 @@
 | `landmark/` | 얼음섬 얼음 종탑 |
 | `picnic/` | 돗자리 앉기 |
 | `profile/` | 프로필 선택 화면, 로그인 화면, 커플 스티커 |
-| `scenery/` | 섬 꾸미기 재료: 겹치지 않게 흩뿌리기(`scatter.js`), 바닥 질감 풀·모래·흙(`ground-texture.js`) — 모든 섬이 같이 쓴다 |
+| `scenery/` | 섬 꾸미기 재료: 겹치지 않게 흩뿌리기(`scatter.js`), 바닥 질감 풀·모래·흙(`ground-texture.js`), 조명·그림자·안개(`atmosphere.js`) — 모든 섬이 같이 쓴다 |
 | `touch/` | 태블릿 끌어서 걷기 |
 
 **규칙:** 기능 하나 = 폴더 하나 (`<기능>/<기능>.js`). 테스트는 `tests/unit/<기능>.test.cjs`.

@@ -2,7 +2,8 @@
   'use strict'
   // Beach seen from above: grass -> dry sand -> wet sand -> foam -> shallow -> deep water.
   // Everything here is visual only; walkable land stays HomeTerrain.coast.
-  const SAND=0xf3cf82,SAND_EDGE=0xe8bd73,WET=0xc79f66,UNDER=0xa88a5e
+  // Match Ground.palettes.sand (ground-texture.js) so inner and outer beaches blend seamlessly.
+  const SAND=0xf6dca2,SAND_EDGE=0xe5c486,WET=0xc9a46a,UNDER=0xa88a5e
   function area(ring){let a=0;for(let i=0;i<ring.length;i++){const [x,z]=ring[i],[u,v]=ring[(i+1)%ring.length];a+=x*v-z*u}return a}
   // Positive distance pushes the ring away from the island, negative pulls it inland.
   function offsetRing(ring,distance,widthAt){
@@ -96,7 +97,7 @@
     sheet.name='home-swash';sheet.renderOrder=2;parent.add(sheet)
     return sheet
   }
-  const api={offsetRing,sandBand,apron,swash}
+  const api={offsetRing,sandBand,apron,swash,colors:{SAND,SAND_EDGE,WET,UNDER}}
   if(typeof module==='object'&&module.exports)module.exports=api
   else root.CoastBeach=api
 })(globalThis)

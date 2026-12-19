@@ -117,18 +117,18 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <style>#dress{margin:auto 2vw auto auto;width:min(300px,72vw);max-height:86vh;padding:18px;background:#fff9ee}#dress::backdrop{background:#35281418}#dress select{padding:6px;margin:3px;background:white;border:1px solid #dccab1}#dress input{width:63px;height:38px;border:0;vertical-align:middle;padding:0}#dress hr{border:1px solid #efdcc3}</style><dialog id=dress><strong>내 캐릭터</strong><div id=choices></div><hr><strong>옷 만들기</strong> <select id=targetSuit><option>나</option><option>내 복슬이</option></select><br>
 <select id=shapeType><option>티셔츠</option><option>원피스</option><option>목도리 세트</option><option>잠옷</option></select><select id=printType><option>단색</option><option>줄무늬</option><option>도트</option><option>체크</option><option>하트</option><option>핀스트라이프</option></select><label>움직임 <select id=motionMode><option value=auto>기기 설정</option><option value=full>활발하게</option><option value=quiet>줄이기</option></select></label><button id=pajamaWear type=button>🌙 줄무늬 잠옷</button><br>옷 <input id=cloth type=color> 무늬 <input id=accent type=color><br><button onclick="dress.close()">완료</button></dialog>
 <dialog id=invite><strong>같은 Wi-Fi에서 만나요</strong><p>상대방 기기의 브라우저에서 아래 주소를 열어 줘.</p><div id=links></div><p>주소는 둘만 공유해 줘. 서버를 끄면 가방과 섬이 초기화돼.</p><button onclick="invite.close()">닫기</button></dialog>
-<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/shared/outfit-code.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="src/client/scenery/ground-texture.js"></script><script src="src/client/camera/follow-cam.js"></script><script src="three.min.js"></script>
+<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/shared/outfit-code.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="src/client/scenery/ground-texture.js"></script><script src="src/client/scenery/atmosphere.js"></script><script src="src/client/audio/island-audio.js"></script><script src="src/client/camera/follow-cam.js"></script><script src="three.min.js"></script>
 <script src="src/client/profile/profile.js"></script><script src="src/client/farm/sunflower.js"></script><script src="src/client/farm/crop-models.js"></script>
 <script>
 const T=THREE,s=new T.Scene(),mapCam=new T.OrthographicCamera(-10,10,10,-10,.1,120),r=new T.WebGLRenderer({antialias:true})
 // VIEW-01: 'close' = perspective camera ~30° above and behind the player (default); 'map' = the old overview.
 const eyeCam=new T.PerspectiveCamera(FollowCam.defaults.fov,innerWidth/innerHeight,.1,260);let cameraView=FollowCam.view(localStorage.view),cam=cameraView==='map'?mapCam:eyeCam
-document.body.append(r.domElement);r.setPixelRatio(Math.min(devicePixelRatio,1.6))
+document.body.append(r.domElement);r.setPixelRatio(Math.min(devicePixelRatio,1.6));Atmosphere.configureRenderer(T,r)
 onresize=()=>{let a=innerWidth/innerHeight,h=Math.max(5.45,6.5/a);Object.assign(mapCam,{left:-h*a,right:h*a,top:h,bottom:-h});mapCam.updateProjectionMatrix();eyeCam.aspect=a;eyeCam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)};onresize()
 const skyLight=new T.HemisphereLight(0xfff9e7,0xffdfcc,1.56)
 s.add(skyLight)
 const warmLights=[]
-let sun=new T.DirectionalLight(0xfff2cc,2.05);sun.position.set(-8,14,6);s.add(sun)
+let sun=new T.DirectionalLight(0xfff2cc,1.92);sun.position.set(-9.5,13.5,7.5);s.add(sun);s.add(sun.target)
 function mesh(g,c,x,y,z,p=s){let o=new T.Mesh(g,new T.MeshStandardMaterial({color:c,flatShading:false}));o.position.set(x,y,z);p.add(o);return o}
 // Thousands of scenery parts repeat the same shapes. Share one read-only geometry per shape;
 // clone it before editing vertices.
@@ -157,10 +157,11 @@ function fadeCanopies(px,pz,dt,hidden){
   const faded=c.fade<1
   if(c.faded!==faded){
    c.faded=faded
-   for(const {i,proxy,matrix} of c.instances){
+   for(const {i,proxy,matrix,mesh:inst} of c.instances){
+    const target=inst||foliage
     proxy.visible=faded
-    foliage.setMatrixAt(i,faded?hiddenCrown:matrix)
-    foliage.instanceMatrix.needsUpdate=true
+    target.setMatrixAt(i,faded?hiddenCrown:matrix)
+    target.instanceMatrix.needsUpdate=true
    }
   }
   for(const m of c.parts){
@@ -225,8 +226,11 @@ box(0x835743,x+.86,1.32,-3.97,1,1,.14);warmLights.push(box(0xffda79,x+.86,1.32,-
 function flower(x,z,k){cyl(0x428348,x,.19,z,.032,.38,.032,5);for(let j=0;j<5;j++)ball(k?0xff8991:0xfff8ec,x+.15*Math.cos(j*1.257),.43+.15*Math.sin(j*1.257),z,.11);ball(0xffbc32,x,.43,z+.07,.105)}
 for(let i=0;i<26;i++)flower((i%2?1:-1)*(3+rand()*4),rand()*5-2,i%3)
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,far:45});sun.shadow.normalBias=.028
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19,far:65});sun.shadow.normalBias=.028
 sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true
+const shadowFocus={};let currentSunOffset=[-9.5,13.5,7.5]
+function updateSunShadow(fx,fz){return Atmosphere.followShadow(sun,fx,fz,currentSunOffset,shadowFocus,{step:1})}
+const outdoorFog=new T.Fog(0xbfe8ec,42,148);s.fog=outdoorFog
 let grass=document.createElement('canvas');grass.width=grass.height=1536
 let g=grass.getContext('2d');g.scale(1536/24,1536/24);g.translate(12,12)
 g.fillStyle='#94ca72';g.fillRect(-12,-12,24,24)
@@ -480,6 +484,18 @@ for(const y of [2.68,2.25]){
   flag.rotation.z=-Math.PI/2
 }
 const homeLandscape=HomeTerrain.build(T,s)
+// VIEW-02: expanded island trees fade when they sit between the follow camera and the player.
+for(const tree of homeLandscape.trees||[]){
+ const parts=[],instances=[]
+ const addProxy=(geom,color,matrix,inst,idx)=>{
+  const proxy=new T.Mesh(geom,new T.MeshStandardMaterial({color,roughness:.97}))
+  proxy.applyMatrix4(matrix);proxy.visible=false;proxy.castShadow=true;homeLandscape.group.add(proxy)
+  parts.push(proxy);instances.push({i:idx,proxy,matrix,mesh:inst})
+ }
+ addProxy(homeLandscape.trunkMesh.geometry,0x89664d,tree.trunkMatrix,homeLandscape.trunkMesh,tree.trunkIndex)
+ for(const item of tree.crownItems)addProxy(homeLandscape.crownMesh.geometry,item.color,item.matrix,homeLandscape.crownMesh,item.i)
+ canopies.push({x:tree.x,z:tree.z,parts,instances,fade:1,faded:false})
+}
 // The harbor inlet keeps its quay wall; sand goes everywhere else along the coast.
 const harborInlet=(x,z)=>x>18&&x<36&&Math.abs(z)<7.5
 const homeBeach={band:CoastBeach.sandBand(T,homeLandscape.group,beachContour,{skip:harborInlet,widthAt:beachWidth}),apron:CoastBeach.apron(T,homeLandscape.group,beachContour,{waterY:-.848,widthAt:beachWidth})}
@@ -1304,7 +1320,7 @@ function enter(n){
 buddyMotion.reset();friendMotion.reset()
 if(n){x=0;z=2.25}else{x=room===1?-3.44:2.56;z=-2.89}
 room=n;goal=null;outside.visible=!n;rooms[1].visible=n===1;rooms[2].visible=n===2
-s.background=n?new T.Color(0x6b584f):null;plant.hidden=!!n;sun.shadow.needsUpdate=true
+s.background=n?new T.Color(0x6b584f):null;s.fog=n?null:outdoorFog;plant.hidden=!!n;sun.shadow.needsUpdate=true
 me.p.position.set(x,0,z)}
 use.onclick=()=>{
 if(useSeat())return
@@ -1587,20 +1603,31 @@ function renderCare(t){
 }
 
 // Apply the dusk palette only outdoors at home. Rooms and voyages keep daylight.
-let lastDusk=-1,clockMinute=-1,homeHour=12
+let lastDusk=-1,lastLightKey='',clockMinute=-1,homeHour=12
 function lightHome(hour){
-  const dusk=T.MathUtils.smoothstep(Math.abs(hour-12),5,8)
-  if(dusk===lastDusk)return
-  lastDusk=dusk
-  skyLight.color.setHex(0xfff9e7).lerp(new T.Color(0x768de3),dusk)
-  skyLight.groundColor.setHex(0xffdfcc).lerp(new T.Color(0x605b96),dusk)
-  sun.color.setHex(0xfff2cc).lerp(new T.Color(0xe4c7ac),dusk)
-  sun.intensity=T.MathUtils.lerp(2.05,.48,dusk)
-  for(const o of warmLights){
+ const key=Math.round(hour*60)
+ if(key===lastLightKey)return
+ lastLightKey=key
+ const p=Atmosphere.palette(hour)
+ lastDusk=p.dusk
+ currentSunOffset=p.sunOffset
+ skyLight.color.setHex(p.skyColor)
+ skyLight.groundColor.setHex(p.groundColor)
+ skyLight.intensity=p.skyIntensity
+ sun.color.setHex(p.sunColor)
+ sun.intensity=p.sunIntensity
+ outdoorFog.color.setHex(p.fogColor)
+ outdoorFog.near=p.fogNear
+ outdoorFog.far=p.fogFar
+ for(const o of warmLights){
     o.material.emissive.setHex(0xffa336)
-    o.material.emissiveIntensity=dusk*1.25
+    o.material.emissiveIntensity=p.emissiveIntensity
   }
 }
+const islandAudio=IslandAudio.createAudio({muted:localStorage.soundMuted==='1'})
+addEventListener('pointerdown',()=>islandAudio.unlock(),{once:true})
+addEventListener('keydown',()=>islandAudio.unlock(),{once:true})
+let nextStepAt=0
 let last=0
 function frame(t){
 let dt=Math.min(.1,(t-last)/1000);let step=Math.min(.2,(t-last)*.005);last=t
@@ -1610,7 +1637,14 @@ if(dx||dz)goal=null
 if(goal){dx=goal.x-x;dz=goal.z-z;if(Math.hypot(dx,dz)<.06)goal=null}
 let l=Math.hypot(dx,dz),v=Math.min(1,step/(l||1))
 function ok(a,b){if(!room&&voyage.inFishingWater(a,b))return false;if(voyage.arena)return Math.hypot(a,b)<5.6;if(voyage.land)return voyage.walkable(a,b);if(room)return Math.abs(a)<4.96&&Math.abs(b)<3.73&&!(a< -1.96&&b<.82)&&!(a>1&&b< -1.08)&&Math.hypot(a-3,b-.2)>1.38;return HomeTerrain.canStep(x,z,a,b)&&walls.every(([h,k,w])=>Math.hypot(a-h,b-k)>w)}
+const prevX=x,prevZ=z
 if(ok(x+dx*v,z))x+=dx*v;if(ok(x,z+dz*v))z+=dz*v
+if(Math.hypot(x-prevX,z-prevZ)>.008&&t>=nextStepAt&&!voyage.sailing()&&!picnic?.seat){
+ nextStepAt=t+340
+ const onSand=!room&&!voyage.land&&typeof homeInland!=='undefined'&&!Scatter.insidePolygon(homeInland,x,z)
+ const onPath=!room&&!voyage.land&&Math.hypot(x,z)<2.5
+ islandAudio.step(IslandAudio.surfaceAt({inRoom:!!room,onSand,onPath}))
+}
 const onTerrain=!room&&!voyage.arena&&!voyage.sailing()
 const groundLevel=(a,b)=>!onTerrain?0:voyage.land?HomeTerrain.west[voyage.land].height(a,b):HomeTerrain.heightAt(a,b)
 function pose(o,a,b,h){
@@ -1655,6 +1689,7 @@ if(clockMinute!==Math.floor(Date.now()/60000)){
   homeHour=now.getHours()+now.getMinutes()/60
 }
 lightHome(outside.visible?homeHour:12)
+if(!room&&outside.visible)updateSunShadow(x,z)
 if(!room)islandArt(t,lastDusk,voyage.raining)
 if(farmState){const now=Date.now()+offset;farmTiles.forEach(({soil,crop},i)=>{const p=farmState.plots[i],kind=farmState.seeds[p[0]];crop.draw(kind,CropModels.stage(p,now,farmState.crops[kind]?.grow||1));soil.material.color.setHex(p[1]>now?0x795437:0x966741)})}
 farmPose(me,myFarmMotion);if(peer)farmPose(other,peer.farmMotion)
@@ -1696,7 +1731,7 @@ const onHomeRamp=HomeTerrain.onRamp
 const homePromenade=HomeTerrain.patches.find(p=>p[0]==='outer-east-promenade')[2]
 // Keep tufts and pebbles off the sand band along the coast (CoastBeach.sandBand is 2.6 wide).
 const homeInland=CoastBeach.offsetRing(HomeTerrain.coast,-2.8)
-const homeScatter=Scatter.scatterPlan({seed:911,count:1800,bounds:[-61,-49,53,53],minGap:.95,
+const homeScatter=Scatter.scatterPlan({seed:911,count:1800,bounds:[-61,-49,53,53],minGap:.85,clusterChance:.45,clusterSpread:.9,
   accept:(a,b)=>Math.hypot(a,b)>=22.8&&!(Math.abs(a-5)<4&&Math.abs(b-34)<4)/* FARM-02 field */&&HomeTerrain.walkable(a,b)&&Scatter.insidePolygon(homeInland,a,b)&&!onHomeRamp(a,b)&&!Scatter.insidePolygon(homePromenade,a,b)})
 function paintIsland(){
   // Decoration uses a separate sequence so tree positions, walls and gameplay stay identical.
@@ -1754,14 +1789,16 @@ function paintIsland(){
     const m=new T.Matrix4().compose(new T.Vector3(x,y,z),rot,new T.Vector3(w,h,d))
     batches.get(kind).push([m,color])
   }
-  function grassTuft(x,z,y=0){
-    for(let i=-1;i<=1;i++)piece('leaf',i===0?0x79ad52:0xa2c95a,x+i*.066,y+.11,z,.048,.16+random()*.12,.045,.15,0,-i*.55)
+  const tuftTones=[[0x79ad52,0xa2c95a],[0x689c48,0x8fbc52],[0x84b759,0xb3d568]]
+  function grassTuft(x,z,y=0,tone=0){
+    const [mid,tip]=tuftTones[tone%tuftTones.length]
+    for(let i=-1;i<=1;i++)piece('leaf',i===0?mid:tip,x+i*.066,y+.11,z,.048,.16+random()*.12,.045,.15,0,-i*.55)
   }
   // Reuse the garden batches: a tuft everywhere, a flower in one of six, a pebble in one of fourteen.
   const meadowFlowers=[0xfff4e0,0xffc94f,0xff9eb5,0xc7b3ff]
   for(const p of homeScatter){
     const y=HomeTerrain.heightAt(p.x,p.z)
-    grassTuft(p.x,p.z,y)
+    grassTuft(p.x,p.z,y,Math.floor(p.k*9))
     if(p.k<.16)piece('leaf',meadowFlowers[Math.floor(p.k*25)%4],p.x+.05,y+.3,p.z,.07,.06,.07)
     else if(p.k>.93)piece('stone',p.k>.965?0x9c9480:0xb9b29b,p.x-.2,y+.06,p.z+.1,.15,.09+.06*p.k,.13,0,p.k*9)
   }

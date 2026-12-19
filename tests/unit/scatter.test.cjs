@@ -32,3 +32,17 @@ test('다각형 안쪽 판정', () => {
   assert.equal(insidePolygon(square, 5, 5), true);
   assert.equal(insidePolygon(square, 11, 5), false);
 });
+
+test('clusterChance를 주면 최소 간격과 허용 영역을 지키며 자연스럽게 무리 지어 배치된다', () => {
+  const opts = { seed: 11, count: 100, bounds: [0, 0, 20, 20], minGap: .5 };
+  const clustered = scatterPlan({ ...opts, clusterChance: .5, clusterSpread: .8 }), uniform = scatterPlan(opts);
+  assert.ok(clustered.length >= 60);
+  const avgNearest = pts => pts.reduce((sum, a, i) => {
+    let best = Infinity;
+    for (let j = 0; j < pts.length; j++) if (i !== j) best = Math.min(best, Math.hypot(a.x - pts[j].x, a.z - pts[j].z));
+    return sum + best;
+  }, 0) / pts.length;
+  assert.ok(avgNearest(clustered) < avgNearest(uniform));
+  for (let i = 0; i < clustered.length; i++) for (let j = i + 1; j < clustered.length; j++)
+    assert.ok(Math.hypot(clustered[i].x - clustered[j].x, clustered[i].z - clustered[j].z) >= .5 - 1e-6);
+});

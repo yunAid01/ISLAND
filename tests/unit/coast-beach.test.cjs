@@ -40,3 +40,10 @@ test('항구처럼 빼라고 한 구간에는 모래를 깔지 않는다',()=>{
   const p=apron(T,group,square,{skip:(x,z)=>x>3&&z>3}).geometry.attributes.position
   for(let i=0;i<p.count;i++)assert.ok(!(p.getX(i)>3.5&&p.getZ(i)>3.5&&Math.abs(p.getY(i)+.015)<1e-6))
 })
+
+test('해변 모래 색이 ground-texture 모래 팔레트와 맞는다', () => {
+  const Ground = require('../../src/client/scenery/ground-texture.js');
+  const { colors } = require('../../src/client/coast-beach.js');
+  assert.equal(colors.SAND, parseInt(Ground.palettes.sand.base.slice(1), 16));
+  assert.equal(colors.SAND_EDGE, parseInt(Ground.palettes.sand.deep.slice(1), 16));
+});

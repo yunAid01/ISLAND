@@ -388,19 +388,27 @@
     const trunk=new T.InstancedMesh(new T.CylinderGeometry(.19,.33,1.5,7),material(0x89664d),trees.length)
     const crown=new T.InstancedMesh(new T.SphereGeometry(1,10,7),material(0xffffff),trees.length*3)
     const decals=new T.InstancedMesh(new T.CircleGeometry(1,9).rotateX(-Math.PI/2),material(0x6a8958),trees.length)
+    trunk.castShadow=crown.castShadow=true
+    // VIEW-02: each tree's instance matrices are kept so the close camera can fade a tree in the way.
+    const expandedTrees=[]
     for(const [i,[x,z]] of trees.entries()){
       const size=.87+(i%5)*.16,lift=hillHeight(x,z)
-      trunk.setMatrixAt(i,new T.Matrix4().makeScale(size,size,size).setPosition(x,lift+.72*size,z))
+      const trunkMatrix=new T.Matrix4().makeScale(size,size,size).setPosition(x,lift+.72*size,z)
+      trunk.setMatrixAt(i,trunkMatrix)
       decals.setMatrixAt(i,new T.Matrix4().makeScale(1.35*size,1,.96*size).setPosition(x,lift+.011,z))
+      const crownItems=[]
       for(let j=0;j<3;j++){
-        crown.setMatrixAt(i*3+j,new T.Matrix4().makeScale(size*(1.03-.1*j),size*(.69+.05*j),size*.89)
-          .setPosition(x+size*.51*(j===0?-1:j===1?1:.08),lift+size*(1.51+j*.34),z+.19*j))
+        const m=new T.Matrix4().makeScale(size*(1.03-.1*j),size*(.69+.05*j),size*.89)
+          .setPosition(x+size*.51*(j===0?-1:j===1?1:.08),lift+size*(1.51+j*.34),z+.19*j)
+        crown.setMatrixAt(i*3+j,m)
         const colors=z< -24?[0x4d7756,0x60906b,0x729d6f]:x<0?[0x638b4a,0x83a954,0x98b564]:[0x699b64,0x82af69,0x9bc279]
         crown.setColorAt(i*3+j,new T.Color(colors[j]))
+        crownItems.push({i:i*3+j,matrix:m,color:colors[j]})
       }
+      expandedTrees.push({x,z,trunkIndex:i,trunkMatrix,crownItems})
     }
     group.add(decals,trunk,crown)
-    return {group,slopeMeshes}
+    return {group,slopeMeshes,trees:expandedTrees,trunkMesh:trunk,crownMesh:crown}
   }
   const api={west,positionBudget,coast,terraces,hills,hillHeight,patches,onRamp,walkable,heightAt,canStep,safeStep,earthworkClearance,build}
   if(typeof module==='object'&&module.exports)module.exports=api
