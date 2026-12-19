@@ -99,7 +99,7 @@ function track(data, commit, local = false) {
 // reloads the authoritative row first — never writing on top of stale state, and never staying
 // locked until a restart (12/19: one failure kept the island closed all day).
 function hostedProgress() {
-  let checkpoint, current, revision, health = 'pending', retryAt = 0;
+  let checkpoint, current, revision, health = 'pending', retryAt = 0, memory = '';
   let tail = Promise.resolve();
 
   async function restore() {
@@ -121,12 +121,22 @@ function hostedProgress() {
     // second request from observing uncommitted flowers or player inventory.
     const task = tail.then(async () => {
       if (!current && Date.now() < retryAt) throw Object.assign(Error('Checkpoint unavailable'), { code: 'CHECKPOINT_' + health });
-      current ??= await restore();
+      if (!current) {
+        try { current = await restore(); }
+        catch (error) {
+          // A refused key (401/403) is a settings problem, not a data problem: let the couple play
+          // in memory (nothing saved, the row untouched) until the key is fixed and Render restarts.
+          if (error?.code !== 'CHECKPOINT_UNAVAILABLE' || ![401, 403].includes(error.status)) throw error;
+          current = track({ version: 1, profiles: {}, flowers: [] }, () => {});
+          memory = 'MEMORY_' + error.status;
+        }
+      }
       const result = await apply(current);
-      health = 'ok';
+      health = memory || 'ok';
       return result;
     });
     tail = task.catch(error => {
+      if (memory) return;
       current = undefined;
       // Only the category is kept (shown on /healthz), never data or secrets.
       health = /^CHECKPOINT_[A-Z_]+$/.test(error?.code) ? error.code.slice(11) + (error.status ? '_' + error.status : '') : 'ERROR';
