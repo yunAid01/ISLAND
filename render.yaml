@@ -28,3 +28,5 @@ services:
         sync: false
       - key: ALLOWED_PROFILE_PARK_USER_ID
         sync: false
+      # OPEN-01: no ISLAND_LOGIN → the game opens with the character picker (no login).
+      # Add ISLAND_LOGIN=on in the Render dashboard to bring the Supabase login back.

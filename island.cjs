@@ -62,7 +62,12 @@ const users=new Map(),chat=[];let serial=0
 // Flowers are the bulk of a sync reply. Send them only to a client whose tag is stale.
 const flowerEpoch=crypto.randomBytes(4).toString('hex');let flowerSerial=0
 
-const gate = hosted ? require('./src/server/auth/gate.cjs').createGate(process.env, users) : null
+// OPEN-01: just the two of us play, so the hosted game opens with the character picker.
+// ISLAND_LOGIN=on brings back the Supabase login gate.
+// Preview mode and a server without its save database keep the gate, so they still fail closed.
+const openStart = hosted && !preview && process.env.ISLAND_LOGIN !== 'on' &&
+  ['production', 'staging'].includes(process.env.KKUIK_DEPLOYMENT) && !!process.env.SUPABASE_URL && !!process.env.SUPABASE_SECRET_KEY
+const gate = hosted && !openStart ? require('./src/server/auth/gate.cjs').createGate(process.env, users) : null
 const picnic = import('./src/client/picnic/seat.mjs')
 const server=http.createServer(async(q,r)=>{
  r.setHeader('Cache-Control','no-store')
@@ -92,6 +97,8 @@ const server=http.createServer(async(q,r)=>{
    return r.end(JSON.stringify({key,links,privateMode}))
  }
  if(!q.url.startsWith(key)){r.writeHead(404);return r.end()}
+ if(openStart&&q.url==='/session'&&q.method==='GET'){r.setHeader('Content-Type','application/json');return r.end(JSON.stringify({open:true}))}
+ if(openStart&&q.url==='/logout'&&q.method==='POST'){r.writeHead(204);return r.end()}
  if(preview && q.url==='/' && q.method==='GET'){
    const html=fs.readFileSync(__dirname+'/public/index.html','utf8')
    r.setHeader('Content-Type','text/html;charset=utf-8')

@@ -1420,7 +1420,10 @@ if (hostedGame) {
   exitButton.onclick=async()=>{await fetch('/logout',{method:'POST'});sessionStorage.removeItem(playerKey);location.replace('/')}
   fetch('/session').then(async res=>{
     if(!res.ok)throw Error()
-    const assigned=(await res.json()).profile
+    const answer=await res.json()
+    // OPEN-01: no login — pick 윤꾸익 or 박꾸익 and play; the header button switches character.
+    if(answer.open){exitButton.textContent='캐릭터 바꾸기';if(profile)sync();else entrance.show();return}
+    const assigned=answer.profile
     if(assigned!==profile){look=null;suits=null;tool=0;paintGear();outbox=[]}
     profile=assigned
     sync()
