@@ -9,7 +9,7 @@ function recorder() {
   const calls = [];
   const ctx = new Proxy({}, {
     get: (_, k) => k === 'calls' ? calls : k === 'createRadialGradient' ? () => ({ addColorStop: (...a) => calls.push(['stop', ...a]) }) : (...a) => calls.push([k, ...a]),
-    set: (_, k, v) => { calls.push(['set:' + k, v]); return true; }
+    set: (_, k, v) => { calls.push(['set:' + k, typeof v === 'object' ? 'gradient' : v]); return true; }
   });
   return ctx;
 }
