@@ -89,7 +89,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 }
 </style>
 <dialog id="journal" aria-label="항해 수첩"></dialog>
-<script src="src/client/gag/comic.js"></script><script src="src/client/island-water.js"></script><script src="src/client/home-districts.js"></script><script src="src/shared/home-terrain.js"></script><script src="src/shared/mist-terrain.js"></script><script src="src/client/voyage.js"></script>
+<script src="src/client/gag/comic.js"></script><script src="src/client/island-water.js"></script><script src="src/client/coast-beach.js"></script><script src="src/client/home-districts.js"></script><script src="src/shared/home-terrain.js"></script><script src="src/shared/mist-terrain.js"></script><script src="src/client/voyage.js"></script>
 <footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id="openJournal">⛵ 항해 수첩</button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id="openCare" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" aria-haspopup="dialog">🧸 곰돌이·토끼</button><button onclick="dress.showModal()">옷장</button><button id=plant>🌼 꽃 심기</button><button id=love>♥</button><button onclick="cam.zoom=cam.zoom===1?1.65:1;cam.updateProjectionMatrix()">확대</button></footer>
 <link rel="stylesheet" href="src/client/bag/bag.css">
 <style>@media(pointer:coarse){.keyHint{display:none}footer button{min-height:44px}}</style>
@@ -433,7 +433,8 @@ for(const [a,r,w,h] of [[-.22,24,1.28,1.41],[-.29,24.45,.88,.91],[-.17,24.52,.7,
 const homeWater=new T.Group();homeWater.name='home-waves';s.add(homeWater)
 const reducedWater=matchMedia('(prefers-reduced-motion: reduce)')
 IslandWater.ocean(T,homeWater,{radius:310,y:-.848})
-IslandWater.shore(T,homeWater,HomeTerrain.coast,-.831,1.9)
+// Foam starts where the sand slope meets the sea, not under the sand.
+IslandWater.shore(T,homeWater,CoastBeach.offsetRing(HomeTerrain.coast,1.7).filter(([x,z])=>!(x>18&&x<38&&Math.abs(z)<9)),-.831,2.6)
 const surf=[]
 for(let i=0;i<126;i++){
   const a=i*Math.PI/63,R=23.34+tideLine(a)
@@ -459,6 +460,9 @@ for(const y of [2.68,2.25]){
   flag.rotation.z=-Math.PI/2
 }
 const homeLandscape=HomeTerrain.build(T,s)
+// The harbor inlet keeps its quay wall; sand goes everywhere else along the coast.
+const harborInlet=(x,z)=>x>18&&x<36&&Math.abs(z)<7.5
+const homeBeach={band:CoastBeach.sandBand(T,homeLandscape.group,HomeTerrain.coast,{skip:harborInlet}),apron:CoastBeach.apron(T,homeLandscape.group,HomeTerrain.coast,{waterY:-.848,skip:harborInlet})}
 HomeDistricts.build(T,s)
 const palms=[]
 for(let i=0;i<40;i++){
@@ -1643,8 +1647,10 @@ fadeCanopies(me.p.position.x,me.p.position.z,dt,!!room||!outside.visible);cam.po
 // Same seed on both screens. Ramps and the sandy east promenade stay clear.
 const onHomeRamp=HomeTerrain.onRamp
 const homePromenade=HomeTerrain.patches.find(p=>p[0]==='outer-east-promenade')[2]
+// Keep tufts and pebbles off the sand band along the coast (CoastBeach.sandBand is 2.6 wide).
+const homeInland=CoastBeach.offsetRing(HomeTerrain.coast,-2.8)
 const homeScatter=Scatter.scatterPlan({seed:911,count:1800,bounds:[-61,-49,53,53],minGap:.95,
-  accept:(a,b)=>Math.hypot(a,b)>=22.8&&HomeTerrain.walkable(a,b)&&!onHomeRamp(a,b)&&!Scatter.insidePolygon(homePromenade,a,b)})
+  accept:(a,b)=>Math.hypot(a,b)>=22.8&&HomeTerrain.walkable(a,b)&&Scatter.insidePolygon(homeInland,a,b)&&!onHomeRamp(a,b)&&!Scatter.insidePolygon(homePromenade,a,b)})
 function paintIsland(){
   // Decoration uses a separate sequence so tree positions, walls and gameplay stay identical.
   let seed=427

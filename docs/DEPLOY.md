@@ -26,25 +26,21 @@
    | `ALLOWED_PROFILE_YUN_USER_ID` / `ALLOWED_PROFILE_PARK_USER_ID` | 두 사람의 Supabase 사용자 ID |
 
 3. Render 서비스 Settings에서 **Auto-Deploy = After CI checks pass**인지 확인 (블루프린트가 설정함).
-4. **GitHub** → ISLAND → Settings → Secrets and variables → Actions → **Variables**: `RENDER_URL` = `https://<서비스>.onrender.com` (끝에 `/` 없이).
-   이게 있어야 CI가 배포 완료를 확인한다. 비밀(Secrets)은 필요 없다.
+4. 운영 주소: **https://island-v3ow.onrender.com** (2026-12-19 연결됨). CI `live-check`는 이 주소를 기본값으로 쓴다.
+   서비스를 새로 만들면 GitHub → Settings → Secrets and variables → Actions → **Variables**에 `RENDER_URL`을 넣어 덮어쓴다(끝에 `/` 없이).
 5. 옛 서비스 `kkuik-island.onrender.com`은 새 서비스 확인 뒤 Suspend (지우지 말고).
 
 ## 배포할 때 (Claude가 하는 일)
 
 1. 작업 브랜치에서 `npm run check` 초록, CI 초록 확인.
 2. 둘이 플레이 중이 아닌지 오너에게 확인 (배포는 서버 재시작).
-3. 오너 승인 후 `main`에 작업 브랜치를 병합해 푸시.
+3. `main`에 작업 브랜치를 병합해 푸시 (지속 배포 승인 12/19 — 걸음마다).
 4. 3~5분 뒤 Actions의 `Live check`(live-check.yml)를 실행해 ✅인지 본다 → `STATUS.md`에 배포 커밋 기록.
    - ⚠️ CI(ci.yml)에 Render를 기다리는 job을 넣지 않는다. Render `checksPass`는 커밋의 모든 체크를 기다리므로 서로 기다리다 배포가 멈춘다(12/19에 실제로 멈췄다).
 
-## 검수판(preview)이 필요할 때
+## 검수판은 두지 않는다
 
-> 12/25까지는 쓰지 않는다. 배포판(main) 하나만 관리한다(오너 결정).
-
-- 큰 화면 변경을 오너가 미리 보고 싶을 때만 `preview` 브랜치에 작업 브랜치를 올린다.
-- Render에 두 번째 무료 서비스(브랜치 `preview`, `KKUIK_DEPLOYMENT=voyage-preview`)를 만들면 임시 저장 검수판이 된다.
-  먼저 BACKLOG `OPS-02`(로그인 위임 주소 환경 변수화)를 끝내야 새 운영 서비스의 로그인을 쓴다.
+브랜치는 작업 브랜치 하나와 `main` 하나뿐이다(오너 결정 12/19). 검수는 운영에서 하고, 잘못되면 롤백한다.
 
 ## 롤백
 

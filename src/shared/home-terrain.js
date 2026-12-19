@@ -207,13 +207,14 @@
   ]
   const inBox=(x,z,a,b,c,d)=>x>=a&&x<=b&&z>=c&&z<=d
   // HOME-RELIEF: gentle hills in the open meadows (outside the village, off ramps and ground patches).
+  // Each hill (plus its relief skirt) stays clear of the 2.6-wide coastal sand band (coast-beach.js).
   // Smoothstep profile: flat at the rim, steepest slope ≈ 1.5·h/r, well under the 0.19-per-step limit.
   const hills=[
     {id:'hill-west-meadow',x:-36,z:18,r:7,h:2.88},{id:'hill-west-knoll',x:-30,z:27,r:5,h:1.98},
-    {id:'hill-west-cove',x:-42,z:4,r:4,h:1.44},{id:'hill-south-dune',x:-20,z:36,r:6,h:2.34},
-    {id:'hill-south-lookout',x:-8,z:38,r:7,h:2.88},{id:'hill-northeast-crest',x:36,z:-26,r:9,h:3.42},
-    {id:'hill-northeast-shoulder',x:36,z:-16,r:6,h:1.8},{id:'hill-north-knoll',x:24,z:-36,r:6,h:2.16},
-    {id:'hill-northwest-knoll',x:-36,z:-28,r:5,h:1.98},{id:'hill-east-bluff',x:44,z:-18,r:6,h:2.34}
+    {id:'hill-west-cove',x:-42,z:4,r:4,h:1.44},{id:'hill-south-dune',x:-20,z:35,r:6,h:2.34},
+    {id:'hill-south-lookout',x:-8,z:38,r:7,h:2.88},{id:'hill-northeast-crest',x:35,z:-25,r:9,h:3.42},
+    {id:'hill-northeast-shoulder',x:36,z:-16,r:6,h:1.8},{id:'hill-north-knoll',x:23,z:-34,r:6,h:2.16},
+    {id:'hill-northwest-knoll',x:-34,z:-27,r:5,h:1.98},{id:'hill-east-bluff',x:43,z:-17,r:6,h:2.34}
   ]
   const smooth=s=>s*s*(3-2*s)
   function hillHeight(x,z){
@@ -284,7 +285,7 @@
       const mesh=new T.Mesh(new T.ShapeGeometry(shape(points)).rotateX(-Math.PI/2),material(c))
       mesh.name=name;mesh.position.y=y;mesh.receiveShadow=true;group.add(mesh);return mesh
     }
-    const grass=material(0x8eaf72)
+    const grass=material(0xa1ce72)
     if(typeof document!=='undefined'){
       const canvas=document.createElement('canvas');canvas.width=canvas.height=128
       const ink=canvas.getContext('2d')
@@ -300,7 +301,7 @@
         grass.map.wrapS=grass.map.wrapT=T.RepeatWrapping;grass.map.repeat.set(.24,.24)
       }
     }
-    const ground=new T.Mesh(new T.ExtrudeGeometry(shape(coast),{depth:.74,bevelEnabled:false}).rotateX(-Math.PI/2),[grass,material(0x8f7a67)])
+    const ground=new T.Mesh(new T.ExtrudeGeometry(shape(coast),{depth:.74,bevelEnabled:false}).rotateX(-Math.PI/2),[grass,material(0xb98a5f)])
     ground.name='home-expanded-ground';ground.position.y=-.755;ground.receiveShadow=true;group.add(ground)
     // Hill surface: a height grid over each hill's square, sharing the plateau's grass (same world UVs: u=x, v=-z).
     {

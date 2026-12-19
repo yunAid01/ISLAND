@@ -4,10 +4,10 @@
 
 ## 새 세션을 시작하면 (이 순서로)
 
-1. `AGENTS.md` — 규칙 (브랜치 3개, TDD, 작은 커밋 즉시 푸시)
+1. `AGENTS.md` — 규칙 (브랜치 2개: 작업 + main 지속 배포, TDD, 작은 커밋 즉시 푸시)
 2. `docs/STATUS.md` — 지금 어디까지 왔나, 마지막으로 멈춘 곳
 3. `docs/BACKLOG.md` — 다음에 할 카드 (맨 위부터)
-4. 필요할 때: `docs/ARCHITECTURE.md`(코드 지도) · `docs/RENDERING.md`(3D) · `docs/CHARACTERS.md` · `docs/IDEAS.md` · `docs/LEGACY.md`(옛 저장소에서 가져올 것) · `docs/DEPLOY.md` · `docs/MAINTENANCE.md`
+4. 필요할 때: `docs/ARCHITECTURE.md`(코드 지도) · `docs/RENDERING.md`(3D) · `docs/CHARACTERS.md` · `docs/IDEAS.md` · `docs/REFERENCES.md`(오너가 준 레퍼런스) · `docs/LEGACY.md`(옛 저장소에서 가져올 것) · `docs/DEPLOY.md` · `docs/MAINTENANCE.md`
 
 ## Claude 전용 메모
 

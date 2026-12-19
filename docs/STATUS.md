@@ -4,19 +4,19 @@ _마지막 갱신: 2026-12-19_
 
 ## 한 줄 요약
 
-옛 저장소의 가장 앞선 통합본을 ISLAND로 옮기고 구조·CI·문서를 정리했다. `main`을 만들었다 (CI 초록). Render 서비스는 오너 설정 대기.
+Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼 CI 초록이면 자동 배포된다(지속 배포). 레퍼런스 기반 그래픽(ART-02)·본섬 디테일(HOME-DETAIL)·CHAR-01 진행 중.
 
 ## 브랜치
 
 | 브랜치 | 상태 |
 | --- | --- |
-| `claude/elegant-volta-2j80js` | 모든 작업. CI 초록 |
-| `main` | 2026-12-19 생성 (`a4c1c37`), CI 초록. GitHub 기본 브랜치를 `main`으로 바꾸는 건 오너가 Settings에서 |
-| `preview` | 아직 없음. 필요할 때만 |
+| `claude/elegant-volta-2j80js` | HOME-DETAIL·CHAR-01 세션. 걸음마다 `main` 병합 |
+| `claude/dreamy-ptolemy-frljix` | 레퍼런스 정리 + ART-02(바닷가·잔디) 세션. 걸음마다 `main` 병합 |
+| `main` | 운영. 푸시 → CI `verify` → Render 배포 → `live-check`(운영 주소 기본값) |
 
 ## 운영
 
-- 새 Render 서비스: 없음 → `DEPLOY.md` "처음 한 번"
+- Render 서비스 `island`: https://island-v3ow.onrender.com, `main` 자동 배포 (CI 통과 후)
 - 옛 운영판 `kkuik-island.onrender.com`: 옛 저장소 기준 그대로 동작 중 (이 저장소와 무관)
 
 ## 테스트
@@ -26,5 +26,8 @@ _마지막 갱신: 2026-12-19_
 ## 마지막으로 멈춘 곳
 
 - Render 배포 성공. 이제 check 초록인 걸음마다 `main`에 병합 → 자동 배포(지속 배포).
-- HOME-DETAIL ①풀·꽃·돌 배치 ②땅 질감(풀·모래·흙, `src/client/scenery/ground-texture.js`) 완료. HOME-RELIEF(완만한 언덕 10개 + 돌계단) 완료. 다음: CHAR-02 줄무늬 잠옷 → ③확장 해안 모래 띠·젖은 모래 ④파도·거품 → 다른 섬들 굴곡.
+- HOME-DETAIL ①풀·꽃·돌 배치 ②땅 질감(`src/client/scenery/ground-texture.js`) 완료. HOME-RELIEF(완만한 언덕 10개 + 돌계단) 완료.
+- ART-02 ①바닷가(모래 띠·모래 비탈·물가 거품, `src/client/coast-beach.js`) 완료 → HOME-DETAIL의 ③해안 모래 띠·젖은 모래 ④파도·거품은 이걸로 처리됨(중복 작업 금지). 남은 것: 모래 색을 `ground-texture.js` 모래 질감에 맞추기.
+- 다음: CHAR-02 줄무늬 잠옷 → 다른 섬들 굴곡 / ART-02 햇빛·그림자 → 집 앞 소품 묶음 → 해안 절벽 층 → 밤 장면.
 - 12/25까지: 브랜치 둘(작업·main), 배포판 하나, 세이브 호환은 느슨하게(오너 결정).
+- 레퍼런스: `docs/REFERENCES.md`(캡처 86장 + 캐릭터 시트 + 우리 게임 화면), 동작 타이밍 기본값은 `references/motion-study.md` 맨 아래.

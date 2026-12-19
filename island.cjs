@@ -11,6 +11,7 @@ encounters.extra=voyage.extraEncounters()
 const assets = new Map([
   ['src/client/farm/sunflower.js', ['src/client/farm/sunflower.js', 'application/javascript;charset=utf-8']],
   ['src/client/island-water.js', ['src/client/island-water.js', 'application/javascript;charset=utf-8']],
+  ['src/client/coast-beach.js', ['src/client/coast-beach.js', 'application/javascript;charset=utf-8']],
   ['src/client/home-districts.js', ['src/client/home-districts.js', 'application/javascript;charset=utf-8']],
   ['src/shared/home-terrain.js', ['src/shared/home-terrain.js', 'application/javascript;charset=utf-8']],
   ['src/shared/outfit-code.js', ['src/shared/outfit-code.js', 'application/javascript;charset=utf-8']],

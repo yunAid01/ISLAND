@@ -9,13 +9,12 @@ permissions:
   contents: read
 jobs:
   live:
-    if: vars.RENDER_URL != ''
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
       - name: Compare /healthz with main
         env:
-          URL: ${{ vars.RENDER_URL }}
+          URL: ${{ vars.RENDER_URL || 'https://island-v3ow.onrender.com' }}
         run: |
           body=$(curl -fsS --max-time 60 "$URL/healthz" || true)
           live=$(printf '%s' "$body" | jq -r '.commit // empty' 2>/dev/null || true)
