@@ -37,3 +37,10 @@ test('STRUCTURE: the beginner guide exists and is linked from the front page', (
   assert.ok(files.includes('docs/START-HERE.md'));
   assert.match(fs.readFileSync('README.md', 'utf8'), /docs\/START-HERE\.md/);
 });
+
+test('index.html이 부르는 모든 src/ 스크립트를 서버가 내준다 (12/19 Pets is not defined)', () => {
+  const html = fs.readFileSync('public/index.html', 'utf8'), server = fs.readFileSync('island.cjs', 'utf8');
+  const scripts = [...html.matchAll(/<script src="(src\/[^"]+)"/g)].map(m => m[1]);
+  assert.ok(scripts.length > 10);
+  for (const src of scripts) assert.ok(server.includes(`['${src}', ['${src}'`), src + ' is not served by island.cjs');
+});

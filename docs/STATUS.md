@@ -25,6 +25,7 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 
 ## 마지막으로 멈춘 곳
 
+- 12/19 PET-01: 펫 용용이 추가(초록 아기용) + 같이 다니는 펫 최대 3마리(복슬이 + 둘 고르기, `🧸 펫 친구들`). 용용이 모양 다듬기는 Gemini 몫.
 - 12/19 ITEM-01 1단계: `src/shared/items.js`(아이템 목록·가방 규칙). 밭 수확물이 종류별로 `items`에 저장되고 가방에 "당근 2 · 토마토 1"로 보인다(옛 `crops` 합계는 당근으로 옮김). 다음: UI-02a 가방 화면(탭·칸) — 디자인은 Gemini.
 - 12/19 ITEM-01 2단계: 복슬이 장비가 가방 "복슬이 장비" 칸에 보이고 눌러서 장착/해제(`wear<bit>`). 사과·물고기는 쌓기 한도 999. 저장 칸 이름(`snack`·`fish`·`voyage.gear`)은 세이브 호환 때문에 그대로 두고 `Items.view`가 가방 목록으로 묶는다.
 - 12/19 맵 퀄리티 1차(Gemini 패치를 Claude가 적용·검사·배포): ART-02 톤매핑·시간대 조명·안개·그림자 따라가기(`scenery/atmosphere.js`), VIEW-02 확장 나무 흐리게, 풀 군집·모래색 통일, SOUND-01 발소리(`audio/island-audio.js`).

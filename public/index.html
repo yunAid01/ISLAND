@@ -90,7 +90,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 </style>
 <dialog id="journal" aria-label="항해 수첩"></dialog>
 <script src="src/client/gag/comic.js"></script><script src="src/client/island-water.js"></script><script src="src/client/coast-beach.js"></script><script src="src/client/home-districts.js"></script><script src="src/shared/home-terrain.js"></script><script src="src/shared/mist-terrain.js"></script><script src="src/client/voyage.js"></script>
-<footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id="openJournal">⛵ 항해 수첩</button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id="openCare" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" aria-haspopup="dialog">🧸 곰돌이·토끼</button><button onclick="dress.showModal()">옷장</button><button id=plant>🌼 꽃 심기</button><button id=seedButton type=button hidden>🌱 씨앗</button><button id=love>♥</button><button id=viewToggle type=button>🎥 시점</button><button onclick="mapCam.zoom=eyeCam.zoom=mapCam.zoom===1?1.65:1;mapCam.updateProjectionMatrix();eyeCam.updateProjectionMatrix()">확대</button></footer>
+<footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id="openJournal">⛵ 항해 수첩</button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id="openCare" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" aria-haspopup="dialog">🧸 펫 친구들</button><button onclick="dress.showModal()">옷장</button><button id=plant>🌼 꽃 심기</button><button id=seedButton type=button hidden>🌱 씨앗</button><button id=love>♥</button><button id=viewToggle type=button>🎥 시점</button><button onclick="mapCam.zoom=eyeCam.zoom=mapCam.zoom===1?1.65:1;mapCam.updateProjectionMatrix();eyeCam.updateProjectionMatrix()">확대</button></footer>
 <link rel="stylesheet" href="src/client/bag/bag.css">
 <style>@media(pointer:coarse){.keyHint{display:none}footer button{min-height:44px}}</style>
 <dialog id=bag aria-labelledby="bagTitle"></dialog>
@@ -109,7 +109,8 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <form method="dialog"><button type="submit">닫기</button></form>
 </dialog>
 <dialog id="crewPanel" class="actor-panel" aria-labelledby="crewTitle">
-<h2 id="crewTitle">🧸 곰돌이·토끼</h2><p>복슬이처럼 같이 산책하는 우리 펫이야.</p>
+<h2 id="crewTitle">🧸 곰돌이·토끼·용용이</h2><p>같이 다니는 펫은 <b>최대 3마리</b>야. 복슬이는 늘 함께, 나머지 둘을 골라 줘.</p>
+<div id="crewPick" class="actor-controls" role="group" aria-label="데려갈 펫"></div>
 <p id="crewState" role="status"></p>
 <div class="actor-controls"><button type="button" id="crewToggle" autofocus>따라오기</button><button type="button" id="crewPlay">복슬이와 놀기</button></div>
 <form method="dialog"><button type="submit">닫기</button></form>
@@ -117,7 +118,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <style>#dress{margin:auto 2vw auto auto;width:min(300px,72vw);max-height:86vh;padding:18px;background:#fff9ee}#dress::backdrop{background:#35281418}#dress select{padding:6px;margin:3px;background:white;border:1px solid #dccab1}#dress input{width:63px;height:38px;border:0;vertical-align:middle;padding:0}#dress hr{border:1px solid #efdcc3}</style><dialog id=dress><strong>내 캐릭터</strong><div id=choices></div><hr><strong>옷 만들기</strong> <select id=targetSuit><option>나</option><option>내 복슬이</option></select><br>
 <select id=shapeType><option>티셔츠</option><option>원피스</option><option>목도리 세트</option><option>잠옷</option></select><select id=printType><option>단색</option><option>줄무늬</option><option>도트</option><option>체크</option><option>하트</option><option>핀스트라이프</option></select><label>움직임 <select id=motionMode><option value=auto>기기 설정</option><option value=full>활발하게</option><option value=quiet>줄이기</option></select></label><button id=pajamaWear type=button>🌙 줄무늬 잠옷</button><br>옷 <input id=cloth type=color> 무늬 <input id=accent type=color><br><button onclick="dress.close()">완료</button></dialog>
 <dialog id=invite><strong>같은 Wi-Fi에서 만나요</strong><p>상대방 기기의 브라우저에서 아래 주소를 열어 줘.</p><div id=links></div><p>주소는 둘만 공유해 줘. 서버를 끄면 가방과 섬이 초기화돼.</p><button onclick="invite.close()">닫기</button></dialog>
-<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/shared/outfit-code.js"></script><script src="src/shared/items.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="src/client/scenery/ground-texture.js"></script><script src="src/client/scenery/atmosphere.js"></script><script src="src/client/audio/island-audio.js"></script><script src="src/client/camera/follow-cam.js"></script><script src="three.min.js"></script>
+<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/shared/outfit-code.js"></script><script src="src/shared/items.js"></script><script src="src/shared/pets.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="src/client/scenery/ground-texture.js"></script><script src="src/client/scenery/atmosphere.js"></script><script src="src/client/audio/island-audio.js"></script><script src="src/client/camera/follow-cam.js"></script><script src="three.min.js"></script>
 <script src="src/client/profile/profile.js"></script><script src="src/client/farm/sunflower.js"></script><script src="src/client/farm/crop-models.js"></script>
 <script>
 const T=THREE,s=new T.Scene(),mapCam=new T.OrthographicCamera(-10,10,10,-10,.1,120),r=new T.WebGLRenderer({antialias:true})
@@ -1927,7 +1928,21 @@ for(const [b,action] of [[careCall,'call'],[careFeed,'feed'],[carePat,'pat']]){
   b.onclick=()=>{care.close();actions.push(action);wakeSync()}
 }
 careGag.onclick=()=>{care.close();voyage.petGag()}
+// PET-01: pick who walks along (복슬이 + up to two), saved on this device.
+let petParty=Pets.fromText(localStorage.pets);voyage.setParty(petParty)
 function refreshCrewPanel(){
+  crewPick.replaceChildren()
+  Pets.list.forEach(pet=>crewPick.append((()=>{
+    const b=document.createElement('button'),on=petParty.includes(pet.id)
+    b.type='button';b.pet=pet.id;b.dataset.pet=pet.id;b.setAttribute('aria-pressed',String(on));b.disabled=!!pet.fixed
+    b.textContent=(on?'✅ ':'💤 ')+pet.name+(pet.fixed?' · 늘 함께':'')
+    b.onclick=()=>{
+      const r=Pets.toggle(petParty,pet.id)
+      if(r.full){tell('펫은 최대 '+Pets.MAX+'마리까지 데려갈 수 있어. 한 마리를 쉬게 해 줘');return}
+      petParty=r.party;localStorage.pets=JSON.stringify(petParty);voyage.setParty(petParty);refreshCrewPanel()
+    }
+    return b
+  })()))
   crewState.textContent=voyage.companionsFollowing?'상태: 따라오는 중':'상태: 쉬는 중'
   crewToggle.textContent=voyage.companionsFollowing?'쉬게 하기':'따라오게 하기'
 }

@@ -15,6 +15,10 @@ function load() {
     const part=new T.Mesh(new T.SphereGeometry(1,12,9),new T.MeshStandardMaterial({color}))
     part.position.set(x,y,z);part.scale.set(w,h,d);parent.add(part)
     return part
+  },
+  cyl(color,x,y,z,w,h,b=w,n=9){
+    const part=new T.Mesh(new T.CylinderGeometry(w,b,h,n),new T.MeshStandardMaterial({color}))
+    part.position.set(x,y,z);return part
   }}
   vm.createContext(context)
   vm.runInContext(fs.readFileSync('src/client/voyage.js','utf8'),context)
@@ -64,6 +68,25 @@ test('펫 장난의 기본·깜짝·삐침·웃음 표정이 다르고 복귀할
 })
 test('펫 메뉴 이름이 꾸익씨 동료가 아니라 곰돌이·토끼다',()=>{
   const html=fs.readFileSync('public/index.html','utf8')
-  assert.match(html,/곰돌이·토끼/)
+  assert.match(html,/곰돌이·토끼·용용이/)
   assert.doesNotMatch(html,/꾸익씨 동료/)
+})
+
+// PET-01: 용용이 — a green dragon pet with horns, wings, back spikes, a cream belly and a tail.
+test('용용이는 뿔·날개·등 가시·배·꼬리가 있는 초록 아기용이다',()=>{
+  const {dressPet}=load()
+  const dragon=rig(), bear=rig()
+  dressPet(dragon,2);dressPet(bear,0)
+  assert.equal(dragon.p.name,'dragon-pet')
+  const count=(p,name)=>{let n=0;for(const root of [p.head,p.body])root.traverse(o=>{if(o.name===name)n++});return n}
+  assert.equal(count(dragon,'dragon-horn'),2)
+  assert.equal(count(dragon,'dragon-wing'),2)
+  assert.equal(count(dragon,'dragon-spike'),3)
+  assert.equal(count(dragon,'dragon-belly'),1)
+  assert.equal(count(dragon,'pet-tail'),1)
+  assert.equal(count(dragon,'bear-ear')+count(dragon,'rabbit-ear'),0)
+  assert.equal(count(bear,'dragon-horn'),0)
+  const green=new T.Color(dragon.arms[0].children[0].material.color)
+  assert.ok(green.g>green.r&&green.g>green.b,'green fur')
+  for(const ear of dragon.ears)assert.equal(ear.children[0].visible,false)
 })

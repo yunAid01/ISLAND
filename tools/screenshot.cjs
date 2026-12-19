@@ -28,6 +28,8 @@ const port = 38476;
     const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
     page.on('pageerror', e => console.error('page error:', e.message));
+    // SHOT_PETS='["bear","dragon"]' picks who walks along (PET-01).
+    if (process.env.SHOT_PETS) await page.addInitScript(pets => { localStorage.pets = pets }, process.env.SHOT_PETS);
     await page.goto(url);
     await page.waitForTimeout(1500);
     await page.screenshot({ path: path.join(out, 'start.png') });

@@ -6,13 +6,13 @@ function lavaViewOffset(land,x,z){
 }
 function trailOffset(i,t,dx,dz,idle){
   const beat=t*(i?.00164:.00121)+i*2.7
-  const back=(i?1.92:1.16)+.36*Math.sin(beat)+idle*.94*Math.cos(beat)
-  const side=(i?1:-1)*(1.08+(.48+idle*.55)*Math.sin(beat*.83))
+  const back=[1.16,1.92,2.62][i]+.36*Math.sin(beat)+idle*.94*Math.cos(beat)
+  const side=[-1,1,-.35][i]*(1.08+(.48+idle*.55)*Math.sin(beat*.83))
   return {x:-back*dx+side*dz,z:-back*dz-side*dx}
 }
 function buildVoyage(){
   const panel=document.querySelector('#journal'), trigger=document.querySelector('#openJournal')
-  let state={land:0,arrive:0}, guide, bench=false, crew=true, rain=false, gag=0, play=0
+  let state={land:0,arrive:0}, guide, bench=false, crew=true, party=['boksl','bear','rabbit'], rain=false, gag=0, play=0
   // Local sightings live only for the current game, never in the save or sync payload.
   const owlSeen=new Set()
   let sound,restUntil=0
@@ -811,7 +811,7 @@ function buildVoyage(){
     for(let j=-1;j<=1;j++)ball(0xff8fb3,X+j*.22,.72-j*j*.09,-3,.22,.24,.22,pot)
     return [lamp,pot]
   })
-  const drops=group(),pals=[actor(),actor()]
+  const drops=group(),pals=[actor(),actor(),actor()]
   const shower=new T.InstancedMesh(new T.BoxGeometry(.014,.34,.014),new T.MeshBasicMaterial({color:0xe0faff,transparent:true,opacity:.55,depthWrite:false}),110)
   shower.frustumCulled=false
   shower.name='rain-streaks'
@@ -1140,8 +1140,11 @@ function buildVoyage(){
       restTime=0
     }else restTime+=dt
     const elapsed=play?t-play:Infinity
-    pals.forEach((p,i)=>{
-      p.p.visible=p.shadow.visible=crew&&ready&&!room&&!seaTrip
+    // PET-01: only the picked pets walk along (slot 0 = left, 1 = right behind me).
+    const followers=party.filter(id=>id!=='boksl')
+    pals.forEach((p,index)=>{
+      const i=followers.indexOf(petIds[index])
+      p.p.visible=p.shadow.visible=crew&&ready&&!room&&!seaTrip&&i>=0
       if(!p.p.visible)return
       const pos=p.p.position,side=i?1:-1
       const dance=Math.max(0,elapsed-i*270)
@@ -1156,7 +1159,7 @@ function buildVoyage(){
       const tx=pos.x+(X-pos.x)*k,tz=pos.z+(Z-pos.z)*k
       const point=n===1?mistTerrain.safeStep(pos.x,pos.z,walkable(tx,tz)?tx:x,walkable(tx,tz)?tz:z):n===0?HomeTerrain.safeStep(pos.x,pos.z,tx,tz):walkable(tx,tz)?{x:tx,z:tz}:{x,z}
       pose(p,point.x,point.z,joy)
-      portraits[i](elapsed<i*270?Infinity:dance,t,dist,dt)
+      portraits[index](elapsed<i*270?Infinity:dance,t,dist,dt)
       if(playing||joy){
         const toPet=Math.atan2(buddy.p.position.x-pos.x,buddy.p.position.z-pos.z)
         p.body.rotation.y=toPet
@@ -1238,15 +1241,18 @@ function buildVoyage(){
     if(a==='물고기 정리'||a==='항해 수첩')open()
     return true
   }
-  return {draw,update,homeLocation,get upland(){return peaks[state.land]},get raining(){return rain},get crossingView(){return crossingView},get raftPosition(){return boat.position},petEquipment,petGag,playCompanions,toggleCompanions(){crew=!crew},get companionsFollowing(){return crew},prompt,useAction,fishCue,benchTarget,sailing,locked,walkable,fishingSpot,inFishingWater,onPondBank,castPoint,get arena(){return !!state.arena},chime,audio,rest,get resting(){return performance.now()<restUntil},get land(){return state.land},get seated(){return bench}}
+  return {draw,update,homeLocation,get upland(){return peaks[state.land]},get raining(){return rain},get crossingView(){return crossingView},get raftPosition(){return boat.position},petEquipment,petGag,playCompanions,toggleCompanions(){crew=!crew},setParty(ids){party=[...ids]},get party(){return [...party]},get companionsFollowing(){return crew},prompt,useAction,fishCue,benchTarget,sailing,locked,walkable,fishingSpot,inFishingWater,onPondBank,castPoint,get arena(){return !!state.arena},chime,audio,rest,get resting(){return performance.now()<restUntil},get land(){return state.land},get seated(){return bench}}
 }
 
 // CHAR-01: the two followers are pets like 복슬이 — 곰돌이 (0) and 토끼 (1). They reuse actor() joints
 // and never change a player's look. Original designs drawn with basic shapes (docs/CHARACTERS.md).
 const petLooks=[
   {name:'bear-pet',fur:'#d9975a',muzzle:'#ffe3bd',inner:0xffc9a3,furHex:0xd9975a,coat:0x8fcbe9,blush:'#ff9a86',nose:'#3b2426'},
-  {name:'rabbit-pet',fur:'#fff4ea',muzzle:'#ffffff',inner:0xffb3c4,furHex:0xfff4ea,coat:0xc9b6f2,blush:'#ffa3b5',nose:'#f2879a'}
+  {name:'rabbit-pet',fur:'#fff4ea',muzzle:'#ffffff',inner:0xffb3c4,furHex:0xfff4ea,coat:0xc9b6f2,blush:'#ffa3b5',nose:'#f2879a'},
+  // PET-01 용용이: a little green dragon — cream belly, short horns, back spikes, tiny wings.
+  {name:'dragon-pet',kind:'dragon',fur:'#6cc38a',muzzle:'#d6f2c8',inner:0xfff1c4,furHex:0x6cc38a,coat:0xfff1c4,blush:'#ff9ea0',nose:'#2f6b4a'}
 ]
+const petIds=['bear','rabbit','dragon']
 function petFace(look,mood){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=384
@@ -1287,7 +1293,8 @@ function petFace(look,mood){
 }
 
 function dressPet(p,index){
-  const look=petLooks[index],rabbit=index===1
+  const peak=(parent,c,x,y,z,top,h,bottom)=>{const o=cyl(c,x,y,z,top,h,bottom,9);parent.add(o);return o}
+  const look=petLooks[index],rabbit=index===1,dragon=look.kind==='dragon'
   p.p.name=look.name
   p.p.scale.setScalar(.6);p.shadow.scale.multiplyScalar(.6)
   p.coat.material.color.set(look.coat)
@@ -1304,7 +1311,14 @@ function dressPet(p,index){
     p.ears[i].children[0].visible=false
     p.arms[i].children[0].material.color.set(look.furHex)
     p.legs[i].children[0].material.color.set(look.furHex)
-    if(rabbit){
+    if(dragon){
+      // Short round horns instead of ears, and a small wing on each side of the back.
+      const horn=peak(p.head,0xffe7a8,.3*side,.98,-.05,.05,.26,.1)
+      horn.name='dragon-horn';horn.rotation.z=-.22*side
+      ball(0xffe7a8,0,.15,0,.11,.08,.11,horn)
+      const wing=ball(0x9fdcb3,.36*side,.6,-.38,.06,.28,.2,p.body)
+      wing.name='dragon-wing';wing.rotation.z=.5*side
+    }else if(rabbit){
       const ear=ball(look.furHex,.27*side,.86,-.05,.16,.46,.12,p.head)
       ear.name='rabbit-ear';ear.rotation.z=-.16*side
       ball(look.inner,0,.02,.6,.55,.78,.3,ear)
@@ -1315,7 +1329,13 @@ function dressPet(p,index){
     }
   }
   // A round tail: fluffy white for 토끼, small and fur-coloured for 곰돌이.
-  ball(rabbit?0xffffff:look.furHex,0,.5,-.46,rabbit?.17:.12,rabbit?.17:.12,rabbit?.17:.12,p.body).name='pet-tail'
+  if(dragon){
+    // Back spikes, a cream belly and a tapering tail.
+    for(let k=0;k<3;k++)peak(p.body,0x3f9e68,0,.95-k*.2,-.43-k*.02,.01,.18,.09-k*.012).name='dragon-spike'
+    ball(look.inner,0,.55,.38,.3,.34,.12,p.body).name='dragon-belly'
+    const tail=ball(look.furHex,0,.32,-.6,.14,.12,.3,p.body);tail.name='pet-tail';tail.rotation.x=-.5
+    ball(0x3f9e68,0,.05,-.9,.6,.6,.5,tail)
+  }else ball(rabbit?0xffffff:look.furHex,0,.5,-.46,rabbit?.17:.12,rabbit?.17:.12,rabbit?.17:.12,p.body).name='pet-tail'
   let yaw=0
   return (age,t,distance,dt)=>{
     if(distance!==undefined){
