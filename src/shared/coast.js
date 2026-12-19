@@ -18,11 +18,21 @@
     { base: .7, waves: [[6, .45, 4.1], [11, .35, 3.3], [17, .25, .8]] },
     { base: .9, waves: [[5, .85, 1.4], [10, .2, 5.2]] }]
   const tri = x => 2 / Math.PI * Math.asin(Math.sin(x))
-  function radius(land, angle) {
+  // seed 0 (or none) is the original coast. Other seeds shift each wave's phase and size a little,
+  // so a new trip gets a new shoreline that still has the island's own character.
+  function shift(seed, k) {
+    let h = (seed >>> 0) ^ (k * 0x9E3779B1)
+    h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B); h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35); h ^= h >>> 16
+    return (h >>> 0) / 4294967296
+  }
+  function radius(land, angle, seed = 0) {
     const R = radii[land] || 0, p = profiles[land]
     if (!p) return R
-    let wave = p.base
-    for (const [f, amp, ph] of p.waves) wave += amp * (p.sharp ? tri(f * angle + ph) : Math.sin(f * angle + ph))
+    let wave = p.base, k = 0
+    for (const [f, amp, ph] of p.waves) {
+      const ph2 = seed ? ph + shift(seed, k) * Math.PI * 2 : ph, amp2 = seed ? amp * (.7 + .6 * shift(seed, k + 10)) : amp
+      wave += amp2 * (p.sharp ? tri(f * angle + ph2) : Math.sin(f * angle + ph2)); k++
+    }
     // Keep the old edge at the dock (east, angle 0) and behind the fishing pond (north, -π/2),
     // where the bank and pier are built right up to the sea.
     const a = Math.atan2(Math.sin(angle), Math.cos(angle))
@@ -30,10 +40,10 @@
     return R + Math.min(2.4, Math.max(0, wave)) * dock * dock * pond * pond
   }
   // Walkable grass: a little inside the outline so feet stay off the sand edge.
-  function inside(land, x, z) {
+  function inside(land, x, z, seed = 0) {
     const R = radii[land] || 0, d = Math.hypot(x - CX, z)
     if (d < R) return true
-    return d < R + (radius(land, Math.atan2(z, x - CX)) - R) * .8
+    return d < R + (radius(land, Math.atan2(z, x - CX), seed) - R) * .8
   }
   return { CX, radii, radius, inside }
 })

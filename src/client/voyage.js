@@ -98,8 +98,24 @@ function buildVoyage(){
   const bank={rx:pond.rx*1.55,rz:pond.rz*1.6}
   const onPondBank=(a,b,margin=0)=>((a-pond.x)/(bank.rx+margin))**2+((b-pond.z)/(bank.rz+margin))**2<1
   const mistTerrain=globalThis.MistTerrain
+  // MAP-02: random layout per trip (seed from the server), shared with src/shared/island-layout.js.
+  const shoreBuilders=[],reserves=[],scenery=[],pieces=[],builtSeed=[]
+  function dressIsland(i,seed){
+    if(!shoreBuilders[i]||builtSeed[i]===seed)return
+    builtSeed[i]=seed
+    if(seed||scenery[i])shoreBuilders[i](seed)
+    if(scenery[i])lands[i].remove(scenery[i])
+    const holder=new T.Group();holder.name='scenery';lands[i].add(holder);scenery[i]=holder
+    const near=(x,z)=>reserves[i].some(o=>Math.hypot(x-o.x,z-o.z)<o.r)
+    pieces[i]=IslandLayout.scatter(i,seed,{reserved:near})
+    for(const p of pieces[i]){
+      const o=IslandScenery.build({T,ball,cone,mesh},p.kind)
+      o.position.set(p.x,0,p.z);o.rotation.y=p.r;o.scale.setScalar(p.s);holder.add(o)
+    }
+  }
+  const sceneryBlocks=(a,b)=>(pieces[state.land]||[]).some(p=>{const w=IslandScenery.solid[p.kind]*p.s;return w>0&&Math.hypot(a-p.x,b-p.z)<w})
   const walkable=(a,b)=>state.land===1?mistTerrain.walkable(a,b):!(state.land===3&&iceBell?.blocks(a,b))&&!(state.land===2&&amazonTree?.blocks(a,b))&&!(state.land===5&&squirrelVillage?.blocks(a,b))&&!inFishingWater(a,b)&&(
-    HomeTerrain.west[state.land].contains(a,b)||Coast.inside(state.land,a,b)||onPondBank(a,b)||(a>=21&&a<=25.4&&Math.abs(b)<1.13)
+    HomeTerrain.west[state.land].contains(a,b)||Coast.inside(state.land,a,b,state.seed||0)&&!sceneryBlocks(a,b)||onPondBank(a,b)||(a>=21&&a<=25.4&&Math.abs(b)<1.13)
   )
   const fishingSpot=()=>!room&&!inFishingWater(x,z)&&near(14,-8)<2.15
   const castPoint=isLocal=>({x:pond.x+(isLocal?.43:-.43),y:pond.y,z:pond.z+.31})
@@ -644,9 +660,9 @@ function buildVoyage(){
     else{
       // COAST-01: a wavy natural shoreline with a soft rounded grass edge and a sandy beach
       // sloping into the sea, instead of a flat round disc with straight sides.
-      const outline=pad=>{const sh=new T.Shape();for(let k=0;k<=120;k++){const a=k/120*Math.PI*2,r=Coast.radius(i,a)+pad;k?sh.lineTo(Math.cos(a)*r,-Math.sin(a)*r):sh.moveTo(r,0)}return sh}
-      const slab=(pad,depth,bevel,hex,top)=>{
-        const geo=new T.ExtrudeGeometry(outline(pad),{depth,steps:1,curveSegments:1,bevelEnabled:true,bevelThickness:bevel*.7,bevelSize:bevel,bevelSegments:5})
+      const outline=(pad,seed)=>{const sh=new T.Shape();for(let k=0;k<=120;k++){const a=k/120*Math.PI*2,r=Coast.radius(i,a,seed)+pad;k?sh.lineTo(Math.cos(a)*r,-Math.sin(a)*r):sh.moveTo(r,0)}return sh}
+      const slab=(pad,depth,bevel,hex,top,seed)=>{
+        const geo=new T.ExtrudeGeometry(outline(pad,seed),{depth,steps:1,curveSegments:1,bevelEnabled:true,bevelThickness:bevel*.7,bevelSize:bevel,bevelSegments:5})
         geo.rotateX(-Math.PI/2);geo.translate(14,top-depth-bevel*.7,0);geo.computeVertexNormals()
         const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:hex,roughness:.95}));m.receiveShadow=true;return m
       }
@@ -654,8 +670,16 @@ function buildVoyage(){
       // a tall dark lava cliff, a soft golden squirrel shore.
       const edge=[0,0,{sand:0xe9d39a,pad:1.1,bevel:1.2,top:-.16,grass:.5},{sand:0xe6f4fb,pad:.5,bevel:.35,top:-.3,grass:.18},
         {sand:0x3b3236,pad:.35,bevel:.3,top:-.75,grass:.12},{sand:0xe6c27a,pad:.9,bevel:1,top:-.2,grass:.6}][i]
-      const beach=slab(edge.pad,.5,edge.bevel,edge.sand,edge.top);beach.name='island-beach';g.add(beach)
-      const floor=slab(-edge.grass+.05,.6+(i===4?.4:0),edge.grass,color,0);floor.name='island-floor'
+      // MAP-02: rebuilt with each trip's layout seed (a new coastline every time).
+      const shore={floor:null,beach:null}
+      shoreBuilders[i]=seed=>{
+        for(const o of [shore.floor,shore.beach])if(o){g.remove(o);o.geometry.dispose()}
+        const beach=slab(edge.pad,.5,edge.bevel,edge.sand,edge.top,seed);beach.name='island-beach';g.add(beach)
+        const floor=slab(-edge.grass+.05,.6+(i===4?.4:0),edge.grass,color,0,seed);floor.name='island-floor'
+        if(floorMap)floor.material.map=floorMap,floor.material.color.setHex(0xffffff)
+        g.add(floor);Object.assign(shore,{floor,beach})
+      }
+      let floorMap=null
       if(typeof Ground!=='undefined'&&typeof document!=='undefined'){
         const bp=[null,null,
           {base:'#6bc467',light:'#93dd7c',deep:'#49984c',warm:'#a7cf5e',blade:'#367c3c',bladeLight:'#b6ee8b',clover:'#5ca953'},
@@ -663,12 +687,12 @@ function buildVoyage(){
           {base:'#563e59',light:'#74536b',deep:'#3b2842',warm:'#855148',blade:'#312036',bladeLight:'#a6654f',clover:'#6b475d'},
           {base:'#b9bf62',light:'#d7da7d',deep:'#8f9c49',warm:'#e0b85c',blade:'#6d7c38',bladeLight:'#ece592',clover:'#9fb053'}
         ][i]
-        if(bp){floor.material.map=Ground.texture(T,'grass',{seed:40+i,size:256,repeat:[.24,.24],palette:bp});floor.material.color.setHex(0xffffff)}
+        if(bp)floorMap=Ground.texture(T,'grass',{seed:40+i,size:256,repeat:[.24,.24],palette:bp})
       }
-      g.add(floor)
+      shoreBuilders[i](0)
     }
     const palettes=[[],[0x97aaa2,0xb0b6a0],[0x75b765,0xf4da64],[0x93d2fa,0xf8ffff],[0x8c5d73,0xe88a51],[0xe08a3a,0xf2c14e]]
-    for(let k=0;k<9;k++){
+    for(let k=0;k<9&&i===1;k++){
       const t=k*2.399,dist=3.9+(k%3)*2.2
       const X=14+Math.cos(t)*dist,Z=Math.sin(t)*dist
       if(X>17&&Math.abs(Z)<2)continue
@@ -697,7 +721,8 @@ function buildVoyage(){
         crack.material.emissive.setHex(0xff4a0e);crack.material.emissiveIntensity=.95
       }
     }
-    for(let j=0;j<18;j++){
+    // Islands 2-5 get random scenery per trip instead (MAP-02, dressIsland below).
+    for(let j=0;j<18&&i===1;j++){
       const a=j*(Math.PI/9)+.45,X=14+(R-.65)*Math.cos(a),Z=(R-.65)*Math.sin(a)
       if((X>21&&Math.abs(Z)<2.1)||(Z>3&&j%2)||onPondBank(X,Z,.3))continue
       // Replace the first tree north of the dock without altering its footprint.
@@ -763,6 +788,19 @@ function buildVoyage(){
       ball(color,sign*.46,.17,.32,.3,.17,.33,m)
     }
     ball(0x713646,0,.64,.82,.105,.047,.045,m)
+  }
+  // MAP-02: footprints of everything already standing on each island (landmarks, hills, boss ring),
+  // so random scenery never grows through them.
+  for(let i=2;i<=5;i++){
+    const box=new T.Box3(),size=new T.Vector3(),mid=new T.Vector3()
+    reserves[i]=lands[i].children.flatMap(o=>{
+      if(/^island-|^scenery/.test(o.name)||o.userData.fishingWater||o.name==='basalt-plank')return []
+      box.setFromObject(o);if(box.isEmpty())return []
+      box.getSize(size);box.getCenter(mid)
+      if(size.x>9||size.z>9)return []
+      return [{x:mid.x,z:mid.z,r:Math.max(size.x,size.z)/2+.5}]
+    })
+    dressIsland(i,0)
   }
   // Hand-built coastal details sit outside the walking surfaces. Only the
   // currently visible shore advances, using the same clock as its waves.
@@ -1050,6 +1088,7 @@ function buildVoyage(){
     if(v.land!==1||state.land!==1||!v.hp||v.hp>state.hp)ghostHitUntil=0
     else if(v.hp<state.hp)ghostHitUntil=d.now+650
     state=v
+    if(v.land>=2)dressIsland(v.land,v.seed||0)
     decor.forEach(([lamp,pot],i)=>{const item=i===slot?v.lamp:v.otherLamp;lamp.visible=item===1;pot.visible=item===2})
     trigger.textContent=v.arena?'⚔ 장비 · 나가기':v.catch?'🐟 물고기 정리':'⛵ 항해 수첩'
     if(guide&&(v.land||v.arrive>d.now))statusBox.textContent=v.arrive>d.now?'⛵ '+guide.names[v.land]+' 항해 중':statusBox.textContent.split(' · ').slice(0,3).join(' · ')+' · '+guide.names[v.land]+' · '+foe[v.land]+' ♥ '+v.hp

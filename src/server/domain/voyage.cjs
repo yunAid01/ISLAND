@@ -26,8 +26,8 @@ const islandRadii=Coast.radii
 // Keep the pond and grass dimensions in sync with addFishingDeck in src/client/voyage.js.
 const inFishingWater=(x,z)=>((x-14)/2.65)**2+((z+11.35)/1.52)**2<1
 const onPondBank=(x,z)=>((x-14)/(2.65*1.55))**2+((z+11.35)/(1.52*1.6))**2<1
-const dockWalk=(land,x,z)=>land===1?MistTerrain.walkable(x,z):!inFishingWater(x,z)&&(
-  west[land]?.contains(x,z)||Coast.inside(land,x,z)||onPondBank(x,z)||(x>=21&&x<=25.4&&Math.abs(z)<1.13)
+const dockWalk=(land,x,z,seed=0)=>land===1?MistTerrain.walkable(x,z):!inFishingWater(x,z)&&(
+  west[land]?.contains(x,z)||Coast.inside(land,x,z,seed)||onPondBank(x,z)||(x>=21&&x<=25.4&&Math.abs(z)<1.13)
 )
 const extra=[[1,'안개 솜뭉치','wisp',3,10,-6],[1,'등불 박쥐','bat',4,10,5],
  [2,'덩굴 새싹','sprout',4,9,-7],[2,'도토리 딱정벌레','beetle',5,8,6],

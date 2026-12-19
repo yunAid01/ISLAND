@@ -9,6 +9,9 @@ const Pets = require('./src/shared/pets.js');
 const dex = require('./src/server/domain/dex.cjs');
 const shop = require('./src/server/domain/shop.cjs');
 const voyage = require('./src/server/domain/voyage.cjs')
+const IslandLayout = require('./src/shared/island-layout.js')
+// MAP-02: the layout seed of each adventure island, rolled when someone sails there alone.
+const islandSeeds = [0, 0, 0, 0, 0, 0]
 const HomeTerrain=require('./src/shared/home-terrain.js')
 const House=require('./src/server/domain/home.cjs')
 const MistTerrain=require('./src/shared/mist-terrain.js')
@@ -25,6 +28,7 @@ const assets = new Map([
   ['src/client/map/island-map.js', ['src/client/map/island-map.js', 'application/javascript;charset=utf-8']],
   ['src/client/home/furniture.js', ['src/client/home/furniture.js', 'application/javascript;charset=utf-8']],
   ['src/shared/pets.js', ['src/shared/pets.js', 'application/javascript;charset=utf-8']],
+  ['src/shared/island-layout.js', ['src/shared/island-layout.js', 'application/javascript;charset=utf-8']],
   ['src/shared/coast.js', ['src/shared/coast.js', 'application/javascript;charset=utf-8']],
   ['src/client/farm/crop-models.js', ['src/client/farm/crop-models.js', 'application/javascript;charset=utf-8']],
   ['src/client/island-water.js', ['src/client/island-water.js', 'application/javascript;charset=utf-8']],
@@ -50,6 +54,7 @@ const assets = new Map([
   ['src/client/scenery/wind.js', ['src/client/scenery/wind.js', 'application/javascript;charset=utf-8']],
   ['src/client/scenery/atmosphere.js', ['src/client/scenery/atmosphere.js', 'application/javascript;charset=utf-8']],
   ['src/client/audio/island-audio.js', ['src/client/audio/island-audio.js', 'application/javascript;charset=utf-8']],
+  ['src/client/scenery/island-scenery.js', ['src/client/scenery/island-scenery.js', 'application/javascript;charset=utf-8']],
   ['src/client/audio/island-music.js', ['src/client/audio/island-music.js', 'application/javascript;charset=utf-8']],
   ['src/client/touch/drag.js', ['src/client/touch/drag.js', 'application/javascript;charset=utf-8']],
   ['src/client/garden/flower-bed.js', ['src/client/garden/flower-bed.js', 'application/javascript;charset=utf-8']],
@@ -189,7 +194,7 @@ const server=http.createServer(async(q,r)=>{
 
  if(v.land||v.arrive>now){
    room=0;sitting=false
-   if(v.arrive>now||join||!(voyage.dockWalk(v.land,x,z))){x=24;z=0}
+   if(v.arrive>now||join||!(voyage.dockWalk(v.land,x,z,islandSeeds[v.land]))){x=24;z=0}
    if(['flower','fruit','water'].includes(action))action=''
  }
  u.bench=!!(bench&&!v.land&&!room&&!sitting&&x===(u.slot?4.65:3.35)&&z===3)
@@ -237,8 +242,8 @@ const server=http.createServer(async(q,r)=>{
  if(dist>1.28){
    const f=Math.min(dist-1.28,dt*6)/dist,tx=pet.x+f*dx,tz=pet.z+f*dz
    if(petTerrain)Object.assign(pet,petTerrain.safeStep(pet.x,pet.z,tx,tz))
-   else if(!v.land||voyage.dockWalk(v.land,tx,tz)){pet.x=tx;pet.z=tz}
-   else if(!voyage.dockWalk(v.land,pet.x,pet.z)){pet.x=x;pet.z=z}
+   else if(!v.land||voyage.dockWalk(v.land,tx,tz,islandSeeds[v.land])){pet.x=tx;pet.z=tz}
+   else if(!voyage.dockWalk(v.land,pet.x,pet.z,islandSeeds[v.land])){pet.x=x;pet.z=z}
  }
  // FARM-02 ③: eat / give to 복슬이 / cook from my bag.
  let care;const used=pantry.act(u,pet,action,now,[...users.values()].find(p=>p!==u))||Closet.act(u,action)||shop.act(u,action,now)||House.act(progress.home,u,action);if(used){msg=used.msg;care=used.care;if(used.motion==='cook'&&dex.note(u,action.slice(5),now))used.msg+=' · 📖 도감에 새로 적었어';msg=used.msg;if(used.motion)u.farmMotion={kind:used.motion,at:now}}
@@ -259,6 +264,7 @@ const server=http.createServer(async(q,r)=>{
  for(const e of [...encounters,...encounters.extra])if(e.respawn&&e.respawn<=now){e.hp=e.max;delete e.respawn}
  msg=voyage.trip(u,action,now,encounters)||msg
  if(before!==v.land){
+   if(v.land>=2&&partnerV?.land!==v.land)islandSeeds[v.land]=IslandLayout.newSeed()
    const crossing=partner?.crossing
    if(crossing?.from===before&&crossing.to===v.land&&crossing.arrive>now+1000){
      v.arrive=crossing.arrive
@@ -271,7 +277,7 @@ const server=http.createServer(async(q,r)=>{
  // Sharing a destination is not proof of boarding. Keep the passenger link in memory only.
  const sharedBoat=!!(peer&&u.crossing&&peer.crossing===u.crossing&&u.crossing.arrive>now)
  const guide={names:voyage.names,species:voyage.species,hints:voyage.fishHints,weapons:voyage.weapons}
- const expedition={...v,sharedBoat,arena,arenaWaiting:!!partner?.ring,exitPoint:arenaAction==='exitArena'?{x:u.x,z:u.z}:undefined,letters:partnerV?.letters||[],otherLamp:partnerV?.lamp||0,otherLand:partnerV?.land,
+ const expedition={...v,seed:islandSeeds[v.land]||0,sharedBoat,arena,arenaWaiting:!!partner?.ring,exitPoint:arenaAction==='exitArena'?{x:u.x,z:u.z}:undefined,letters:partnerV?.letters||[],otherLamp:partnerV?.lamp||0,otherLand:partnerV?.land,
    hp:encounters[v.land].hp,mobs:encounters.extra.filter(e=>e.land===v.land).map(({kind,name,x,z,hp})=>({kind,name,x,z,hp})),strike:u.strike,spark:u.spark,guide:join?guide:undefined}
 
  const saveStatus = await progress.save(profile, u)
