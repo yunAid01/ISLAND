@@ -89,7 +89,7 @@ function buildVoyage(){
     return x>11?'낚시 데크 ↗':x< -11?'사과밭':'← 사과밭　 부두 →'
   }
   const radii=[0,10,12,11,12]
-  let iceBell=null,lavaVolcano=null,lavaBoss=null
+  let iceBell=null,lavaVolcano=null,lavaBoss=null,amazonTree=null,amazonWild=null,amazonBoss=null
   const extras=[]
   const pond={x:14,z:-11.35,y:.124,rx:2.65,rz:1.52}
   const inFishingWater=(a,b)=>((a-pond.x)/pond.rx)**2+((b-pond.z)/pond.rz)**2<1
@@ -97,7 +97,7 @@ function buildVoyage(){
   const bank={rx:pond.rx*1.55,rz:pond.rz*1.6}
   const onPondBank=(a,b,margin=0)=>((a-pond.x)/(bank.rx+margin))**2+((b-pond.z)/(bank.rz+margin))**2<1
   const mistTerrain=globalThis.MistTerrain
-  const walkable=(a,b)=>state.land===1?mistTerrain.walkable(a,b):!(state.land===3&&iceBell?.blocks(a,b))&&!inFishingWater(a,b)&&(
+  const walkable=(a,b)=>state.land===1?mistTerrain.walkable(a,b):!(state.land===3&&iceBell?.blocks(a,b))&&!(state.land===2&&amazonTree?.blocks(a,b))&&!inFishingWater(a,b)&&(
     HomeTerrain.west[state.land].contains(a,b)||Math.hypot(a-14,b)<radii[state.land]||onPondBank(a,b)||(a>=21&&a<=25.4&&Math.abs(b)<1.13)
   )
   const fishingSpot=()=>!room&&!inFishingWater(x,z)&&near(14,-8)<2.15
@@ -649,6 +649,10 @@ function buildVoyage(){
       ball(palettes[i][k%2],X,.03,Z,.42+(k%3)*.1,.07,.4,g)
     }
     extras[i]=new Map();addFishingDeck(g,i===1?null:color)
+    if(i===2&&typeof createAmazonGreatTree==='function'){
+      amazonTree=createAmazonGreatTree(T,g)
+      amazonWild=createAmazonWildlife(T,g)
+    }
     if(i===3)iceBell=createIceBell(T,g)
     if(i===4&&typeof createLavaVolcano==='function'){
       lavaVolcano=createLavaVolcano(T,g)
@@ -708,6 +712,7 @@ function buildVoyage(){
     const m=group(g);monsters[i]=m;m.position.set(17,0,0)
     const gem=mesh(new T.OctahedronGeometry(.52),0xffcd39,17,1,0,g);treasures[i]=gem
     if(i===1){drawMistGhost=buildMistGhost(m);continue}
+    if(i===2&&typeof createAmazonBoss==='function'){amazonBoss=createAmazonBoss(T,m);continue}
     if(i===4&&typeof createLavaDragonBoss==='function'){lavaBoss=createLavaDragonBoss(T,m);continue}
     ball(accent,0,.73,0,.95,.84,.84,m)
     for(const sign of [-1,1]){
@@ -1043,6 +1048,7 @@ function buildVoyage(){
     if(!room&&shore>=0)IslandWater.time(ranges[shore],t,reduceRowMotion())
     if(!room)animateShore(shore,t*.001,reduceRowMotion())
     if(!room&&shore===4&&lavaVolcano)lavaVolcano.update(t,reduceRowMotion())
+    if(!room&&shore===2){amazonTree?.update(t,reduceRowMotion());amazonWild?.update(t,reduceRowMotion())}
     sea.visible=!room&&shore!==0
     if(sea.visible){
       // Mist and lava carry their own coloured surface. Keep the far sea below both swell envelopes.
@@ -1118,6 +1124,7 @@ function buildVoyage(){
       const m=monsters[n],gem=treasures[n]
       m.visible=!!state.hp
       if(n===1)drawMistGhost(t)
+      else if(n===2&&amazonBoss){m.position.y=0;amazonBoss.update(t,reduceRowMotion())}
       else if(n===4&&lavaBoss){m.position.y=0;lavaBoss.update(t,reduceRowMotion())}
       else m.position.y=Math.abs(Math.sin(t*.004))*.32
       for(const mob of state.mobs||[]){
