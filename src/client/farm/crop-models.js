@@ -41,6 +41,14 @@
     return young[stage] || []
   }
 
+  // Same rule as the server's farm.stage (plot = [crop index or -1, stamp]).
+  function stage([crop, stamp], now, grow) {
+    if (crop < 0 || !stamp) return 'empty'
+    if (stamp === 1) return 'seed'
+    if (now >= stamp) return 'ripe'
+    return 1 - (stamp - now) / grow < .4 ? 'sprout' : 'leaf'
+  }
+
   function plot(T, make, parent) {
     const group = new T.Group()
     group.name = 'crop-plot'
@@ -48,8 +56,7 @@
     let drawn = ''
     function clear() {
       for (const child of [...group.children]) {
-        group.remove(child)
-        child.geometry?.dispose?.()
+        group.remove(child) // shapes are shared by the scene cache: dispose only the own material
         child.material?.dispose?.()
       }
     }
@@ -64,5 +71,5 @@
     return { group, draw }
   }
 
-  return { stages, plot, crops: Object.keys(ripe) }
+  return { stages, stage, plot, crops: Object.keys(ripe) }
 })

@@ -10,6 +10,7 @@ const encounters = [0,3,4,5,6].map(hp=>({hp,max:hp}))
 encounters.extra=voyage.extraEncounters()
 const assets = new Map([
   ['src/client/farm/sunflower.js', ['src/client/farm/sunflower.js', 'application/javascript;charset=utf-8']],
+  ['src/client/farm/crop-models.js', ['src/client/farm/crop-models.js', 'application/javascript;charset=utf-8']],
   ['src/client/island-water.js', ['src/client/island-water.js', 'application/javascript;charset=utf-8']],
   ['src/client/coast-beach.js', ['src/client/coast-beach.js', 'application/javascript;charset=utf-8']],
   ['src/client/home-districts.js', ['src/client/home-districts.js', 'application/javascript;charset=utf-8']],

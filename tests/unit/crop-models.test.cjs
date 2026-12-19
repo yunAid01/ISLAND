@@ -35,3 +35,15 @@ test('같은 상태로 다시 그리면 아무것도 새로 만들지 않는다'
   plot.draw('pumpkin', 'leaf'); assert.equal(g.children[0].children[0], first);
   plot.draw('pumpkin', 'ripe'); assert.notEqual(g.children[0].children[0], first);
 });
+
+test('화면의 성장 단계는 서버와 같다: 빈칸·씨앗·새싹(<40%)·잎·수확', () => {
+  const grow = 10000, now = 50000;
+  assert.equal(Crops.stage([-1, 0], now, grow), 'empty');
+  assert.equal(Crops.stage([2, 1], now, grow), 'seed');
+  assert.equal(Crops.stage([2, now + 9000], now, grow), 'sprout');
+  assert.equal(Crops.stage([2, now + 5000], now, grow), 'leaf');
+  assert.equal(Crops.stage([2, now], now, grow), 'ripe');
+  const server = require('../../src/server/domain/farm.cjs');
+  for (const p of [[-1, 0], [0, 1], [0, now + 29000], [0, now + 1000], [0, now - 1]])
+    assert.equal(Crops.stage(p, now, server.crops.carrot.grow), server.stage(p, now));
+});

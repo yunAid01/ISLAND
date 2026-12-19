@@ -90,7 +90,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 </style>
 <dialog id="journal" aria-label="항해 수첩"></dialog>
 <script src="src/client/gag/comic.js"></script><script src="src/client/island-water.js"></script><script src="src/client/coast-beach.js"></script><script src="src/client/home-districts.js"></script><script src="src/shared/home-terrain.js"></script><script src="src/shared/mist-terrain.js"></script><script src="src/client/voyage.js"></script>
-<footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id="openJournal">⛵ 항해 수첩</button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id="openCare" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" aria-haspopup="dialog">🧸 곰돌이·토끼</button><button onclick="dress.showModal()">옷장</button><button id=plant>🌼 꽃 심기</button><button id=love>♥</button><button id=viewToggle type=button>🎥 시점</button><button onclick="mapCam.zoom=eyeCam.zoom=mapCam.zoom===1?1.65:1;mapCam.updateProjectionMatrix();eyeCam.updateProjectionMatrix()">확대</button></footer>
+<footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id="openJournal">⛵ 항해 수첩</button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id="openCare" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" aria-haspopup="dialog">🧸 곰돌이·토끼</button><button onclick="dress.showModal()">옷장</button><button id=plant>🌼 꽃 심기</button><button id=seedButton type=button hidden>🌱 씨앗</button><button id=love>♥</button><button id=viewToggle type=button>🎥 시점</button><button onclick="mapCam.zoom=eyeCam.zoom=mapCam.zoom===1?1.65:1;mapCam.updateProjectionMatrix();eyeCam.updateProjectionMatrix()">확대</button></footer>
 <link rel="stylesheet" href="src/client/bag/bag.css">
 <style>@media(pointer:coarse){.keyHint{display:none}footer button{min-height:44px}}</style>
 <dialog id=bag aria-labelledby="bagTitle"></dialog>
@@ -118,7 +118,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <select id=shapeType><option>티셔츠</option><option>원피스</option><option>목도리 세트</option><option>잠옷</option></select><select id=printType><option>단색</option><option>줄무늬</option><option>도트</option><option>체크</option><option>하트</option><option>핀스트라이프</option></select><button id=pajamaWear type=button>🌙 줄무늬 잠옷</button><br>옷 <input id=cloth type=color> 무늬 <input id=accent type=color><br><button onclick="dress.close()">완료</button></dialog>
 <dialog id=invite><strong>같은 Wi-Fi에서 만나요</strong><p>상대방 기기의 브라우저에서 아래 주소를 열어 줘.</p><div id=links></div><p>주소는 둘만 공유해 줘. 서버를 끄면 가방과 섬이 초기화돼.</p><button onclick="invite.close()">닫기</button></dialog>
 <script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/shared/outfit-code.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="src/client/scenery/ground-texture.js"></script><script src="src/client/camera/follow-cam.js"></script><script src="three.min.js"></script>
-<script src="src/client/profile/profile.js"></script><script src="src/client/farm/sunflower.js"></script>
+<script src="src/client/profile/profile.js"></script><script src="src/client/farm/sunflower.js"></script><script src="src/client/farm/crop-models.js"></script>
 <script>
 const T=THREE,s=new T.Scene(),mapCam=new T.OrthographicCamera(-10,10,10,-10,.1,120),r=new T.WebGLRenderer({antialias:true})
 // VIEW-01: 'close' = perspective camera ~30° above and behind the player (default); 'map' = the old overview.
@@ -1176,32 +1176,34 @@ import('./src/client/picnic/seat.mjs').then(module=>{
   picnicSnack=module.picnicSnack
 })
 let farmState, myFarmMotion, farmTiles=[]
+// FARM-02: a 4×4 field in the south meadow. Each plot is [crop index or -1, stamp] from the server.
+const cropMake={ball,box:(c,x,y,z,a,b,d,p)=>{const o=box(c,x,y,z,a,b,d);p.add(o);return o}}
+let seedPick=['carrot','strawberry','tomato','sunflower','pumpkin'].includes(localStorage.seed)?localStorage.seed:'carrot'
+function seedLabel(){if(farmState)seedButton.textContent='🌱 '+farmState.crops[seedPick].name+' 씨앗'}
+seedButton.onclick=()=>{const list=farmState?.seeds||['carrot'];seedPick=list[(list.indexOf(seedPick)+1)%list.length];localStorage.seed=seedPick;seedLabel();tell(seedButton.textContent+' 골랐어')}
 function showFarm(data){
   if(!data?.field?.length)return
   farmState=data
+  seedButton.hidden=false;seedLabel()
   if(farmTiles.length)return
-  farmTiles=data.field.map(([a,b],i)=>{
-    const soil=box(0x966741,a,.04,b,1.05,.08,1.03);outside.add(soil)
-    for(const side of [-1,1])ball(0x794a32,side*.31,.045,0,.068,.026,.4,soil)
-    for(const i of [-1,0,1]){const furrow=box(0xac754c,a+i*.27,.087,b,.13,.035,.83);outside.add(furrow)}
-    const bud=ball(0x78ad51,a,.2,b,.13,.13,.13,outside)
-    const ripe=data.kinds?.[i]==='sunflower'?SunflowerPlot.build(ball,a,b,outside):[
-      ball(0xf3a44c,a,.34,b,.13,.31,.13,outside),
-      ball(0x72b857,a,.54,b,.2,.085,.13,outside)
-    ]
-    for(const obj of [bud,...ripe])obj.visible=false
-    return {soil,bud,ripe}
+  farmTiles=data.field.map(([a,b])=>{
+    const y=HomeTerrain.heightAt?.(a,b)||0
+    const soil=box(0x966741,a,y+.04,b,1.32,.08,1.32);outside.add(soil)
+    for(const i of [-1,0,1]){const furrow=box(0xac754c,a+i*.36,y+.087,b,.14,.035,1.1);outside.add(furrow)}
+    const holder=new T.Group();holder.position.set(a,y+.08,b);outside.add(holder)
+    return {soil,crop:CropModels.plot(T,cropMake,holder)}
   })
 }
 function farmChoice(){
   if(!farmState||room||voyage.land||voyage.sailing()||voyage.arena||picnic?.seat||voyage.seated)return null
   const i=farmState.field.findIndex(([a,b])=>near(a,b)<=1.05)
   if(i<0)return null
-  const stage=farmState.plots[i], now=Date.now()+offset, crop=SunflowerPlot.name(farmState.kinds?.[i])
-  if(stage===0)return [crop+' 씨앗 심기 · 꽃삽',tool===2?'farmPlant'+i:null]
-  if(stage===1)return ['밭에 물 주기 · 물뿌리개',tool===3?'farmWater'+i:null]
-  if(stage>now)return [crop+' 자라는 중 · '+Math.ceil((stage-now)/1000)+'초',null]
-  return [crop+' 수확 · 빈손',tool===0?'farmPick'+i:null]
+  const [kind,stamp]=farmState.plots[i], now=Date.now()+offset
+  const seed=farmState.crops[seedPick], crop=farmState.crops[farmState.seeds[kind]]
+  if(stamp===0)return [seed.name+' 씨앗 심기 · 꽃삽 (씨앗 바꾸기: 🌱)',tool===2?'farmPlant'+i+':'+seedPick:null]
+  if(stamp===1)return [crop.name+' 밭에 물 주기 · 물뿌리개',tool===3?'farmWater'+i:null]
+  if(stamp>now)return [crop.name+' 자라는 중 · '+Math.ceil((stamp-now)/1000)+'초',null]
+  return [crop.name+' 수확 · 빈손',tool===0?'farmPick'+i:null]
 }
 const farmProps=new WeakMap()
 function farmPose(o,m){
@@ -1623,7 +1625,7 @@ if(clockMinute!==Math.floor(Date.now()/60000)){
 }
 lightHome(outside.visible?homeHour:12)
 if(!room)islandArt(t,lastDusk,voyage.raining)
-if(farmState){const now=Date.now()+offset;farmTiles.forEach(({soil,bud,ripe},i)=>{const stamp=farmState.plots[i];bud.visible=stamp!==0;SunflowerPlot.show(ripe,stamp,now);soil.material.color.setHex(stamp>now?0x795437:0x966741)})}
+if(farmState){const now=Date.now()+offset;farmTiles.forEach(({soil,crop},i)=>{const p=farmState.plots[i],kind=farmState.seeds[p[0]];crop.draw(kind,CropModels.stage(p,now,farmState.crops[kind]?.grow||1));soil.material.color.setHex(p[1]>now?0x795437:0x966741)})}
 farmPose(me,myFarmMotion);if(peer)farmPose(other,peer.farmMotion)
 const reelShare=f=>f?.reel?f.reel.progress/f.reel.need:0
 let focus=angleLocal(fishRhythm.reel?3:bite,catchStamp,t,catchSpecies,fishPhase(),reelShare(fishRhythm))
@@ -1664,7 +1666,7 @@ const homePromenade=HomeTerrain.patches.find(p=>p[0]==='outer-east-promenade')[2
 // Keep tufts and pebbles off the sand band along the coast (CoastBeach.sandBand is 2.6 wide).
 const homeInland=CoastBeach.offsetRing(HomeTerrain.coast,-2.8)
 const homeScatter=Scatter.scatterPlan({seed:911,count:1800,bounds:[-61,-49,53,53],minGap:.95,
-  accept:(a,b)=>Math.hypot(a,b)>=22.8&&HomeTerrain.walkable(a,b)&&Scatter.insidePolygon(homeInland,a,b)&&!onHomeRamp(a,b)&&!Scatter.insidePolygon(homePromenade,a,b)})
+  accept:(a,b)=>Math.hypot(a,b)>=22.8&&!(Math.abs(a-5)<4&&Math.abs(b-34)<4)/* FARM-02 field */&&HomeTerrain.walkable(a,b)&&Scatter.insidePolygon(homeInland,a,b)&&!onHomeRamp(a,b)&&!Scatter.insidePolygon(homePromenade,a,b)})
 function paintIsland(){
   // Decoration uses a separate sequence so tree positions, walls and gameplay stay identical.
   let seed=427
