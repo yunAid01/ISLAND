@@ -62,6 +62,7 @@ render.yaml                 Render 블루프린트
 
 | 문서 | 내용 |
 | --- | --- |
+| 🌱 [docs/START-HERE.md](docs/START-HERE.md) | **처음이면 여기부터** — 쉬운 말 안내서 |
 | [AGENTS.md](AGENTS.md) | **작업 표준** — 브랜치 3개, TDD, 개발 원칙, 완료 기준 |
 | [docs/STATUS.md](docs/STATUS.md) | 지금 상태와 마지막으로 멈춘 곳 |
 | [docs/BACKLOG.md](docs/BACKLOG.md) | 우선순위 작업 카드 |
