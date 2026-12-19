@@ -21,8 +21,8 @@ test('지도 좌표: 보기 안의 점은 캔버스 안으로, 북쪽(z 작음)�
   const scaleX = (Map.project(Map.views.near, 600, 400, 10, 0).x - p.x) / 10, scaleY = (p.y - up.y) / 10;
   assert.ok(Math.abs(scaleX - scaleY) < 1e-9, '가로세로 비율이 같다');
 });
-test('항해 섬 4곳: 이름과 번호, 지금 있는 곳 이름', () => {
-  assert.deepEqual(Map.islands.map(i => i.land), [1, 2, 3, 4]);
-  assert.deepEqual(Map.islands.map(i => i.name), ['안개섬', '아마존 강섬', '얼음섬', '용암섬']);
+test('항해 섬 5곳: 이름과 번호, 지금 있는 곳 이름 (서버 voyage.names와 같다)', () => {
+  assert.deepEqual(Map.islands.map(i => i.land), [1, 2, 3, 4, 5]);
+  assert.deepEqual(Map.islands.map(i => i.name), require('../../src/server/domain/voyage.cjs').names.slice(1));
   assert.equal(Map.where(0), '꾸익 섬'); assert.equal(Map.where(3), '얼음섬');
 });

@@ -37,3 +37,11 @@ test('모든 아이템에 아이콘이 있고, 요리 탭은 조리법 3개', ()
 test('장착 요약: 나는 든 도구, 복슬이는 장착한 장비', () => {
   assert.equal(BagView.equipped(view), '나: 꽃삽 · 복슬이: 나무망치, 별빛 망치');
 });
+
+test('다람쥐 섬의 도토리 방패(장비 5번)도 가방에서 장착한다', () => {
+  const v = Items.view({ tool: 0, snack: 0, fish: 0, items: {}, voyage: { gear: 1 << 5, worn: 0 } });
+  const shield = v.find(i => i.kind === 'gear' && i.bit === 5);
+  assert.ok(shield, '장비 5번이 가방에 보인다');
+  assert.deepEqual(BagView.buttons(shield).map(b => b.use), ['wear5']);
+  assert.notEqual(BagView.icon(shield.id), '📦');
+});

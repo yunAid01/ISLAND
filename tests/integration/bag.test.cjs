@@ -75,7 +75,7 @@ test('UI-02a: 칸을 고르면 그 종류의 버튼이 나오고 서버 동작�
   click(nodes['.bag-slots'], 'slot', 'garden-bench')
   assert.match(nodes['.bag-detail'].innerHTML, /앞마당에 놓기/)
   click(nodes['.bag-detail'], 'use', 'place:garden-bench')
-  click(nodes['.bag-detail'], 'use', 'sail1'); click(nodes['.bag-detail'], 'use', 'place:chair:1:1')
+  click(nodes['.bag-detail'], 'use', 'sail1'); click(nodes['.bag-detail'], 'use', 'wear6'); click(nodes['.bag-detail'], 'use', 'place:chair:1:1')
   assert.deepEqual(sent, ['eat:carrot', 'give:carrot', 'gift:carrot', 'wear1', 'place:garden-bench'], '목록에 있는 동작만 보낸다')
   bag.update({ snack: 0, fish: 0, bag: [] })
   assert.match(nodes['.bag-detail'].innerHTML, /칸을 골라/)

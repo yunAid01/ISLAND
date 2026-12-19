@@ -14,7 +14,7 @@
     hand: '✋', rod: '🎣', shovel: '🌷', can: '🚿', 'star-sword': '⭐', 'sprout-spear': '🌱',
     apple: '🍎', carrot: '🥕', strawberry: '🍓', tomato: '🍅', sunflower: '🌻', pumpkin: '🎃',
     soup: '🥣', jam: '🫙', pie: '🥧', fish: '🐟',
-    'wood-hammer': '🔨', 'star-hammer': '🌟', 'vine-armor': '🌿', 'glacier-helm': '🧊', 'flame-hammer': '🔥',
+    'wood-hammer': '🔨', 'star-hammer': '🌟', 'vine-armor': '🌿', 'glacier-helm': '🧊', 'flame-hammer': '🔥', 'acorn-shield': '🌰',
     chair: '🪑', table: '🍽️', bed: '🛏️', rug: '🟣', lamp: '💡', plant: '🪴', bookshelf: '📚', wardrobe: '🚪',
     frame: '🖼️', clock: '🕰️', counter: '🧑‍🍳', tank: '🐠', fence: '🚧', planter: '🌼', 'garden-bench': '🪵', lantern: '🏮'
   }

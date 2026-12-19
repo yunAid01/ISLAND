@@ -74,7 +74,7 @@ function createBag(dialog, trigger, names, equip, stopMoving, act = () => {}) {
   tabsBox.onclick = event => { const t = pick(event.target, 'tab'); if (View.tabs.some(x => x.id === t)) { tab = t; draw() } }
   slotsBox.onclick = event => { const id = pick(event.target, 'slot'); if (id) { picked = id; draw() } }
   // Only these go to the server; it checks the bag, the place and 복슬이 again.
-  const allowed = /^((eat|give|gift|cook):[a-z-]+|place:[a-z-]+|wear[1-4]|feed)$/
+  const allowed = /^((eat|give|gift|cook):[a-z-]+|place:[a-z-]+|wear[1-5]|feed)$/
   detailBox.onclick = event => {
     const use = pick(event.target, 'use') || ''
     const held = /^tool:([0-5])$/.exec(use)

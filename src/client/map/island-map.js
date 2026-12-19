@@ -24,7 +24,8 @@
     { land: 1, name: '안개섬', icon: '🌫️', color: '#7aa6a3' },
     { land: 2, name: '아마존 강섬', icon: '🌴', color: '#4f9a5a' },
     { land: 3, name: '얼음섬', icon: '❄️', color: '#9fd3ee' },
-    { land: 4, name: '용암섬', icon: '🌋', color: '#d9714a' }
+    { land: 4, name: '용암섬', icon: '🌋', color: '#d9714a' },
+    { land: 5, name: '다람쥐 섬', icon: '🌰', color: '#c98a3c' }
   ].map(Object.freeze))
   const where = land => land ? islands.find(i => i.land === land)?.name || '바다' : '꾸익 섬'
   // Fit the view into w×h with the same scale both ways; north (smaller z) is up.
@@ -80,7 +81,7 @@
     g.font = '28px system-ui'; g.fillText('🏝️', dock.x - 18, dock.y + 10)
     g.font = 'bold 13px system-ui'; g.fillStyle = '#21434a'; g.fillText('꾸익 섬 부두', dock.x - 30, dock.y + 34)
     islands.forEach((isle, i) => {
-      const p = { x: w * .42 + (i % 2) * w * .3, y: h * (.2 + i * .2) }
+      const p = { x: w * .42 + (i % 2) * w * .3, y: h * (.14 + i * .18) }
       g.setLineDash([6, 6]); g.strokeStyle = '#ffffffaa'; g.lineWidth = 2
       g.beginPath(); g.moveTo(dock.x + 20, dock.y); g.quadraticCurveTo((dock.x + p.x) / 2, p.y, p.x - 24, p.y); g.stroke(); g.setLineDash([])
       g.beginPath(); g.arc(p.x, p.y, 22, 0, Math.PI * 2); g.fillStyle = isle.color; g.fill()

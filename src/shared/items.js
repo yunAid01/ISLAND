@@ -50,7 +50,8 @@
     { id: 'star-hammer', name: '별빛 망치', kind: 'gear', owner: 'pet', bit: 1 },
     { id: 'vine-armor', name: '덩굴 갑옷', kind: 'gear', owner: 'pet', bit: 2 },
     { id: 'glacier-helm', name: '빙하 투구', kind: 'gear', owner: 'pet', bit: 3 },
-    { id: 'flame-hammer', name: '불꽃 망치', kind: 'gear', owner: 'pet', bit: 4 }
+    { id: 'flame-hammer', name: '불꽃 망치', kind: 'gear', owner: 'pet', bit: 4 },
+    { id: 'acorn-shield', name: '도토리 방패', kind: 'gear', owner: 'pet', bit: 5 }
   ].map(Object.freeze))
   const byId = new Map(list.map(item => [item.id, item]))
   const get = id => byId.get(id) || null
