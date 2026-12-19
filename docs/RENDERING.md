@@ -1,0 +1,68 @@
+# 3D 렌더링 가이드
+
+모든 모델은 **Three.js 기본 도형(구·원기둥·상자·튜브)으로 직접 만든 오리지널**이다. 외부 3D 에셋·텍스처 파일이 없다.
+목표 느낌: 장난감 같은 미니어처 3D, 짧고 둥근 비율, 무광 재질, 부드러운 그림자 (`IDEAS.md`의 "비주얼 기준").
+
+![시작 화면](images/start.png)
+
+## 렌더러 설정 (public/index.html 앞부분)
+
+- 카메라: `OrthographicCamera` 비스듬히 내려보기. "확대" 버튼으로 가까이. 원정·항해는 voyage.js가 카메라를 조정.
+- `WebGLRenderer({antialias:true})`, 픽셀 비율 최대 1.6, `PCFSoftShadowMap` 그림자.
+- 빛: `HemisphereLight`(하늘·땅) + `DirectionalLight` 해(그림자). 밤에는 남색 주변광, 창문·가로등 호박색.
+- 프로필 선택 화면은 별도 작은 무대(`stage`)에 자체 빛을 둔다.
+
+## 공통 도형 헬퍼 (index.html)
+
+| 함수 | 쓰임 |
+| --- | --- |
+| `mesh(geometry,color,x,y,z,parent)` | 모든 물체의 기본 |
+| `ball / cyl / box` | 타원체·원기둥·상자 (크기와 부모 그룹 지정) |
+| `shade` | 색 밝기 조절 |
+| `canopy` / `fadeCanopies` / `leafCrown` | 나무 수관, 카메라와 플레이어 사이 나무 반투명 |
+| `flower`, `grassTuft` | 꽃·풀 (심은 꽃은 `src/client/garden/flower-bed.js`의 인스턴싱 3개로) |
+| `piece` + 배치(InstancedMesh) | 반복 풍경 소품을 종류별로 한 번에 그림 |
+| `paintIsland` / `paint` | 본섬 땅 색 칠하기 |
+
+같은 모양은 지오메트리를 공유하고, 많이 반복되는 것은 `InstancedMesh`로 그린다 (드로우콜 줄이기).
+
+## 섬과 지형
+
+| 섬 | 코드 | 특징 |
+| --- | --- | --- |
+| 꾸익 섬 (본섬) | `index.html` + `src/shared/home-terrain.js` + `src/client/home-districts.js` | 살구집·민트집, 광장, 항구·낚시터, 과수원. 약 5배 확장, 실제 경사로·테라스, 서쪽 고원 |
+| 안개섬 | `voyage.js` + `src/shared/mist-terrain.js` | 넓은 해안, 강·호수, 숲, 폭포, 부엉이 관찰, 몽글 유령 |
+| 아마존 강섬 | `voyage.js` | 정글 수로 (악어는 아이디어 단계) |
+| 얼음섬 | `voyage.js` + `src/client/landmark/ice-bell.js` | 얼음 종탑 아치 |
+| 용암섬 | `voyage.js` (`lavaCoast`) | 현무암 부두 → 호박색 길 → 분화구 전망대 |
+
+- **보이는 땅 = 걸을 수 있는 땅.** 지형 함수 하나를 메쉬와 이동 판정(서버·두 화면)이 같이 쓴다. 이 원칙이 깨지면 `#44 연못 둑`, `#97 해안 경계` 같은 버그가 된다.
+- 다섯 섬의 서쪽 고원(highlands)은 `home-terrain.js`의 `west` 영역과 `voyage.cjs`의 좌표 허용 범위가 함께 바뀌어야 한다.
+
+## 물 (src/client/island-water.js)
+
+- 깊은 색 → 얕은 색 → 해안 거품. 두 방향 너울이 **같은 높이 함수**로 물과 거품을 함께 움직인다 (서로 다른 수면 층이 겹쳐 깨지던 문제 해결).
+- 낚시 연못·찌·낚싯줄은 보이는 수면 높이에 맞춘다 (`pond.y`).
+
+## 캐릭터
+
+| 대상 | 코드 | 비고 |
+| --- | --- | --- |
+| 플레이어 아바타 | `index.html`의 `person()` + `look` 5자리 | 지금 기본값이 곰돌이·토끼. **꾸익씨 아바타로 바꾸는 중** (`CHARACTERS.md`, BACKLOG `CHAR-01`) |
+| 꾸익씨 동료 (윤꾸익·박꾸익) | `voyage.js` 동료 생성 | 머리 실루엣·네 표정, 쉬기 배회 모듈(`src/client/character/companion-roam.js`, 아직 연결 전) |
+| 꾸익씨 옷장 | `src/client/character/wardrobe.js` | 기존 리그에 머리·옷을 입히는 어댑터. 미리보기 `tools/previews/wardrobe.html`. 아직 게임에 연결 전 |
+| 복슬이 (펫) | `index.html` `drawPet`, `src/client/pet-motion.js` | 지연이 달라도 부드럽게 보간 |
+| 주민·선장·몬스터 | `index.html` 주민, `voyage.js` | 와와쿤·뭉치군, 강아지 선장, 섬별 몬스터 |
+
+## 성능 메모
+
+- 꽃 200개 = 드로우콜 3회 (인스턴싱). 남은 큰 비용: 나무·장식 꽃(약 700 드로우콜), 머티리얼 공유.
+- 동기화마다 같은 값을 DOM에 다시 쓰지 않는다 (가방 수량).
+- 그림자 맵·픽셀 비율이 태블릿에서 가장 큰 비용. 새 광원은 늘리지 않는 쪽으로.
+
+## 렌더링을 바꿀 때의 순서
+
+1. 장면 테스트(`tests/scene`)에 "무엇이 존재해야 하는지"를 먼저 쓴다 — 예: 물체 개수, 위치, 이동 가능 여부, 드로우콜 상한.
+2. 모양을 만든다. 공용 헬퍼를 재사용한다.
+3. `node tools/screenshot.cjs`로 캡처해서 본다. 필요하면 `docs/images`에 남긴다.
+4. 색감만 바꾼 경우만 `[no-test]`.
