@@ -49,6 +49,7 @@ const assets = new Map([
   ['src/client/landmark/ice-bell.js', ['src/client/landmark/ice-bell.js', 'application/javascript;charset=utf-8']],
   ['src/client/landmark/lava-volcano.js', ['src/client/landmark/lava-volcano.js', 'application/javascript;charset=utf-8']],
   ['src/client/landmark/amazon-rainforest.js', ['src/client/landmark/amazon-rainforest.js', 'application/javascript;charset=utf-8']],
+  ['src/client/landmark/ice-and-mist.js', ['src/client/landmark/ice-and-mist.js', 'application/javascript;charset=utf-8']],
   ['src/client/picnic/seat.mjs', ['src/client/picnic/seat.mjs', 'application/javascript;charset=utf-8']],
   ['three.min.js', ['public/vendor/three.min.js', 'application/javascript']],
   ['src/client/profile/profile.js', ['src/client/profile/profile.js', 'application/javascript;charset=utf-8']],

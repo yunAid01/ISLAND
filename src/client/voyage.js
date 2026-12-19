@@ -89,7 +89,8 @@ function buildVoyage(){
     return x>11?'낚시 데크 ↗':x< -11?'사과밭':'← 사과밭　 부두 →'
   }
   const radii=[0,10,12,11,12]
-  let iceBell=null,lavaVolcano=null,lavaBoss=null,amazonTree=null,amazonWild=null,amazonBoss=null
+  let iceBell=null,lavaVolcano=null,lavaBoss=null,amazonTree=null,amazonWild=null,amazonBoss=null,icePalace=null,iceBoss=null,mistGrove=null
+  const bossArenas=[]
   const extras=[]
   const pond={x:14,z:-11.35,y:.124,rx:2.65,rz:1.52}
   const inFishingWater=(a,b)=>((a-pond.x)/pond.rx)**2+((b-pond.z)/pond.rz)**2<1
@@ -653,7 +654,12 @@ function buildVoyage(){
       amazonTree=createAmazonGreatTree(T,g)
       amazonWild=createAmazonWildlife(T,g)
     }
-    if(i===3)iceBell=createIceBell(T,g)
+    if(i===1&&typeof createMistSquirrelGrove==='function')mistGrove=createMistSquirrelGrove(T,g)
+    if(i===3){
+      iceBell=createIceBell(T,g)
+      if(typeof createIcePalace==='function')icePalace=createIcePalace(T,g)
+    }
+    if(typeof createBossArena==='function')bossArenas[i]=createBossArena(T,g,i)
     if(i===4&&typeof createLavaVolcano==='function'){
       lavaVolcano=createLavaVolcano(T,g)
       // Glowing magma fissures across the basalt floor (decorative, zero collision).
@@ -713,6 +719,7 @@ function buildVoyage(){
     const gem=mesh(new T.OctahedronGeometry(.52),0xffcd39,17,1,0,g);treasures[i]=gem
     if(i===1){drawMistGhost=buildMistGhost(m);continue}
     if(i===2&&typeof createAmazonBoss==='function'){amazonBoss=createAmazonBoss(T,m);continue}
+    if(i===3&&typeof createIceBoss==='function'){iceBoss=createIceBoss(T,m);continue}
     if(i===4&&typeof createLavaDragonBoss==='function'){lavaBoss=createLavaDragonBoss(T,m);continue}
     ball(accent,0,.73,0,.95,.84,.84,m)
     for(const sign of [-1,1]){
@@ -1049,6 +1056,9 @@ function buildVoyage(){
     if(!room)animateShore(shore,t*.001,reduceRowMotion())
     if(!room&&shore===4&&lavaVolcano)lavaVolcano.update(t,reduceRowMotion())
     if(!room&&shore===2){amazonTree?.update(t,reduceRowMotion());amazonWild?.update(t,reduceRowMotion())}
+    if(!room&&shore===1)mistGrove?.update(t,reduceRowMotion())
+    if(!room&&shore===3)icePalace?.update(t,reduceRowMotion())
+    if(!room&&shore>=1)bossArenas[shore]?.update(t,reduceRowMotion())
     sea.visible=!room&&shore!==0
     if(sea.visible){
       // Mist and lava carry their own coloured surface. Keep the far sea below both swell envelopes.
@@ -1125,6 +1135,7 @@ function buildVoyage(){
       m.visible=!!state.hp
       if(n===1)drawMistGhost(t)
       else if(n===2&&amazonBoss){m.position.y=0;amazonBoss.update(t,reduceRowMotion())}
+      else if(n===3&&iceBoss){m.position.y=0;iceBoss.update(t,reduceRowMotion())}
       else if(n===4&&lavaBoss){m.position.y=0;lavaBoss.update(t,reduceRowMotion())}
       else m.position.y=Math.abs(Math.sin(t*.004))*.32
       for(const mob of state.mobs||[]){
