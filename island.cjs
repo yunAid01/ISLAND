@@ -190,7 +190,7 @@ const server=http.createServer(async(q,r)=>{
  if(!room&&action==='flower'&&Math.hypot(x,z)<=28&&(!onHome||HomeTerrain.heightAt(x,z)===0)&&flowers.length<200&&!flowers.some(p=>Math.hypot(p.x-x,p.z-z)<.55)){flowers.push({x,z,slot:u.slot});flowerSerial++}
  if(!room&&action==='fruit'&&Math.hypot(x+16,z)<3){
  if(now<(u.harvest||0))msg='열매가 익고 있어'
- else{u.harvest=now+20000;u.snack+=2;u.farmMotion={kind:'apple',at:now};msg='사과 2개를 땄어'}}
+ else{u.harvest=now+20000;u.snack+=Math.min(2,Items.room('apple',u.snack));u.farmMotion={kind:'apple',at:now};msg='사과 2개를 땄어'}}
  const farmAction=farm.act(progress.farm,u,action,now)
  if(farmAction){
    const {act,crop}=farmAction, info=farm.crops[crop];

@@ -65,3 +65,13 @@ test('밭에서 딴 작물은 종류별로 내 가방(items)에 들어간다', (
   assert.deepEqual({ ...p.items }, { strawberry: farm.crops.strawberry.yield });
   assert.equal(p.crops, undefined);
 });
+
+test('ITEM-01 ②: 장비 장착 동작 이름과 사과·물고기 한도', () => {
+  assert.equal(Items.equipAction('star-hammer'), 'wear1');
+  assert.equal(Items.equipAction('flame-hammer'), 'wear4');
+  assert.equal(Items.equipAction('wood-hammer'), null, '기본 망치는 늘 장착');
+  assert.equal(Items.equipAction('carrot'), null);
+  assert.equal(Items.room('apple', 997), 2);
+  assert.equal(Items.room('apple', 999), 0);
+  assert.equal(Items.room('fish', 0), 999);
+});

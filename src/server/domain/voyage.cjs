@@ -106,7 +106,7 @@ function trip(u,a,now,encounters,random=Math.random){
     if(a==='tank'&&v.tank&bit)return '이미 키우는 친구야'
     if(a==='tank')v.tank|=bit
     if(a==='eat')u.pet.full=Math.min(100,u.pet.full+30)
-    if(a==='keep')u.fish++
+    if(a==='keep')u.fish=Math.min(u.fish+1,999) // the bag's fish stack (shared/items.js)
     v.catch=0
     return {tank:'수조에 쏙!',eat:'복슬이가 맛있게 먹었어!',keep:'가방에 넣었어!'}[a]
   }

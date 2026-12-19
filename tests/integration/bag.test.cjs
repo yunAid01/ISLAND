@@ -105,3 +105,25 @@ test('동일한 재고를 반복 받으면 당근 DOM을 다시 쓰지 않고 �
   assert.equal(value, '없음')
   assert.equal(writes, 2)
 })
+
+test('ITEM-01 ②: 복슬이 장비가 내 가방에 보이고, 가방에서 바로 장착·해제한다', () => {
+  const sent = []
+  const nodes = {}, doc = { activeElement: { focus() {} } }
+  const dialog = { ownerDocument: doc, querySelector: id => nodes[id] ??= {}, showModal() { this.open = true }, close() { this.open = false; this.onclose() } }
+  const bag = createBag(dialog, {}, ['빈손'], () => {}, () => {}, action => sent.push(action))
+  const gear = [{ id: 'wood-hammer', name: '나무망치', kind: 'gear', bit: 0, n: 1, worn: false },
+    { id: 'star-hammer', name: '별빛 망치', kind: 'gear', bit: 1, n: 1, worn: true }]
+  bag.update({ snack: 1, fish: 0, bag: gear })
+  const box = nodes['.bag-gear']
+  assert.match(box.innerHTML, /별빛 망치/)
+  assert.match(box.innerHTML, /장착 중/)
+  assert.doesNotMatch(box.innerHTML, /data-gear="wood-hammer"/, '기본 망치는 늘 들고 있어서 버튼이 없다')
+  let writes = 0, html = box.innerHTML
+  Object.defineProperty(box, 'innerHTML', { get: () => html, set: v => { html = v; writes++ } })
+  bag.update({ snack: 1, fish: 0, bag: gear })
+  assert.equal(writes, 0, '같은 장비면 다시 그리지 않는다')
+  box.onclick({ target: { closest: () => ({ dataset: { gear: 'star-hammer' } }) } })
+  assert.deepEqual(sent, ['wear1'])
+  bag.update({ snack: 1, fish: 0, bag: [] })
+  assert.match(html, /아직 없어/)
+})

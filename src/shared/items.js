@@ -71,5 +71,9 @@
     })
     return shown.sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind))
   }
-  return { kinds, list, get, valid, add, take, upgrade, view, SLOTS }
+  // Pet gear is (un)equipped by the voyage action `wear<bit>`; the wooden hammer is always held.
+  const equipAction = id => { const item = get(id); return item?.kind === 'gear' && item.bit > 0 ? 'wear' + item.bit : null }
+  // How many more of a countable item fit (apples and fish are still saved as snack / fish).
+  const room = (id, have) => Math.max(0, (get(id)?.stack || 0) - (have || 0))
+  return { kinds, list, get, valid, add, take, upgrade, view, equipAction, room, SLOTS }
 })

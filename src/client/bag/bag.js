@@ -5,7 +5,7 @@ function isBagKey(e) {
     !e.altKey && !e.target.isContentEditable && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)
 }
 
-function createBag(dialog, trigger, names, equip, stopMoving) {
+function createBag(dialog, trigger, names, equip, stopMoving, act = () => {}) {
   const svg = paths => '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>'
   const apple = svg('<path fill="#ed735a" d="M24 15C3 6 4 36 17 42L24 40L31 42C44 36 45 6 24 15Z"/><path d="M24 16Q24 8 19 6"/><path fill="#89bf69" d="M24 12Q26 3 37 5Q34 14 24 12Z"/><path stroke="#fff3cb" d="M14 25Q14 21 17 20"/>')
   const fish = svg('<path fill="#80cdd3" d="M5 24Q18 4 35 20L44 14V34L35 28Q18 44 5 24Z"/><path d="M21 15Q15 24 21 33M25 21L30 24L25 27"/><circle cx="13" cy="22" r="1.8" fill="currentColor"/>')
@@ -25,13 +25,15 @@ function createBag(dialog, trigger, names, equip, stopMoving) {
       <button type="button" class="bag-close" aria-label="가방 닫기" autofocus>×</button></div>
     <h3>도구 <span class="bag-equipped"></span></h3>
     <div class="bag-grid">${tools.slice(0,names.length).map((icon,i)=>`<button type="button" data-tool="${i}"><kbd>${i}</kbd>${icon}${names[i]}</button>`).join('')}</div>
+    <h3>복슬이 장비</h3>
+    <div class="bag-grid bag-gear"></div>
     <h3>소지품</h3>
     <div class="bag-grid">
       <div>${apple}사과 <b class="bag-apples">–</b></div>
       <div>${fish}물고기 <b class="bag-fish">–</b></div>
       <div>🌱 수확물 <b class="bag-crops">없음</b></div><div class="bag-empty" aria-hidden="true"></div>
     </div>
-    <p>서쪽 사과밭 · 연못 옆 낚시 데크<br>꽃삽으로 심은 꽃에 물을 주면 자라요.<br>4 별사탕 검 · 5 새싹 창 · 0 빈손<br>사용 Space · 가방 B · 닫기 Esc</p>`
+    <p>서쪽 사과밭 · 연못 옆 낚시 데크<br>꽃삽으로 심은 꽃에 물을 주면 자라요.<br>4 별사탕 검 · 5 새싹 창 · 0 빈손 · 장비를 누르면 복슬이가 장착/해제<br>사용 Space · 가방 B · 닫기 Esc</p>`
 
   const find = selector => dialog.querySelector(selector)
   let previous
@@ -53,6 +55,14 @@ function createBag(dialog, trigger, names, equip, stopMoving) {
     return button
   })
   const apples = find('.bag-apples'), caught = find('.bag-fish'), cropCount = find('.bag-crops')
+  // ITEM-01 ②: pet gear lives in my bag. Equipping sends the server's `wear<bit>` action.
+  const gearBox = find('.bag-gear'), gearBits = new Map()
+  const escape = text => String(text).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';')
+  gearBox.onclick = event => {
+    const id = event.target.closest?.('[data-gear]')?.dataset.gear
+    const bit = gearBits.get(id)
+    if (bit > 0) act('wear' + bit)
+  }
   return {
     open,
     select(tool) {
@@ -65,6 +75,12 @@ function createBag(dialog, trigger, names, equip, stopMoving) {
       if (cropCount && cropCount.textContent !== crops) cropCount.textContent = crops
       if (apples.textContent !== String(snack)) apples.textContent = snack
       if (caught.textContent !== String(fish)) caught.textContent = fish
+      const gear = bag.filter(item => item.kind === 'gear')
+      gearBits.clear(); for (const item of gear) gearBits.set(item.id, item.bit)
+      const html = gear.map(item => item.bit > 0
+        ? `<button type="button" data-gear="${escape(item.id)}" aria-pressed="${item.worn}">🐾 ${escape(item.name)}<b>${item.worn ? '장착 중' : '넣어 둠'}</b></button>`
+        : `<div>🐾 ${escape(item.name)} <b>늘 장착</b></div>`).join('') || '<div>아직 없어 · 항해에서 얻어 와</div>'
+      if (gearBox.innerHTML !== html) gearBox.innerHTML = html
     }
   }
 }

@@ -781,7 +781,7 @@ function near(a,b){return Math.hypot(x-a,z-b)}
 const gearNames=['빈손','낚싯대','꽃삽','물뿌리개','별사탕 검','새싹 창']
 let tool=previous?.tool||0
 function equip(n){tool=n;rememberPlayer();paintGear()}
-const backpack=createBag(bag,bagButton,gearNames,equip,()=>{keys={};goal=null})
+const backpack=createBag(bag,bagButton,gearNames,equip,()=>{keys={};goal=null},action=>{actions.push(action);wakeSync()})
 function paintGear(){backpack.select(tool)}
 paintGear()
 function rig(o){
