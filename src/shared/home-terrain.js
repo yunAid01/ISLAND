@@ -252,6 +252,14 @@
     if(canStep(x,z,x,b))z=b
     return {x,z}
   }
+  const patches=[
+    ['outer-orchard-floor',0xa9ad76,[[-47,-8],[-42,-19],[-30,-21],[-24,-15],[-25,-9],[-37,-10],[-42,-3],[-46,-2]]],
+    ['outer-lookout-meadow',0xadc483,[[8,18],[15,15],[25,17],[34,24],[31,31],[20,35],[11,31],[4,25]]],
+    ['outer-ridge-woods-floor',0x769969,[[-17,-25],[-19,-38],[-9,-43],[8,-39],[14,-30],[6,-25],[-4,-28]]],
+    ['outer-east-promenade',0xcab493,[[25,6],[34,7],[42,8],[46,13],[44,20],[39,24],[35,20],[40,14],[37,11],[27,10]]]
+  ]
+  // A ramp's walkable incline (outside the flat terrace top), shared by scenery placement.
+  const onRamp=(x,z)=>terraces.some(t=>[[t.left,t.x,t.l],[t.X,t.right,t.r]].some(([a,b,c])=>x>=a-.3&&x<=b+.3&&Math.abs(z-c)<=t.width+.3))
   function build(T,scene){
     const group=new T.Group();group.name='expanded-home-terrain';scene.add(group)
     const slopeMeshes=[]
@@ -314,12 +322,6 @@
         }
       }
     }
-    const patches=[
-      ['outer-orchard-floor',0xa9ad76,[[-47,-8],[-42,-19],[-30,-21],[-24,-15],[-25,-9],[-37,-10],[-42,-3],[-46,-2]]],
-      ['outer-lookout-meadow',0xadc483,[[8,18],[15,15],[25,17],[34,24],[31,31],[20,35],[11,31],[4,25]]],
-      ['outer-ridge-woods-floor',0x769969,[[-17,-25],[-19,-38],[-9,-43],[8,-39],[14,-30],[6,-25],[-4,-28]]],
-      ['outer-east-promenade',0xcab493,[[25,6],[34,7],[42,8],[46,13],[44,20],[39,24],[35,20],[40,14],[37,11],[27,10]]]
-    ]
     for(const [name,c,pts] of patches)plane(pts,.007,c,name)
     const trees=[[-43,-13],[-42,-7],[-39,-19],[-35,-16],[-30,-14],[-34,5],[-42,7],[-37,13],[-23,-28],
       [-15,-30],[-16,-38],[-11,-42],[-8,-34],[-4,-36],[-3,-43],[2,-33],[5,-37],[9,-30],[13,-38],[19,-32],
@@ -341,7 +343,7 @@
     group.add(decals,trunk,crown)
     return {group,slopeMeshes}
   }
-  const api={west,positionBudget,coast,terraces,walkable,heightAt,canStep,safeStep,earthworkClearance,build}
+  const api={west,positionBudget,coast,terraces,patches,onRamp,walkable,heightAt,canStep,safeStep,earthworkClearance,build}
   if(typeof module==='object'&&module.exports)module.exports=api
   else root.HomeTerrain=api
 })(globalThis)

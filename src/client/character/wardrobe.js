@@ -158,9 +158,11 @@
       if(actor.scarf)actor.scarf.visible=visible&&suit?.[13]==='2';
       if(actor.ribbon)actor.ribbon.visible=visible&&suit?.[13]==='2';
     }
+    // CHAR-01: players are always 꾸익씨. The fifth look digit (old bear/person/rabbit choice)
+    // is kept in the save untouched; it no longer changes the player body.
     function refresh() {
-      const human=look?.[4]==='1';
-      const next=human?getModel(profile):null;
+      const human=true;
+      const next=getModel(profile);
       if(current&&current!==next)current.body.visible=false;
       current=next;
       actor.head.visible=actor.coat.visible=!human;

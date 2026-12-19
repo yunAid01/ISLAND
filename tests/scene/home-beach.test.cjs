@@ -17,12 +17,20 @@ test('본섬 바깥 해안에 모래 띠와 모래 비탈이 있고 항구는 �
   assert.equal(r.walk, true, '모래 띠는 원래 걷던 땅 위에 깔린다');
 });
 
-test('바깥 잔디는 안쪽 잔디와 같은 색, 같은 세모 무늬를 쓴다', () => {
+test('바깥 잔디 윗면에 풀 질감이 입혀진다', () => {
   const ctx = loadScene();
   const r = vm.runInContext(`(()=>{
     const top=s.getObjectByName('home-expanded-ground').material[0]
-    return {same:top.color.getHex()===lawn.material.color.getHex(),map:!!top.map}
+    return {map:!!top.map}
   })()`, ctx);
-  assert.equal(r.same, true);
   assert.equal(r.map, true);
+});
+
+test('풀포기·돌은 모래사장 위에 뿌리지 않는다', () => {
+  const ctx = loadScene();
+  const onSand = vm.runInContext(`(()=>{
+    const inland=CoastBeach.offsetRing(HomeTerrain.coast,-2.6)
+    return homeScatter.filter(p=>!Scatter.insidePolygon(inland,p.x,p.z)&&!harborInlet(p.x,p.z)).length
+  })()`, ctx);
+  assert.equal(onSand, 0);
 });

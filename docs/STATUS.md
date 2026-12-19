@@ -4,16 +4,15 @@ _마지막 갱신: 2026-12-19_
 
 ## 한 줄 요약
 
-Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼 자동 배포된다. 레퍼런스 기반 그래픽 작업(ART-02) 진행 중.
+Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼 CI 초록이면 자동 배포된다(지속 배포). 레퍼런스 기반 그래픽(ART-02)·본섬 디테일(HOME-DETAIL)·CHAR-01 진행 중.
 
 ## 브랜치
 
 | 브랜치 | 상태 |
 | --- | --- |
-| `claude/elegant-volta-2j80js` | 다른 세션의 HOME-DETAIL(땅 질감) 작업, `main` 미반영 |
-| `claude/dreamy-ptolemy-frljix` | 레퍼런스 정리 + ART-02(바닷가·잔디) + live-check 기본 주소. CI 초록 |
-| `main` | 운영. 푸시하면 CI `verify` → Render 배포 → `live-check` |
-| `preview` | 아직 없음. 필요할 때만 |
+| `claude/elegant-volta-2j80js` | HOME-DETAIL·CHAR-01 세션. 걸음마다 `main` 병합 |
+| `claude/dreamy-ptolemy-frljix` | 레퍼런스 정리 + ART-02(바닷가·잔디) 세션. 걸음마다 `main` 병합 |
+| `main` | 운영. 푸시 → CI `verify` → Render 배포 → `live-check`(운영 주소 기본값) |
 
 ## 운영
 
@@ -22,12 +21,12 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 
 ## 테스트
 
-- 138개, 43개 파일 (unit / integration / scene), 약 20초
+- 143개, 44개 파일 (unit / integration / scene), 약 20초
 
 ## 마지막으로 멈춘 곳
 
-- 2026-12-19: ART-02 1단계(바닷가 모래 띠·비탈·거품, 바깥 잔디 색·무늬) 완료. 다음 ART-02 단계: 햇빛·그림자 → 집 앞 소품 묶음 → 해안 절벽 층. 주의: `elegant-volta`의 HOME-DETAIL 땅 질감 작업과 잔디 텍스처가 겹치니 합칠 때 확인.
-
-- 2026-12-19: 레퍼런스 정리 완료(`docs/REFERENCES.md`, 캡처 86장 + 캐릭터 시트 + 우리 게임 화면). 영상은 받지 않고 캡처로만 진행, 동작 타이밍 기본값은 `references/motion-study.md` 맨 아래.
-
-- OPS-00 완료. 다음: 오너가 Render 설정 → `main` 생성 승인 → OPS-01, 그다음 CHAR-01 (꾸익씨 플레이어, 곰돌이·토끼 펫).
+- Render 배포 성공. 이제 check 초록인 걸음마다 `main`에 병합 → 자동 배포(지속 배포).
+- HOME-DETAIL ①풀·꽃·돌 배치 ②땅 질감(풀·모래·흙, `src/client/scenery/ground-texture.js`) 완료.
+- ART-02 ①바닷가(모래 띠·모래 비탈·물가 거품, `src/client/coast-beach.js`) 완료 → HOME-DETAIL의 ③해안 모래 띠·젖은 모래 ④파도·거품은 이걸로 처리됨(중복 작업 금지). 모래 색을 `ground-texture.js` 모래 질감에 맞추는 건 다음 걸음.
+- 다음 ART-02: 햇빛·그림자 → 집 앞 소품 묶음 → 해안 절벽 층 → 밤 장면.
+- 레퍼런스: `docs/REFERENCES.md`(캡처 86장 + 캐릭터 시트 + 우리 게임 화면), 동작 타이밍 기본값은 `references/motion-study.md` 맨 아래.

@@ -1,6 +1,8 @@
 'use strict';
 // Render the real game in headless Chromium and save screenshots for review/docs.
-// Usage: node tools/screenshot.cjs [outDir=docs/images] [profile=0|1]
+// Usage: node tools/screenshot.cjs [outDir=docs/images] [profile=0|1] [spots]
+//   spots: comma list of name:x:z to teleport the player and capture, e.g. harbor:22:0,pond:14:-8
+//          or 'tour' for a fixed walk around the home island.
 // Starts the server in private mode on this machine only; nothing is saved (temp save dir).
 const { spawn } = require('node:child_process');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
@@ -8,6 +10,8 @@ const { chromium } = require('playwright');
 
 const out = path.resolve(process.argv[2] || 'docs/images');
 const profile = Number(process.argv[3] || 0);
+const TOUR = 'plaza:0:1,south-beach:0:17,harbor:22:0,pond:13:-7,north:0:-12,east-coast:15:8,west-orchard:-14:2,west-highlands:-30:0';
+const spots = (process.argv[4] === 'tour' ? TOUR : process.argv[4] || '').split(',').filter(Boolean).map(s => { const [name, x, z] = s.split(':'); return { name, x: +x, z: +z }; });
 const port = 38476;
 
 (async () => {
@@ -31,6 +35,12 @@ const port = 38476;
     if (await pick.count()) await pick.first().click();
     await page.waitForTimeout(4000);
     await page.screenshot({ path: path.join(out, 'home-island.png') });
+    for (const spot of spots) {
+      // x and z are the game's own player position; the camera follows them.
+      await page.evaluate(([a, b]) => { x = a; z = b; goal = null; }, [spot.x, spot.z]);
+      await page.waitForTimeout(1800);
+      await page.screenshot({ path: path.join(out, 'spot-' + spot.name + '.png') });
+    }
     await browser.close();
     console.log('saved to', out);
   } finally { server.kill(); fs.rmSync(save, { recursive: true, force: true }); }

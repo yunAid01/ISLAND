@@ -6,7 +6,7 @@
 name: CI
 on:
   push:
-    branches: [main, preview, 'claude/**']
+    branches: [main, 'claude/**']
   pull_request:
   workflow_dispatch:
 permissions:
