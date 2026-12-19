@@ -25,6 +25,7 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 
 ## 마지막으로 멈춘 곳
 
+- 12/19 Gemini MAP-RENEWAL-01 패치 적용(옛 main 기준이라 목록 충돌은 최신 쪽을 남기고 `home-landmarks.js` 등록을 손으로 다시 넣음, 지도 항해 섬 간격은 5곳에 맞춤): 본섬 3D 랜드마크 4종(바람개비 풍차·절벽 등대·꽃 아치 고원·별빛 전망대)과 갈매기·나비·오리, 그림책 느낌 지도. 화면 `docs/images/map-home.png`.
 - 12/19 WIND-01 바람: 나무 잎뭉치와 풀·꽃이 바람에 흔들리고(셰이더라 가벼움, 밑동은 그대로), 꽃잎·나뭇잎 70장이 내 주변에서 바람 쪽으로 날린다. 바람 세기는 시간에 따라 오르내린다(돌풍). 움직임 줄이기 설정이면 멈춘다. 집 안·항해 중엔 꽃잎 없음 (`client/scenery/wind.js`, 화면 `docs/images/wind.png`). 다음: Gemini MAP-RENEWAL-01 패치.
 - 12/19 Gemini WORLD-RELIEF-01 패치 적용(다람쥐 섬과 겹친 곳 손으로 합침: 스크립트 목록, 몬스터 만들기 분기 둘 다 남김): 안개섬 달빛 신전, 원정 섬 3D 높낮이, 일반 몬스터 6종 3D·배회. 화면 `docs/images/mist-relief.png`. 다음: 바람 효과.
 - 12/19 Gemini DRAGON-SQUIRREL-01 패치 적용(스크립트 목록 충돌만 손으로 합침): 용용이 모양 다듬기 + 새 항해 섬 **다람쥐 섬(5번)**: 참나무 집·가을 마을·도토리 대왕, 물고기 3종(도감 18종), 장비 6번째 도토리 방패. 그에 맞춰 가방 아이템 `acorn-shield`(wear5)와 지도 항해 섬 5곳을 더했다. 화면 `docs/images/squirrel-island.png`.
