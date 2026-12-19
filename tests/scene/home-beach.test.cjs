@@ -59,3 +59,32 @@ test('WAVE-01: 본섬 해변에 밀려오는 물막이 있고 바다 시계로 �
   vm.runInContext(`IslandWater.time(homeWater,4000,false)`, ctx);
   assert.equal(vm.runInContext(`s.getObjectByName('home-swash').material.uniforms.uSeconds.value`, ctx), 4);
 });
+test('motion setting restores waves and rowing together, beach narrows at harbor',()=>{
+ const ctx=loadScene()
+ vm.runInContext("globalThis.matchMedia=()=>({matches:true})",ctx)
+ assert.equal(vm.runInContext('motionReduced()',ctx),true)
+ assert.equal(vm.runInContext("motionChoice='full';motionReduced()",ctx),false)
+ assert.equal(vm.runInContext("motionChoice='quiet';motionReduced()",ctx),true)
+ assert.equal(vm.runInContext("beachWidth(31,4)",ctx),0)
+ assert.equal(vm.runInContext("beachWidth(45,14)",ctx),1)
+ assert.ok(vm.runInContext("beachWidth(38,5)>0&&beachWidth(38,5)<1",ctx))
+})
+test('friends trail the walking direction and explore different places on a pause',()=>{
+ const ctx=loadScene()
+ const points=vm.runInContext('[trailOffset(0,0,1,0,0),trailOffset(1,0,1,0,0),trailOffset(0,2300,1,0,1)]',ctx)
+ assert.ok(points[0].x<0&&points[1].x<0)
+ assert.ok(points[0].z*points[1].z<0)
+ assert.ok(Math.abs(points[0].x-points[2].x)>.3)
+})
+test('landing a fish turns toward the camera, lifts the free arm and smiles',()=>{
+ const ctx=loadScene()
+ const result=vm.runInContext(`(()=>{
+   me.style(defaultLook(0),0);me.p.visible=true;me.p.position.set(14,0,-8)
+   const face=me.body.getObjectByName('kkuik-face').material[0],open=face.map
+   angleLocal(2,0,10000,1);angleLocal(0,42,10300,1);angleLocal(0,42,12100,1)
+   return [Math.cos(me.body.rotation.y),me.arms[0].rotation.x,face.map!==open]
+ })()`,ctx)
+ assert.ok(result[0]>.85,'shows the catch to the camera')
+ assert.ok(result[1]<-2)
+ assert.equal(result[2],true)
+})
