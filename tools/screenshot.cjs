@@ -40,6 +40,7 @@ const port = 38476;
       await page.evaluate(name => { suits[0] = KkuikWardrobe.outfits[name]; saveStyles(); }, outfit);
       await page.waitForTimeout(800);
     }
+    if (process.env.SHOT_ZOOM) await page.locator('button', { hasText: '확대' }).first().click();
     await page.screenshot({ path: path.join(out, 'home-island.png') });
     for (const spot of spots) {
       // x and z are the game's own player position; the camera follows them.

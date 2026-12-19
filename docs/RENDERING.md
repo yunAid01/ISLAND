@@ -62,6 +62,11 @@
 - 언덕 위 나무는 `hillHeight`만큼 들어 올린다. 언덕을 옮기면 테스트가 해안·마을·경사로·바닥 패치와 겹치지 않는지 본다.
 - 결과 예: `docs/images/home-hills.png`
 
+## 해변 파도 (WAVE-01, src/client/coast-beach.js `swash`)
+
+- 모래 비탈(apron) 위에 얹은 투명 물막: 물속(uv.x 0)에서 젖은 모래(uv.x 1)까지. 빨리 밀려 올라오고 천천히 빠지며, 해안을 따라 위상이 조금씩 달라 파도가 줄지어 들어온다. 끝에 레이스 거품, 빠진 자리엔 젖은 자국.
+- `homeWater` 그룹에 넣어 `IslandWater.time`이 시계를 돌린다(움직임 줄이기 설정이면 멈춤). 결과 예: `docs/images/beach-swash.png`
+
 ## 물 (src/client/island-water.js)
 
 - 깊은 색 → 얕은 색 → 해안 거품. 두 방향 너울이 **같은 높이 함수**로 물과 거품을 함께 움직인다 (서로 다른 수면 층이 겹쳐 깨지던 문제 해결).

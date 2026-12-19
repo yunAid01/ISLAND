@@ -51,3 +51,11 @@ test('언덕과 언덕 바닥 메쉬는 모래사장을 덮지 않는다', () =>
   assert.equal(JSON.stringify(r.hillsOnSand), '[]');
   assert.equal(r.onSand, 0);
 });
+
+test('WAVE-01: 본섬 해변에 밀려오는 물막이 있고 바다 시계로 움직인다', () => {
+  const ctx = require('../fixtures/scene.cjs').loadScene();
+  const vm = require('node:vm');
+  assert.equal(vm.runInContext(`s.getObjectByName('home-swash')?.parent===homeWater`, ctx), true);
+  vm.runInContext(`IslandWater.time(homeWater,4000,false)`, ctx);
+  assert.equal(vm.runInContext(`s.getObjectByName('home-swash').material.uniforms.uSeconds.value`, ctx), 4);
+});
