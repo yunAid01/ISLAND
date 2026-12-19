@@ -117,7 +117,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <style>#dress{margin:auto 2vw auto auto;width:min(300px,72vw);max-height:86vh;padding:18px;background:#fff9ee}#dress::backdrop{background:#35281418}#dress select{padding:6px;margin:3px;background:white;border:1px solid #dccab1}#dress input{width:63px;height:38px;border:0;vertical-align:middle;padding:0}#dress hr{border:1px solid #efdcc3}</style><dialog id=dress><strong>내 캐릭터</strong><div id=choices></div><hr><strong>옷 만들기</strong> <select id=targetSuit><option>나</option><option>내 복슬이</option></select><br>
 <select id=shapeType><option>티셔츠</option><option>원피스</option><option>목도리 세트</option></select><select id=printType><option>단색</option><option>줄무늬</option><option>도트</option><option>체크</option><option>하트</option></select><br>옷 <input id=cloth type=color> 무늬 <input id=accent type=color><br><button onclick="dress.close()">완료</button></dialog>
 <dialog id=invite><strong>같은 Wi-Fi에서 만나요</strong><p>상대방 기기의 브라우저에서 아래 주소를 열어 줘.</p><div id=links></div><p>주소는 둘만 공유해 줘. 서버를 끄면 가방과 섬이 초기화돼.</p><button onclick="invite.close()">닫기</button></dialog>
-<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="three.min.js"></script>
+<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/client/character/wardrobe.js"></script><script src="three.min.js"></script>
 <script src="src/client/profile/profile.js"></script><script src="src/client/farm/sunflower.js"></script>
 <script>
 const T=THREE,s=new T.Scene(),cam=new T.OrthographicCamera(-10,10,10,-10,.1,120),r=new T.WebGLRenderer({antialias:true})
@@ -694,6 +694,8 @@ const buddy=actor();buddy.p.scale.setScalar(.58);buddy.shadow.scale.multiplyScal
 const friend=actor();friend.p.scale.setScalar(.58);friend.shadow.scale.multiplyScalar(.58)
 let suits=profile?previous?.suits:null
 const presets=['519ab9','f67d8e','ffba37','59b782']
+// CHAR-01: both players are 꾸익씨 (윤꾸익 slot 0, 박꾸익 slot 1), drawn by the wardrobe model.
+const defaultLook=slot=>KkuikWardrobe.defaults[slot?'park':'yun'].look
 function wear(o,code){
 if(!code||o.fabric===code)return;o.fabric=code
 let base='#'+code.slice(0,6),trim='#'+code.slice(6,12),pattern=+code[12],cut=+code[13]
@@ -711,9 +713,10 @@ o.scarf=ball(0xffffff,0,.72,0,.556,.124,.48,o.body)
 o.ribbon=ball(0xffffff,.194,.556,.415,.091,.22,.067,o.body);o.ribbon.rotation.z=.32}
 o.skirt.visible=cut===1;o.scarf.visible=o.ribbon.visible=cut===2
 o.scarf.material.color.set(trim);o.ribbon.material.color.set(trim)}
+const myWardrobe=KkuikWardrobe.attachPlayerWardrobe(T,me,wear),otherWardrobe=KkuikWardrobe.attachPlayerWardrobe(T,other,wear)
 function refreshClothes(){
 if(!suits)return
-wear(me,suits[0]);wear(buddy,suits[1]);wear(star,suits[1])
+myWardrobe.wear(suits[0]);wear(buddy,suits[1]);wear(star,suits[1])
 }
 function saveStyles(){localStorage.myOutfits=JSON.stringify(suits);rememberPlayer();refreshClothes()}
 function showStyle(){
@@ -726,9 +729,9 @@ if(!suits)return
 suits[targetSuit.selectedIndex]=cloth.value.slice(1)+accent.value.slice(1)+printType.selectedIndex+shapeType.selectedIndex;saveStyles()}
 
 
-for(let [i,row] of ['피부·털 꿀빛 크림 구릿빛 밤색','머리색 초코 밤색 금발 검정','머리 짧게 단발 양갈래 양쪽묶음','상의 파랑 분홍 노랑 초록','캐릭터 곰돌이 사람 토끼'].entries()){
+for(let [i,row] of ['피부 살구빛 크림 구릿빛 밤색','머리색 초코 밤색 금발 검정','머리 가르마 둥근단발 낮은양갈래 올림머리','상의 하늘 분홍 노랑 연두'].entries()){
 let [label,...opts]=row.split(' '),el=document.createElement('select')
-opts.forEach(v=>el.add(new Option(v)));el.onchange=()=>{look=Array.from(choices.querySelectorAll('select'),a=>a.selectedIndex).join('');localStorage.look=look;me.style(look,slot);if(i===3&&suits){suits[0]=presets[look[3]]+suits[0].slice(6);showStyle();saveStyles()}rememberPlayer()}
+opts.forEach(v=>el.add(new Option(v)));el.onchange=()=>{look=Array.from(choices.querySelectorAll('select'),a=>a.selectedIndex).join('')+(look?.[4]??'1');localStorage.look=look;me.style(look,slot);if(i===3&&suits){suits[0]=presets[look[3]]+suits[0].slice(6);showStyle();saveStyles()}rememberPlayer()}
 choices.append(label+' ',el,document.createElement('br'))}
 function tell(v){clearTimeout(timer);note.textContent=v;timer=setTimeout(()=>note.textContent='',2200)}
 function near(a,b){return Math.hypot(x-a,z-b)}
@@ -1368,7 +1371,7 @@ if(hostedGame && [401,403].includes(res.status)){profile=null;sessionStorage.rem
 if(hostedGame && res.status===409){statusBox.textContent='다른 세션이 사용 중이에요. 잠시 후 다시 연결합니다.';return}
 if(res.status===409){picnic?.reset();profile=null;ready=false;peer=null;sessionStorage.removeItem(playerKey);entrance.show('이 프로필은 사용 중이에요. 다른 프로필을 골라 주세요.');return}
 let d=await res.json();if(!d.pet){statusBox.textContent="새 버전은 Start.cmd로 열어 줘";return}
-if(!ready){ready=true;entrance.close();me.p.visible=true;slot=d.slot;x=slot?1:-1;me.p.position.set(x,0,z);look=d.appearance?.look||look||(slot?'11112':'00000')
+if(!ready){ready=true;entrance.close();me.p.visible=true;slot=d.slot;x=slot?1:-1;me.p.position.set(x,0,z);look=d.appearance?.look||look||defaultLook(slot)
 suits=d.appearance?.suits||suits||[presets[look[3]]+'fff6db10',slot?'ff86acfff4d341':'60b4bcfff1b932']
 showStyle();refreshClothes();rememberPlayer();choices.querySelectorAll('select').forEach((el,i)=>el.selectedIndex=+look[i])
 for(let url of d.links||[]){let el=document.createElement('input');el.readOnly=true;el.value=url;el.onclick=()=>el.select();links.append(el)}}
@@ -1378,7 +1381,7 @@ if(sent&&d.ack===sent.nonce){outbox.shift();updateQueue()}
 else if(sent&&d.ack===undefined)delivery.textContent='채팅 서버 업데이트 필요 · Start.cmd를 다시 실행해 주세요'
 me.style(look,slot);peer=d.peer
 if(peer&&!other.p.visible)other.p.position.set(peer.x,0,peer.z);if(peer)other.style(peer.look,peer.slot)
-if(peer?.suits){wear(other,peer.suits[0]);wear(friend,peer.suits[1])}
+if(peer?.suits){otherWardrobe.wear(peer.suits[0]);wear(friend,peer.suits[1])}
 offset=Number.isFinite(d.now)&&d.now>0?d.now-Date.now():0;petState=d.pet;swingId=d.swing
 const received=performance.now()
 buddyMotion.push(petState,received)
