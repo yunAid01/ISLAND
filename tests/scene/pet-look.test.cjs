@@ -72,16 +72,17 @@ test('펫 메뉴 이름이 꾸익씨 동료가 아니라 곰돌이·토끼다',(
   assert.doesNotMatch(html,/꾸익씨 동료/)
 })
 
-// PET-01: 용용이 — a chubby mint-green chibi mascot dragon with antler-nub horns,
-// rounded green ears, single right snaggletooth, yellow striped belly, wings, back nubs, and a wagging tail.
-test('용용이는 가지뿔·둥근귀·외송곳니·줄무늬 노란배·날개·등돌기·꼬리가 있는 민트초록 아기용이다',()=>{
+// PET-01: 용용이 — our own chubby mint-green baby dragon: round nub horns, round ears,
+// plump cheeks, a plain cream belly, small wings, back nubs and a wagging tail.
+// No branched antlers, single fang, cheek whiskers or striped belly (that combo is a real mascot).
+test('용용이는 둥근뿔·둥근귀·크림배·날개·등돌기·꼬리가 있는 민트초록 아기용이다',()=>{
   const {dressPet}=load()
   const dragon=rig(), bear=rig()
   dressPet(dragon,2);dressPet(bear,0)
   assert.equal(dragon.p.name,'dragon-pet')
   const count=(p,name)=>{let n=0;for(const root of [p.head,p.body])root.traverse(o=>{if(o.name===name)n++});return n}
   assert.equal(count(dragon,'dragon-horn'),2)
-  assert.equal(count(dragon,'dragon-horn-branch'),2)
+  assert.equal(count(dragon,'dragon-horn-branch'),0,'plain round horns, no antler branches')
   assert.equal(count(dragon,'dragon-ear'),2)
   assert.equal(count(dragon,'dragon-wing'),2)
   assert.equal(count(dragon,'dragon-spike'),3)
@@ -95,7 +96,7 @@ test('용용이는 가지뿔·둥근귀·외송곳니·줄무늬 노란배·날�
   for(const ear of dragon.ears)assert.equal(ear.children[0].visible,false)
 })
 
-test('PET-01 퀄리티: 용용이는 둥근 가지뿔·볼록 볼·오른쪽 외송곳니·날개 퍼덕임·꼬리 흔들기·4표정이 동작한다', () => {
+test('PET-01 퀄리티: 용용이는 둥근 뿔·볼록 볼·날개 퍼덕임·꼬리 흔들기·4표정이 동작한다', () => {
   const { dressPet } = load();
   const dragon = rig();
   const update = dressPet(dragon, 2);
@@ -115,8 +116,11 @@ test('PET-01 퀄리티: 용용이는 둥근 가지뿔·볼록 볼·오른쪽 외
   }
   assert.equal(cheeks, 2, 'plump dumpling cheeks exist');
   assert.equal(ears, 2, 'rounded green ears flank the horns');
-  assert.equal(branches, 2, 'antler-like rounded horn side branches exist');
-  assert.equal(fangs, 1, 'signature single right snaggletooth exists');
+  assert.equal(branches, 0, 'no antler side branches');
+  assert.equal(fangs, 0, 'no single snaggletooth');
+  let belly = null;
+  dragon.body.traverse(o => { if (o.name === 'dragon-belly') belly = o; });
+  assert.equal(belly.children.length, 0, 'plain belly, no stripes');
   assert.equal(horns.length, 2);
   for (const h of horns) assert.ok(h.position.y < 0.85, 'horns sit snugly on head, not floating: ' + h.position.y);
 
