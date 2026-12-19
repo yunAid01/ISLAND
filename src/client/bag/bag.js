@@ -27,6 +27,10 @@ function createBag(dialog, trigger, names, equip, stopMoving, act = () => {}) {
     <div class="bag-grid">${tools.slice(0,names.length).map((icon,i)=>`<button type="button" data-tool="${i}"><kbd>${i}</kbd>${icon}${names[i]}</button>`).join('')}</div>
     <h3>복슬이 장비</h3>
     <div class="bag-grid bag-gear"></div>
+    <h3>먹을 것 · 수확물</h3>
+    <div class="bag-food"></div>
+    <h3>요리 <small>집 안에서</small></h3>
+    <div class="bag-grid bag-cook"><button type="button" data-use="cook:soup">🥣 채소 수프<b>당근+토마토</b></button><button type="button" data-use="cook:jam">🍓 딸기잼<b>딸기 2</b></button><button type="button" data-use="cook:pie">🥧 호박파이<b>호박 1</b></button></div>
     <h3>소지품</h3>
     <div class="bag-grid">
       <div>${apple}사과 <b class="bag-apples">–</b></div>
@@ -58,6 +62,13 @@ function createBag(dialog, trigger, names, equip, stopMoving, act = () => {}) {
   // ITEM-01 ②: pet gear lives in my bag. Equipping sends the server's `wear<bit>` action.
   const gearBox = find('.bag-gear'), gearBits = new Map()
   const escape = text => String(text).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';')
+  // FARM-02 ③: eat, give to 복슬이, cook — the server checks the bag, the place and 복슬이.
+  const foodBox = find('.bag-food'), cookBox = find('.bag-cook')
+  const useClick = event => {
+    const use = event.target.closest?.('[data-use]')?.dataset.use
+    if (/^(eat|give|cook):[a-z-]+$/.test(use || '')) act(use)
+  }
+  foodBox.onclick = cookBox.onclick = useClick
   gearBox.onclick = event => {
     const id = event.target.closest?.('[data-gear]')?.dataset.gear
     const bit = gearBits.get(id)
@@ -81,6 +92,9 @@ function createBag(dialog, trigger, names, equip, stopMoving, act = () => {}) {
         ? `<button type="button" data-gear="${escape(item.id)}" aria-pressed="${item.worn}">🐾 ${escape(item.name)}<b>${item.worn ? '장착 중' : '넣어 둠'}</b></button>`
         : `<div>🐾 ${escape(item.name)} <b>늘 장착</b></div>`).join('') || '<div>아직 없어 · 항해에서 얻어 와</div>'
       if (gearBox.innerHTML !== html) gearBox.innerHTML = html
+      const food = bag.filter(item => item.kind === 'crop' || item.kind === 'food').map(item =>
+        `<div class="bag-row">${escape(item.name)} <b>${item.n}</b><button type="button" data-use="eat:${escape(item.id)}">먹기</button><button type="button" data-use="give:${escape(item.id)}">복슬이 주기</button></div>`).join('') || '<div>아직 없어 · 밭에서 키워 봐</div>'
+      if (foodBox.innerHTML !== food) foodBox.innerHTML = food
     }
   }
 }

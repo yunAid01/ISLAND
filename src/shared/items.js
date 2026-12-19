@@ -22,6 +22,10 @@
     { id: 'tomato', name: '토마토', kind: 'crop', stack: 99, price: 14, full: 5 },
     { id: 'sunflower', name: '해바라기', kind: 'crop', stack: 99, price: 10, full: 3 },
     { id: 'pumpkin', name: '호박', kind: 'crop', stack: 99, price: 30, full: 12 },
+    // Dishes cooked at home (server/domain/pantry.cjs recipes).
+    { id: 'soup', name: '채소 수프', kind: 'food', stack: 20, price: 40, full: 18 },
+    { id: 'jam', name: '딸기잼', kind: 'food', stack: 20, price: 45, full: 14 },
+    { id: 'pie', name: '호박파이', kind: 'food', stack: 20, price: 60, full: 20 },
     { id: 'fish', name: '물고기', kind: 'fish', stack: 999, price: 15 },
     // gear: `bit` is the index in voyage.gear / voyage.worn (voyage.cjs `weapons`).
     { id: 'wood-hammer', name: '나무망치', kind: 'gear', owner: 'pet', bit: 0 },

@@ -127,3 +127,17 @@ test('ITEM-01 ②: 복슬이 장비가 내 가방에 보이고, 가방에서 바
   bag.update({ snack: 1, fish: 0, bag: [] })
   assert.match(html, /아직 없어/)
 })
+
+test('FARM-02 ③: 가방에서 먹기·복슬이 주기·요리 버튼이 서버 동작을 보낸다', () => {
+  const sent = [], nodes = {}, doc = { activeElement: { focus() {} } }
+  const dialog = { ownerDocument: doc, querySelector: id => nodes[id] ??= {}, showModal() {}, close() {} }
+  const bag = createBag(dialog, {}, ['빈손'], () => {}, () => {}, a => sent.push(a))
+  bag.update({ snack: 0, fish: 0, bag: [{ id: 'carrot', name: '당근', kind: 'crop', n: 2 }, { id: 'pie', name: '호박파이', kind: 'food', n: 1 }] })
+  const food = nodes['.bag-food'].innerHTML
+  assert.match(food, /당근 <b>2<\/b>/); assert.match(food, /data-use="give:pie"/)
+  const click = (box, use) => nodes[box].onclick({ target: { closest: () => ({ dataset: { use } }) } })
+  click('.bag-food', 'eat:carrot'); click('.bag-food', 'give:pie'); click('.bag-cook', 'cook:soup'); click('.bag-cook', 'sail1')
+  assert.deepEqual(sent, ['eat:carrot', 'give:pie', 'cook:soup'], '먹기·주기·요리 말고는 보내지 않는다')
+  bag.update({ snack: 0, fish: 0, bag: [] })
+  assert.match(nodes['.bag-food'].innerHTML, /밭에서 키워/)
+})
