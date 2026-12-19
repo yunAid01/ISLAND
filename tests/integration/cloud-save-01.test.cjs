@@ -136,3 +136,14 @@ test('voyage restores dock, separated crews and offline letters in reverse login
     assert.equal(together.peer.slot,0)
   })
 })
+
+test('CLOUD-SAVE-01 health names the HTTP status when the database refuses (e.g. wrong key, missing table)', async t => {
+  const modeFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'island-mode-')), 'mode');
+  fs.writeFileSync(modeFile, 'refuse404');
+  const config = { ...settings, FAKE_DB: database(t), FAKE_MODE_FILE: modeFile };
+  await withServer(config, async request => {
+    const yun = await connect(request, 'yun');
+    assert.equal((await yun({})).status, 503);
+    assert.equal((await (await request('/healthz')).json()).save, 'UNAVAILABLE_404');
+  });
+});

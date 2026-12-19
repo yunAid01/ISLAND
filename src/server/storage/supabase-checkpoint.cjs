@@ -106,7 +106,8 @@ function openSupabaseCheckpoint({ env = process.env, fetcher = globalThis.fetch,
       try { reply = await fetcher(url, options); }
       catch { throw fault('UNAVAILABLE'); }
       if (reply?.status === 409 && method !== 'GET') throw fault('CONFLICT');
-      if (!reply?.ok) throw fault('UNAVAILABLE');
+      // Keep the HTTP status (e.g. 401 wrong key, 404 missing table) so /healthz can name the cause.
+      if (!reply?.ok) throw Object.assign(fault('UNAVAILABLE'), { status: Number(reply?.status) || 0 });
       let data;
       try {
         const body = await reply.text();

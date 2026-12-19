@@ -130,7 +130,7 @@ function hostedProgress() {
     tail = task.catch(error => {
       current = undefined;
       // Only the category is kept (shown on /healthz), never data or secrets.
-      health = /^CHECKPOINT_[A-Z_]+$/.test(error?.code) ? error.code.slice(11) : 'ERROR';
+      health = /^CHECKPOINT_[A-Z_]+$/.test(error?.code) ? error.code.slice(11) + (error.status ? '_' + error.status : '') : 'ERROR';
       retryAt = Date.now() + 1000;
     });
     return task;
