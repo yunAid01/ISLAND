@@ -52,7 +52,7 @@ test('머리 네 가지와 색, 옷 패턴·형태를 바꾸어도 리그와 메
   assert.equal(w.style('xxxxx','bad'),false);
   assert.equal(a.coat.material.map,map);
 });
-test('실제 플레이어 연결은 로그인 슬롯, 의상 변경과 곰·토끼의 기존 모델을 보존한다',()=>{
+test('실제 플레이어 연결은 로그인 슬롯, 의상 변경을 지키고, 다섯째 자리 값과 상관없이 늘 꾸익씨로 보인다',()=>{
   const {attachPlayerWardrobe}=require('../../src/client/character/wardrobe.js');
   const a=rig();
   a.style=(look)=>{a.prev=look;a.legacy.visible=look[4]!=='1'};
@@ -75,11 +75,12 @@ test('실제 플레이어 연결은 로그인 슬롯, 의상 변경과 곰·토�
   w.wear('aabbcc11223302');
   assert.ok(yun.getObjectByName('wardrobe-scarf').visible);
   assert.equal(a.coat.material.map,legacy);
-  a.style('03000',0);assert.equal(yun.visible,false);assert.ok(a.head.visible);assert.ok(a.coat.visible);assert.ok(a.scarf.visible);
+  // CHAR-01: players are always 꾸익씨. The old fifth digit (bear/person/rabbit) no longer turns the player into an animal.
+  a.style('03000',0);assert.ok(yun.visible);assert.equal(a.head.visible,false);assert.equal(a.coat.visible,false);assert.equal(a.scarf.visible,false);
   a.style('03231',1);
   const park=a.body.getObjectByName('wardrobe-player-park');
   assert.ok(park.visible);assert.equal(yun.visible,false);
   assert.ok(park.getObjectByName('hair-2').visible);
-  a.style('03232',1);assert.equal(park.visible,false);assert.ok(a.head.visible);
+  a.style('03232',1);assert.ok(park.visible);assert.equal(a.head.visible,false);
   a.style('03001',0);assert.equal(yun.visible,true);assert.equal(a.body.children.filter(x=>x.name==='wardrobe-player-yun').length,1);
 });
