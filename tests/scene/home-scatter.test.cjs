@@ -10,8 +10,8 @@ test('확장된 풀밭에 풀·꽃·돌이 걸을 수 있는 곳에만 흩어져
   const ctx = loadScene();
   const items = vm.runInContext('homeScatter', ctx);
   assert.ok(items.length >= 500, 'details across the expansion: ' + items.length);
-  const bad = vm.runInContext(`homeScatter.filter(p=>!HomeTerrain.walkable(p.x,p.z)||Math.hypot(p.x,p.z)<22.8||onHomeRamp(p.x,p.z))`, ctx);
-  assert.deepEqual(bad, []);
+  const bad = vm.runInContext(`homeScatter.filter(p=>!HomeTerrain.walkable(p.x,p.z)||Math.hypot(p.x,p.z)<22.8||onHomeRamp(p.x,p.z)).length`, ctx);
+  assert.equal(bad, 0, 'nothing on water, ramps or inside the old village');
   for (const region of ['west', 'north', 'south', 'east']) {
     const n = vm.runInContext(`homeScatter.filter(p=>${{ west: 'p.x<-24', north: 'p.z<-24', south: 'p.z>24', east: 'p.x>24' }[region]}).length`, ctx);
     assert.ok(n > 20, region + ' side is not left bare: ' + n);

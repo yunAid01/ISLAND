@@ -14,7 +14,7 @@ ctx.assert=assert
 vm.createContext(ctx)
 vm.runInContext(fs.readFileSync('src/shared/mist-terrain.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/home-terrain.js','utf8'),ctx)
-for(const f of ['gag/comic.js','island-water.js','home-districts.js','voyage.js','bag/bag.js','profile/profile.js','pet-motion.js','garden/flower-bed.js','touch/drag.js','landmark/ice-bell.js','character/wardrobe.js'])vm.runInContext(fs.readFileSync('src/client/'+f,'utf8'),ctx)
+for(const f of ['gag/comic.js','island-water.js','home-districts.js','voyage.js','bag/bag.js','profile/profile.js','pet-motion.js','garden/flower-bed.js','touch/drag.js','landmark/ice-bell.js','character/wardrobe.js','scenery/scatter.js'])vm.runInContext(fs.readFileSync('src/client/'+f,'utf8'),ctx)
 const js=html.split('<script>')[1].split('</script>')[0].replace("import('./src/client/picnic/seat.mjs')",'new Promise(()=>{})')
 vm.runInContext(js,ctx)
 vm.runInContext(`ready=true

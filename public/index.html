@@ -117,7 +117,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <style>#dress{margin:auto 2vw auto auto;width:min(300px,72vw);max-height:86vh;padding:18px;background:#fff9ee}#dress::backdrop{background:#35281418}#dress select{padding:6px;margin:3px;background:white;border:1px solid #dccab1}#dress input{width:63px;height:38px;border:0;vertical-align:middle;padding:0}#dress hr{border:1px solid #efdcc3}</style><dialog id=dress><strong>내 캐릭터</strong><div id=choices></div><hr><strong>옷 만들기</strong> <select id=targetSuit><option>나</option><option>내 복슬이</option></select><br>
 <select id=shapeType><option>티셔츠</option><option>원피스</option><option>목도리 세트</option></select><select id=printType><option>단색</option><option>줄무늬</option><option>도트</option><option>체크</option><option>하트</option></select><br>옷 <input id=cloth type=color> 무늬 <input id=accent type=color><br><button onclick="dress.close()">완료</button></dialog>
 <dialog id=invite><strong>같은 Wi-Fi에서 만나요</strong><p>상대방 기기의 브라우저에서 아래 주소를 열어 줘.</p><div id=links></div><p>주소는 둘만 공유해 줘. 서버를 끄면 가방과 섬이 초기화돼.</p><button onclick="invite.close()">닫기</button></dialog>
-<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/client/character/wardrobe.js"></script><script src="three.min.js"></script>
+<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="three.min.js"></script>
 <script src="src/client/profile/profile.js"></script><script src="src/client/farm/sunflower.js"></script>
 <script>
 const T=THREE,s=new T.Scene(),cam=new T.OrthographicCamera(-10,10,10,-10,.1,120),r=new T.WebGLRenderer({antialias:true})
@@ -1641,6 +1641,12 @@ followPoint.z+=(cz-followPoint.z)*ease
 followPoint.y+=(groundLevel(x,z)-followPoint.y)*ease
 tracking=true
 fadeCanopies(me.p.position.x,me.p.position.z,dt,!!room||!outside.visible);cam.position.set(followPoint.x,16-7.5*crossing+followPoint.y,followPoint.z+21);cam.lookAt(followPoint);r.render(s,cam);placeSpeech();cam.zoom=baseZoom;cam.updateProjectionMatrix();renderCare(t);requestAnimationFrame(frame)}
+// HOME-DETAIL: grass tufts, small flowers and pebbles across the expanded lawn beyond the old village.
+// Same seed on both screens. Ramps and the sandy east promenade stay clear.
+const onHomeRamp=HomeTerrain.onRamp
+const homePromenade=HomeTerrain.patches.find(p=>p[0]==='outer-east-promenade')[2]
+const homeScatter=Scatter.scatterPlan({seed:911,count:1800,bounds:[-61,-49,53,53],minGap:.95,
+  accept:(a,b)=>Math.hypot(a,b)>=22.8&&HomeTerrain.walkable(a,b)&&!onHomeRamp(a,b)&&!Scatter.insidePolygon(homePromenade,a,b)})
 function paintIsland(){
   // Decoration uses a separate sequence so tree positions, walls and gameplay stay identical.
   let seed=427
@@ -1700,6 +1706,14 @@ function paintIsland(){
   }
   function grassTuft(x,z,y=0){
     for(let i=-1;i<=1;i++)piece('leaf',i===0?0x79ad52:0xa2c95a,x+i*.066,y+.11,z,.048,.16+random()*.12,.045,.15,0,-i*.55)
+  }
+  // Reuse the garden batches: a tuft everywhere, a flower in one of six, a pebble in one of fourteen.
+  const meadowFlowers=[0xfff4e0,0xffc94f,0xff9eb5,0xc7b3ff]
+  for(const p of homeScatter){
+    const y=HomeTerrain.heightAt(p.x,p.z)
+    grassTuft(p.x,p.z,y)
+    if(p.k<.16)piece('leaf',meadowFlowers[Math.floor(p.k*25)%4],p.x+.05,y+.3,p.z,.07,.06,.07)
+    else if(p.k>.93)piece('stone',p.k>.965?0x9c9480:0xb9b29b,p.x-.2,y+.06,p.z+.1,.15,.09+.06*p.k,.13,0,p.k*9)
   }
   for(const sign of [-1,1]){
     for(let i=0;i<28;i++){
