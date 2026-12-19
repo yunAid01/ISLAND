@@ -25,7 +25,7 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 
 ## 마지막으로 멈춘 곳
 
-- 12/19 운영 `414f383` 확인(가까운 시점 VIEW-01). 이전: `d6d8254`(Live check ✅) — https://island-v3ow.onrender.com . CI가 Render를 기다리던 교착을 풀었다(첫 배포 뒤 오늘 푸시가 하나도 안 나가고 있었음).
+- 12/19 운영 `8bdbf3d` 확인 — 로그인 없이 캐릭터 선택(OPEN-01, /session open:true). 이전 `414f383`(가까운 시점 VIEW-01). 이전: `d6d8254`(Live check ✅) — https://island-v3ow.onrender.com . CI가 Render를 기다리던 교착을 풀었다(첫 배포 뒤 오늘 푸시가 하나도 안 나가고 있었음).
 
 - Render 배포 성공. 이제 check 초록인 걸음마다 `main`에 병합 → 자동 배포(지속 배포).
 - HOME-DETAIL ①풀·꽃·돌 배치 ②땅 질감(`src/client/scenery/ground-texture.js`) 완료. HOME-RELIEF(완만한 언덕 10개 + 돌계단) 완료.
