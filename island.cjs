@@ -13,7 +13,7 @@ const HomeTerrain=require('./src/shared/home-terrain.js')
 const House=require('./src/server/domain/home.cjs')
 const MistTerrain=require('./src/shared/mist-terrain.js')
 const gag = require('./src/server/domain/gag.cjs')
-const encounters = [0,3,4,5,6].map(hp=>({hp,max:hp}))
+const encounters = [0,3,4,5,6,7].map(hp=>({hp,max:hp}))
 encounters.extra=voyage.extraEncounters()
 const assets = new Map([
   ['src/client/farm/sunflower.js', ['src/client/farm/sunflower.js', 'application/javascript;charset=utf-8']],
@@ -54,6 +54,7 @@ const assets = new Map([
   ['src/client/landmark/lava-volcano.js', ['src/client/landmark/lava-volcano.js', 'application/javascript;charset=utf-8']],
   ['src/client/landmark/amazon-rainforest.js', ['src/client/landmark/amazon-rainforest.js', 'application/javascript;charset=utf-8']],
   ['src/client/landmark/ice-and-mist.js', ['src/client/landmark/ice-and-mist.js', 'application/javascript;charset=utf-8']],
+  ['src/client/landmark/squirrel-island.js', ['src/client/landmark/squirrel-island.js', 'application/javascript;charset=utf-8']],
   ['src/client/picnic/seat.mjs', ['src/client/picnic/seat.mjs', 'application/javascript;charset=utf-8']],
   ['three.min.js', ['public/vendor/three.min.js', 'application/javascript']],
   ['src/client/profile/profile.js', ['src/client/profile/profile.js', 'application/javascript;charset=utf-8']],

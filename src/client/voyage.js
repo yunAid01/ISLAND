@@ -88,8 +88,8 @@ function buildVoyage(){
     if(x>26)return '동쪽 만 산책길'
     return x>11?'낚시 데크 ↗':x< -11?'사과밭':'← 사과밭　 부두 →'
   }
-  const radii=[0,10,12,11,12]
-  let iceBell=null,lavaVolcano=null,lavaBoss=null,amazonTree=null,amazonWild=null,amazonBoss=null,icePalace=null,iceBoss=null,mistGrove=null
+  const radii=[0,10,12,11,12,12]
+  let iceBell=null,lavaVolcano=null,lavaBoss=null,amazonTree=null,amazonWild=null,amazonBoss=null,icePalace=null,iceBoss=null,mistGrove=null,squirrelVillage=null,squirrelBoss=null
   const bossArenas=[]
   const extras=[]
   const pond={x:14,z:-11.35,y:.124,rx:2.65,rz:1.52}
@@ -98,12 +98,12 @@ function buildVoyage(){
   const bank={rx:pond.rx*1.55,rz:pond.rz*1.6}
   const onPondBank=(a,b,margin=0)=>((a-pond.x)/(bank.rx+margin))**2+((b-pond.z)/(bank.rz+margin))**2<1
   const mistTerrain=globalThis.MistTerrain
-  const walkable=(a,b)=>state.land===1?mistTerrain.walkable(a,b):!(state.land===3&&iceBell?.blocks(a,b))&&!(state.land===2&&amazonTree?.blocks(a,b))&&!inFishingWater(a,b)&&(
+  const walkable=(a,b)=>state.land===1?mistTerrain.walkable(a,b):!(state.land===3&&iceBell?.blocks(a,b))&&!(state.land===2&&amazonTree?.blocks(a,b))&&!(state.land===5&&squirrelVillage?.blocks(a,b))&&!inFishingWater(a,b)&&(
     HomeTerrain.west[state.land].contains(a,b)||Math.hypot(a-14,b)<radii[state.land]||onPondBank(a,b)||(a>=21&&a<=25.4&&Math.abs(b)<1.13)
   )
   const fishingSpot=()=>!room&&!inFishingWater(x,z)&&near(14,-8)<2.15
   const castPoint=isLocal=>({x:pond.x+(isLocal?.43:-.43),y:pond.y,z:pond.z+.31})
-  const foe=['','몽글 유령','잎새 두꺼비','눈송이 뿔콩','불씨 푸딩']
+  const foe=['','몽글 유령','잎새 두꺼비','눈송이 뿔콩','불씨 푸딩','도토리 대왕']
   const send=a=>{actions.push(a);wakeSync()}
   function petEquipment(){
     return {defaultHammer:!(state.worn&18),items:(guide?.weapons||[]).flatMap((label,i)=>state.gear&(1<<i)?[{label,i,worn:!!(state.worn&(1<<i))}]:[])}
@@ -137,7 +137,7 @@ function buildVoyage(){
     function destinations(){
       if(state.otherLand!=null&&state.otherLand!==state.land)line('친구를 따라갈 목적지 · '+guide.names[state.otherLand])
       line('같은 목적지를 선택하면 함께 탐험할 수 있어요.')
-      for(const n of state.land?[0]:[1,2,3,4])button(['⛵','☁️','🌿','❄️','🌋'][n]+' '+guide.names[n],'sail'+n)
+      for(const n of state.land?[0]:[1,2,3,4,5])button(['⛵','☁️','🌿','❄️','🌋','🐿️'][n]+' '+guide.names[n],'sail'+n)
       if(!state.land){
         const preview=line('','aside')
         preview.style.cssText='border-top:1px solid #ccbb98;margin-top:12px;padding-top:8px'
@@ -635,14 +635,14 @@ function buildVoyage(){
       cloth.morphTargetInfluences[0]=still?.5:.5+.5*Math.sin(t*.0026)
     }
   }
-  for(let i=1;i<=4;i++){
+  for(let i=1;i<=5;i++){
     const g=group();lands.push(g);g.visible=false
-    const color=[0,0x789091,0x72c975,0xabdefb,0x68516b][i]
-    const accent=[0,0xffdefa,0xbfea40,0xf7fbff,0xff723d][i]
+    const color=[0,0x789091,0x72c975,0xabdefb,0x68516b,0xb7b35a][i]
+    const accent=[0,0xffdefa,0xbfea40,0xf7fbff,0xff723d,0xe08a3a][i]
     const R=radii[i]
     if(i===1)buildMistTerrain(g)
     else g.add(cyl(color,14,-.48,0,R,.96,R+.5))
-    const palettes=[[],[0x97aaa2,0xb0b6a0],[0x75b765,0xf4da64],[0x93d2fa,0xf8ffff],[0x8c5d73,0xe88a51]]
+    const palettes=[[],[0x97aaa2,0xb0b6a0],[0x75b765,0xf4da64],[0x93d2fa,0xf8ffff],[0x8c5d73,0xe88a51],[0xe08a3a,0xf2c14e]]
     for(let k=0;k<9;k++){
       const t=k*2.399,dist=3.9+(k%3)*2.2
       const X=14+Math.cos(t)*dist,Z=Math.sin(t)*dist
@@ -659,6 +659,7 @@ function buildVoyage(){
       iceBell=createIceBell(T,g)
       if(typeof createIcePalace==='function')icePalace=createIcePalace(T,g)
     }
+    if(i===5&&typeof createSquirrelOakVillage==='function')squirrelVillage=createSquirrelOakVillage(T,g)
     if(typeof createBossArena==='function')bossArenas[i]=createBossArena(T,g,i)
     if(i===4&&typeof createLavaVolcano==='function'){
       lavaVolcano=createLavaVolcano(T,g)
@@ -701,6 +702,11 @@ function buildVoyage(){
           leaf.rotation.set(0,-a,.35*(k%3-1),'YXZ')
         }
         for(const sign of [-1,1])ball(0xe89031,sign*.16,1.18,.145,.144,.195,.139,tree)
+      }else if(i===5){
+        tree.name='autumn-oak'
+        const leafCol=[0xe08a3a,0xc8553a,0xf2c14e][j%3]
+        ball(leafCol,0,1.55,0,.95,.68,.88,tree)
+        ball([0xf2c14e,0xe08a3a,0xc8553a][j%3],.28,1.92,.14,.68,.52,.64,tree)
       }else{
         tree.name='snow-fir'
         for(let k=0;k<3;k++){
@@ -721,6 +727,7 @@ function buildVoyage(){
     if(i===2&&typeof createAmazonBoss==='function'){amazonBoss=createAmazonBoss(T,m);continue}
     if(i===3&&typeof createIceBoss==='function'){iceBoss=createIceBoss(T,m);continue}
     if(i===4&&typeof createLavaDragonBoss==='function'){lavaBoss=createLavaDragonBoss(T,m);continue}
+    if(i===5&&typeof createAcornKingBoss==='function'){squirrelBoss=createAcornKingBoss(T,m);continue}
     ball(accent,0,.73,0,.95,.84,.84,m)
     for(const sign of [-1,1]){
       cone(m,i===3?0x548ecc:color,sign*.5,1.48,0,.03,.67,.27)
@@ -859,6 +866,11 @@ function buildVoyage(){
   const puffs=Array.from({length:10},()=>ball(0xffedc0,0,0,0,.01))
   let stepDistance=0,foot=0,lastX=0,lastZ=0
   function addExtra(land,mob){
+    if(land===5&&(mob.kind==='squirrel'||mob.kind==='hedgehog')&&typeof createSquirrelIslandMob==='function'){
+      const sm=createSquirrelIslandMob(T,lands[land],mob.kind)
+      sm.group.userData.updateDrake=sm.update
+      return sm.group
+    }
     if(land===4&&(mob.kind==='salamander'||mob.kind==='golem')&&typeof createLavaDrake==='function'){
       const drake=createLavaDrake(T,lands[land],mob.kind)
       drake.group.userData.updateDrake=drake.update
@@ -1058,6 +1070,7 @@ function buildVoyage(){
     if(!room&&shore===2){amazonTree?.update(t,reduceRowMotion());amazonWild?.update(t,reduceRowMotion())}
     if(!room&&shore===1)mistGrove?.update(t,reduceRowMotion())
     if(!room&&shore===3)icePalace?.update(t,reduceRowMotion())
+    if(!room&&shore===5)squirrelVillage?.update(t,reduceRowMotion())
     if(!room&&shore>=1)bossArenas[shore]?.update(t,reduceRowMotion())
     sea.visible=!room&&shore!==0
     if(sea.visible){
@@ -1137,6 +1150,7 @@ function buildVoyage(){
       else if(n===2&&amazonBoss){m.position.y=0;amazonBoss.update(t,reduceRowMotion())}
       else if(n===3&&iceBoss){m.position.y=0;iceBoss.update(t,reduceRowMotion())}
       else if(n===4&&lavaBoss){m.position.y=0;lavaBoss.update(t,reduceRowMotion())}
+      else if(n===5&&squirrelBoss){m.position.y=0;squirrelBoss.update(t,reduceRowMotion())}
       else m.position.y=Math.abs(Math.sin(t*.004))*.32
       for(const mob of state.mobs||[]){
         let o=extras[n].get(mob.kind)
@@ -1348,7 +1362,12 @@ function petFace(look,mood){
     oval(70,162,15,9,look.blush)
     if(blink||grin)pen('M30 130 Q44 120 58 130',7)
     else if(surprise){oval(44,128,13,16,ink);oval(40,122,5,5,'white')}
-    else if(dragon){oval(44,128,12,14,ink);oval(40,122,4.8,4.8,'white');oval(48,134,2.4,2.4,'white')}
+    else if(dragon){
+      // Expressive golden-iris vertical-slit baby dragon eyes + emerald brow ridge.
+      pen('M26 108 Q44 100 62 110',4.5)
+      oval(44,128,13.5,15.5,'#254f38');oval(44,128,11,13,'#f6d45c');oval(44,128,5.4,11.5,ink)
+      oval(40,121,4.6,4.6,'white');oval(48,134,2.5,2.5,'white')
+    }
     else{oval(44,130,10,12,ink);oval(41,125,4,4,'white')}
     if(pout)pen('M28 108 L58 116',5)
     g.restore()
@@ -1398,15 +1417,24 @@ function dressPet(p,index){
     p.arms[i].children[0].material.color.set(look.furHex)
     p.legs[i].children[0].material.color.set(look.furHex)
     if(dragon){
-      // Seated golden-ivory horns with base rings and articulated flapping dragon wings.
-      const horn=peak(p.head,0xffe396,.34*side,.66,.04,.055,.28,.125)
-      horn.name='dragon-horn';horn.rotation.set(.12,0,-.34*side)
-      ball(0xdfb057,0,-.11,0,.135,.05,.135,horn)
-      ball(0xffe396,0,.14,0,.065,.065,.065,horn)
-      const wing=new T.Group();wing.name='dragon-wing';wing.position.set(.32*side,.68,-.33);p.body.add(wing)
-      const armBone=ball(0x4ca872,.18*side,.08,-.05,.22,.055,.055,wing);armBone.rotation.z=.32*side
-      const upperLobe=ball(0x9ee6b8,.28*side,.10,-.09,.24,.17,.045,wing);upperLobe.rotation.set(.18,-.22*side,.34*side)
-      const lowerLobe=ball(0x7dd49e,.22*side,-.05,-.11,.19,.13,.04,wing);lowerLobe.rotation.set(.12,-.18*side,.12*side)
+      // Curved swept-back multi-segment dragon horns + pointed cheek frills + wide bat-like dragon wings.
+      const horn=new T.Group();horn.name='dragon-horn';horn.position.set(.34*side,.60,.02);p.head.add(horn)
+      horn.rotation.set(-.28,0,-.36*side)
+      ball(0xd49b42,0,-.06,0,.14,.065,.14,horn)
+      peak(horn,0xffe28f,0,.12,-.02,.085,.28,.13)
+      const tip=peak(horn,0xffc95c,0,.32,-.11,.025,.24,.082);tip.rotation.x=-.48
+      // Pointed dragon ear-frills / cheek-fins so the head breaks out of a round sphere silhouette.
+      const frill=new T.Group();frill.name='dragon-frill';frill.position.set(.62*side,.16,-.06);p.head.add(frill)
+      const fin1=peak(frill,0x49a670,.12*side,.06,-.04,.02,.32,.11);fin1.rotation.set(-.22,0,-1.28*side)
+      const fin2=peak(frill,0x9ee6b8,.08*side,-.06,-.03,.02,.22,.08);fin2.rotation.set(-.18,0,-1.45*side)
+      // Wide articulated bat-like dragon wings visible from both front and back views.
+      const wing=new T.Group();wing.name='dragon-wing';wing.position.set(.34*side,.72,-.26);p.body.add(wing)
+      const spar1=ball(0x3a8c5c,.24*side,.14,-.04,.28,.055,.055,wing);spar1.rotation.z=.46*side
+      const spar2=ball(0x3a8c5c,.52*side,.16,-.10,.26,.045,.045,wing);spar2.rotation.z=-.24*side
+      peak(wing,0xffe28f,.44*side,.28,-.06,.012,.12,.038).rotation.z=-.3*side
+      const web1=ball(0x8df0a8,.30*side,.06,-.09,.30,.22,.04,wing);web1.rotation.set(.16,-.28*side,.38*side)
+      const web2=ball(0x6ad68f,.54*side,.02,-.14,.26,.18,.038,wing);web2.rotation.set(.18,-.32*side,.14*side)
+      const goldTrim=ball(0xffe27a,.42*side,-.09,-.12,.22,.055,.035,wing);goldTrim.rotation.z=.22*side
       dragonWings.push({wing,side})
     }else if(rabbit){
       const ear=ball(look.furHex,.27*side,.86,-.05,.16,.46,.12,p.head)
@@ -1420,22 +1448,32 @@ function dressPet(p,index){
   }
   // A round tail: fluffy white for 토끼, small and fur-coloured for 곰돌이, articulated dragon tail for 용용이.
   if(dragon){
-    // Soft sculpted snout on the front of the head so 용용이 reads as a cute baby dragon in 3D.
-    const snout=ball(0xd6f2c8,0,-.12,.60,.26,.16,.18,p.head);snout.name='dragon-snout'
-    for(const s0 of [-1,1])ball(0x2f6b4a,.075*s0,.025,.14,.032,.024,.025,snout)
-    // Prominent golden-amber dorsal spikes along the back (visible from behind in VIEW-01).
-    for(let k=0;k<3;k++){
-      const sp=peak(p.body,0xffcf6e,0,.92-k*.22,-.41-k*.04,.015,.22-k*.02,.095-k*.01)
-      sp.name='dragon-spike';sp.rotation.x=-.72-k*.08
+    // Projecting sculpted baby-dragon snout with flared nostrils, jaw chin, and twin 3D white fangs.
+    const snout=new T.Group();snout.name='dragon-snout';snout.position.set(0,-.11,.68);p.head.add(snout)
+    ball(0x6cc38a,0,.06,-.06,.24,.15,.20,snout)
+    ball(0xd6f2c8,0,-.02,.04,.27,.15,.22,snout)
+    ball(0xc4e8b5,0,-.11,.02,.20,.08,.16,snout)
+    for(const s0 of [-1,1]){
+      ball(0x52ad73,.10*s0,.05,.15,.065,.052,.055,snout)
+      ball(0x204d34,.10*s0,.05,.19,.03,.024,.025,snout)
+      const fang=peak(snout,0xffffff,.11*s0,-.09,.17,.008,.09,.032)
+      fang.name='dragon-fang';fang.rotation.x=Math.PI
     }
-    // Ribbed cream belly.
-    const belly=ball(look.inner,0,.55,.38,.31,.35,.13,p.body);belly.name='dragon-belly'
-    for(let r=-1;r<=1;r++)ball(0xe8cb8e,0,r*.24,.82,.72,.08,.18,belly)
-    // Multi-segment tapering tail with golden spade tip (wags in update loop).
+    // Tall golden-amber dorsal dragon crest fins along the spine.
+    for(let k=0;k<3;k++){
+      const sp=peak(p.body,0xffc952,0,.95-k*.22,-.42-k*.05,.015,.28-k*.025,.11-k*.01)
+      sp.name='dragon-spike';sp.rotation.x=-.76-k*.08
+    }
+    // Ribbed cream dragon belly scales.
+    const belly=ball(look.inner,0,.55,.38,.32,.36,.14,p.body);belly.name='dragon-belly'
+    for(let r=-1;r<=1;r++)ball(0xe2be78,0,r*.24,.84,.76,.085,.18,belly)
+    // Long sweeping 3-segment S-curved dragon tail with golden dorsal fin and spade tip.
     dragonTail=new T.Group();dragonTail.name='pet-tail';dragonTail.position.set(0,.34,-.42);p.body.add(dragonTail)
-    const seg1=ball(look.furHex,0,-.02,-.18,.15,.13,.24,dragonTail);seg1.rotation.x=-.22
-    const seg2=ball(look.furHex,0,.03,-.40,.11,.10,.20,dragonTail);seg2.rotation.x=.16
-    const tip=peak(dragonTail,0xffcf6e,0,.10,-.58,.015,.22,.11);tip.rotation.x=-1.15
+    const seg1=ball(look.furHex,0,-.02,-.20,.16,.14,.26,dragonTail);seg1.rotation.x=-.20
+    const seg2=ball(look.furHex,.06,.04,-.46,.12,.11,.24,dragonTail);seg2.rotation.set(.18,-.22,0)
+    const seg3=ball(0x52ad73,.14,.14,-.70,.09,.085,.20,dragonTail);seg3.rotation.set(.32,-.30,0)
+    peak(dragonTail,0xffc952,.03,.12,-.36,.012,.16,.065).rotation.x=-.55
+    const tip=peak(dragonTail,0xffbe42,.20,.24,-.90,.015,.28,.13);tip.rotation.set(-1.15,-.32,0)
   }else ball(rabbit?0xffffff:look.furHex,0,.5,-.46,rabbit?.17:.12,rabbit?.17:.12,rabbit?.17:.12,p.body).name='pet-tail'
   let yaw=0
   return (age,t,distance,dt)=>{

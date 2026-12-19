@@ -1,27 +1,27 @@
 'use strict'
 const {west}=require('../../shared/home-terrain.js')
 const MistTerrain=require('../../shared/mist-terrain.js')
-const names = ['꾸익 섬','안개섬','아마존 강섬','얼음섬','용암섬']
-const species = ['은빛 멸치','분홍 복어','해달별 가오리','안개 송사리','달빛 해파리','구름고래','줄무늬 테트라','비취 아로와나','왕관 피라루쿠','눈꽃 빙어','오로라 연어','유리 일각고래','숯검정 망둥이','불꽃 도미','용암 비단잉어']
+const names = ['꾸익 섬','안개섬','아마존 강섬','얼음섬','용암섬','다람쥐 섬']
+const species = ['은빛 멸치','분홍 복어','해달별 가오리','안개 송사리','달빛 해파리','구름고래','줄무늬 테트라','비취 아로와나','왕관 피라루쿠','눈꽃 빙어','오로라 연어','유리 일각고래','숯검정 망둥이','불꽃 도미','용암 비단잉어','도토리 붕어','단풍 송어','황금 도토리 메기']
 // What an undiscovered fish looks like from the deck. Same order as species.
 const shadows = ['햇빛에 반짝이는 작은 그림자','동글동글 부푼 분홍 그림자','별 모양으로 넓게 퍼지는 그림자',
  '안개 사이로 살랑이는 꼬리','희미하게 빛나는 둥근 갓','수면이 구름처럼 부풀어 올라',
  '무리 지어 반짝이는 줄무늬','초록빛으로 길게 뻗은 몸','왕관 같은 비늘의 커다란 그림자',
  '눈송이처럼 투명한 몸','물속에서 색이 바뀌는 비늘','얼음 아래로 길게 뻗은 뿔',
- '까만 돌 틈에서 톡 튀어나와','붉게 일렁이는 지느러미','수면 아래로 주황빛이 흘러']
+ '까만 돌 틈에서 톡 튀어나와','붉게 일렁이는 지느러미','수면 아래로 주황빛이 흘러','갈색 도토리처럼 통통한 그림자','단풍잎처럼 붉게 반짝이는 지느러미','황금 수염이 길게 일렁이는 그림자']
 // Rarity follows the odds in trip(): 72% common, 24% rare, 4% legendary.
 // The journal already groups fish by island, so the hint only says how often and what to look for.
 const fishHints = shadows.map((look,i)=>['자주','가끔','아주 드물게'][i%3]+' 보여요 · '+look)
-const weapons = ['나무망치','별빛 망치','덩굴 갑옷','빙하 투구','불꽃 망치']
+const weapons = ['나무망치','별빛 망치','덩굴 갑옷','빙하 투구','불꽃 망치','도토리 방패']
 const fresh = () => ({land:0, arrive:0, gear:0, worn:0, book:0, tank:0, catch:0, letters:[], lamp:0})
 function valid(v){
   if(!v || typeof v!=='object' || Object.keys(v).sort().join()!==Object.keys(fresh()).sort().join())return false
-  const limits={land:4,arrive:Number.MAX_SAFE_INTEGER,gear:31,worn:31,book:32767,tank:32767,catch:15,lamp:2}
+  const limits={land:5,arrive:Number.MAX_SAFE_INTEGER,gear:63,worn:63,book:262143,tank:262143,catch:18,lamp:2}
   return Object.entries(limits).every(([k,m])=>Number.isSafeInteger(v[k])&&v[k]>=0&&v[k]<=m)
     && !(v.worn & ~v.gear) && !(v.tank & ~v.book)
     && Array.isArray(v.letters)&&v.letters.length<=8&&v.letters.every(l=>typeof l==='string'&&l.length<=100)
 }
-const islandRadii=[0,10,12,11,12]
+const islandRadii=[0,10,12,11,12,12]
 // Keep the pond and grass dimensions in sync with addFishingDeck in src/client/voyage.js.
 const inFishingWater=(x,z)=>((x-14)/2.65)**2+((z+11.35)/1.52)**2<1
 const onPondBank=(x,z)=>((x-14)/(2.65*1.55))**2+((z+11.35)/(1.52*1.6))**2<1
@@ -31,7 +31,8 @@ const dockWalk=(land,x,z)=>land===1?MistTerrain.walkable(x,z):!inFishingWater(x,
 const extra=[[1,'안개 솜뭉치','wisp',3,10,-6],[1,'등불 박쥐','bat',4,10,5],
  [2,'덩굴 새싹','sprout',4,9,-7],[2,'도토리 딱정벌레','beetle',5,8,6],
  [3,'빙하 여우','fox',5,11,-7],[3,'얼음 부엉이','owl',6,9,6],
- [4,'잿빛 도롱뇽','salamander',6,8,-6],[4,'용암 골렘','golem',8,10,7]]
+ [4,'잿빛 도롱뇽','salamander',6,8,-6],[4,'용암 골렘','golem',8,10,7],
+ [5,'장난꾸러기 다람쥐','squirrel',5,9,-6],[5,'솔방울 고슴도치','hedgehog',6,10,6]]
 function extraEncounters(){
  return extra.map(([land,name,kind,max,x,z])=>({land,name,kind,hp:max,max,x,z}))
 }
@@ -84,7 +85,7 @@ function trip(u,a,now,encounters,random=Math.random){
     if(line){v.letters=[...v.letters.slice(-7),line];return '편지를 보냈어 ✉'}
   }
   if(v.arrive>now)return ''
-  if(/^sail[0-4]$/.test(a)&&dock&&!u.sitting){
+  if(/^sail[0-5]$/.test(a)&&dock&&!u.sitting){
     const dest=Number(a[4])
     if(dest===n||n&&dest)return '본섬에서 갈아타자!'
     v.land=dest;v.arrive=now+4000;u.bite=0;u.bench=false
@@ -93,7 +94,7 @@ function trip(u,a,now,encounters,random=Math.random){
   if(a==='lamp'&&!n&&!u.room&&Math.hypot(u.x-(u.slot?3:-3),u.z+3.5)<2){
     v.lamp=(v.lamp+1)%3;return ['소품 정리','별빛 가로등','꽃 화분'][v.lamp]
   }
-  if(/^wear[1-4]$/.test(a)){
+  if(/^wear[1-5]$/.test(a)){
     const i=+a[4],bit=1<<i
     if(v.gear&bit){
       v.worn^=bit

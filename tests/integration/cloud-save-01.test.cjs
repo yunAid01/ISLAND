@@ -131,7 +131,7 @@ test('voyage restores dock, separated crews and offline letters in reverse login
     const second=await saved(await yun({join:true}))
     assert.equal(second.expedition.land,3)
     assert.equal(second.peer,null)
-    assert.equal(second.expedition.guide.species.length,15)
+    assert.equal(second.expedition.guide.species.length,18)
     const together=await saved(await park({x:24,action:'sail3'}))
     assert.equal(together.peer.slot,0)
   })

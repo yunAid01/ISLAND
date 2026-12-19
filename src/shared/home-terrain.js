@@ -193,7 +193,8 @@
     upland(1,-22.7,94,1612.375,4.7,[0x386e6c,0x95bba1,0xb5b49a,0x575669]),
     upland(2,3,53,450.6875,3.3,[0x247953,0x97cf43,0xe0b977,0x805b3e]),
     upland(3,4,47,388.8125,4.1,[0x85caef,0xf7ffff,0xc8edff,0x5094c8]),
-    upland(4,3,51,450.6875,4.8,[0x392c46,0x98615c,0xfb9742,0x543449])
+    upland(4,3,51,450.6875,4.8,[0x392c46,0x98615c,0xfb9742,0x543449]),
+    upland(5,2.5,47,388.8125,4.2,[0x9e8c3c,0xd47d32,0xe8b548,0x7c4a2e])
   ]
   const positionBudget=280
   const soften=points=>points.flatMap(([x,z],i)=>{

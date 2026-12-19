@@ -2,8 +2,8 @@ const test=require('node:test'),assert=require('node:assert/strict')
 const {fresh,trip,islandRadii,dockWalk,extraEncounters}=require('../../src/server/domain/voyage.cjs')
 test('expanded play spaces connect to preserved dock and contain each original creature',()=>{
  const mobs=extraEncounters()
- assert.equal(new Set(mobs.map(m=>m.kind)).size,8)
- for(let n=1;n<5;n++){
+ assert.equal(new Set(mobs.map(m=>m.kind)).size,10)
+ for(let n=1;n<=5;n++){
   assert.ok(islandRadii[n]>=10)
   for(const x of [6,14,22,24])assert.ok(dockWalk(n,x,0))
   assert.ok(!dockWalk(n,n===1?25:3,n===1?4:13))

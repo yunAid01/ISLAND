@@ -6,7 +6,7 @@ const voyage = require('../../src/server/domain/voyage.cjs');
 const day = Date.UTC(2026, 11, 24, 16, 30); // 12/25 01:30 in Seoul
 
 test('탭과 칸 수', () => {
-  assert.deepEqual(dex.tabs.map(t => [t.id, t.entries.length]), [['fish', 15], ['crop', 5], ['dish', 3], ['pet', 4]]);
+  assert.deepEqual(dex.tabs.map(t => [t.id, t.entries.length]), [['fish', 18], ['crop', 5], ['dish', 3], ['pet', 4]]);
   const ids = dex.tabs.flatMap(t => t.entries.map(e => e.id));
   assert.equal(new Set(ids).size, ids.length);
 });

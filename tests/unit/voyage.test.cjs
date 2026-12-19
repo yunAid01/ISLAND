@@ -32,7 +32,7 @@ test('bounded mailbox and save validation',()=>{
   for(let i=0;i<12;i++)trip(p,'mail:'+i,i,[])
   assert.equal(p.voyage.letters.length,8)
   assert.ok(valid(p.voyage));assert.ok(!valid({...p.voyage,worn:8}))
-  assert.ok(!valid({...p.voyage,land:5}))
+  assert.ok(!valid({...p.voyage,land:6}))
 })
 test('candy sword is faster and sprout spear reaches further without extending loot range',()=>{
   const p={...player(),tool:4,voyage:{...fresh(),land:3},x:20.8},e={3:{hp:8}}

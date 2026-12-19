@@ -407,6 +407,7 @@
       2: { base: 0x5c6e4b, ring: 0xffd252, glow: 0xffae26, pylon: 0x457d47 },
       3: { base: 0x9ed8f7, ring: 0x7ef2ff, glow: 0x3edbff, pylon: 0xbef2ff },
       4: { base: 0x302438, ring: 0xff6218, glow: 0xff4c10, pylon: 0x261d2e },
+      5: { base: 0x7a5c32, ring: 0xf2c14e, glow: 0xe08a3a, pylon: 0x6b4528 },
     };
     const th = themes[landId] || themes[1];
 

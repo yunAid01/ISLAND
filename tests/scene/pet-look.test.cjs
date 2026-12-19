@@ -95,18 +95,22 @@ test('PET-01 퀄리티: 용용이는 뿔이 머리에 밀착되고 주둥이·�
   const { dressPet } = load();
   const dragon = rig();
   const update = dressPet(dragon, 2);
-  let snout = 0;
+  let snout = 0, frills = 0, fangs = 0;
   const horns = [], wings = [];
   let tail = null;
   for (const root of [dragon.head, dragon.body]) {
     root.traverse(o => {
       if (o.name === 'dragon-snout') snout++;
+      if (o.name === 'dragon-frill') frills++;
+      if (o.name === 'dragon-fang') fangs++;
       if (o.name === 'dragon-horn') horns.push(o);
       if (o.name === 'dragon-wing') wings.push(o);
       if (o.name === 'pet-tail') tail = o;
     });
   }
   assert.equal(snout, 1, 'sculpted dragon snout exists');
+  assert.equal(frills, 2, 'pointed dragon cheek frills exist');
+  assert.equal(fangs, 2, '3D baby dragon fangs exist');
   assert.equal(horns.length, 2);
   for (const h of horns) assert.ok(h.position.y < 0.85, 'horns sit snugly on head, not floating: ' + h.position.y);
 
