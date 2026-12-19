@@ -95,3 +95,13 @@ test('both player faces blink and smile with reusable textures',()=>{
   w.expression('open');assert.equal(mat.map,open)
  }
 })
+
+test('CHAR-04: 꾸익씨 모델은 외곽선·옷깃 디테일·고해상도 얼굴(512px)과 축소 비율(playerScale)을 가진다', () => {
+  const { playerScale } = require('../../src/client/character/wardrobe.js');
+  assert.ok(playerScale >= 0.78 && playerScale <= 0.90, 'compact miniature scale: ' + playerScale);
+  const a = rig(), w = createKkuikWardrobe(T, a, 'yun', canvas);
+  assert.ok(a.head.getObjectByName('kkuik-outline'), 'toon ink outline on head');
+  assert.ok(a.body.getObjectByName('wardrobe-collar'), 'tailored neckline collar on body');
+  const faceCanvas = a.head.getObjectByName('kkuik-face').material[0].map.image;
+  assert.ok(faceCanvas.width >= 512 && faceCanvas.height >= 512, 'crisp 512px face texture');
+});

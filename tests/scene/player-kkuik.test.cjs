@@ -36,3 +36,15 @@ test('a new player wears the character-sheet outfit, not the old striped default
   assert.equal(vm.runInContext(`defaultSuits(1)[0]`, ctx), vm.runInContext(`KkuikWardrobe.defaults.park.suit`, ctx));
   assert.equal(vm.runInContext(`defaultSuits(1).length`, ctx), 2, 'the second outfit still dresses the pet');
 });
+
+test('CHAR-04: 본섬 플레이어(윤꾸익·박꾸익) 크기가 집·펫 비율에 맞게 살짝 줄어 있다', () => {
+  const ctx = loadScene();
+  const res = vm.runInContext(`({
+    target: KkuikWardrobe.playerScale,
+    meScale: me.p.scale.x,
+    otherScale: other.p.scale.x
+  })`, ctx);
+  assert.ok(res.target >= 0.78 && res.target <= 0.90);
+  assert.ok(Math.abs(res.meScale - res.target) < 1e-6, 'me scaled: ' + res.meScale);
+  assert.ok(Math.abs(res.otherScale - res.target) < 1e-6, 'other scaled: ' + res.otherScale);
+});
