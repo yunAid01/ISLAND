@@ -37,10 +37,11 @@ function dense(list, max) {
 }
 
 function cleanState(value) {
-  if (!shape(value, ['schemaVersion', 'profiles', 'flowers'], ['schemaVersion', 'profiles', 'flowers', 'farm']) || value.schemaVersion !== 1
+  if (!shape(value, ['schemaVersion', 'profiles', 'flowers'], ['schemaVersion', 'profiles', 'flowers', 'farm', 'home']) || value.schemaVersion !== 1
       || !shape(value.profiles, [], [...profiles]) || !dense(value.flowers, limits.flowers)) return null;
   const clean = { schemaVersion: 1, profiles: {}, flowers: [] };
   if(Object.hasOwn(value,'farm')){const farm=require('../domain/farm.cjs');if(!farm.loadable(value.farm))return null;clean.farm=farm.upgrade(value.farm);}
+  if(Object.hasOwn(value,'home')){if(!require('../domain/home.cjs').valid(value.home))return null;clean.home=structuredClone(value.home);}
   for (const [id, player] of Object.entries(value.profiles)) {
     if (!shape(player, playerFields, [...playerFields, 'voyage', 'crops', 'items', 'closet', 'dex', 'shells'])) return null;
     const { snack, fish, harvest, full, look, suits } = player;

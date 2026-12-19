@@ -19,6 +19,8 @@ const port = 38476;
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const save = fs.mkdtempSync(path.join(os.tmpdir(), 'island-shot-'));
+  // SHOT_SAVE=/path/to/island.json starts from that (made-up) save instead of an empty island.
+  if (process.env.SHOT_SAVE) fs.copyFileSync(process.env.SHOT_SAVE, path.join(save, 'island.json'));
   const server = spawn(process.execPath, ['island.cjs'], {
     env: { ...process.env, ISLAND_PRIVATE: '1', ISLAND_NO_BROWSER: '1', ISLAND_SAVE_DIR: save }, stdio: ['ignore', 'pipe', 'inherit']
   });
@@ -42,6 +44,8 @@ const port = 38476;
     if (process.env.SHOT_OPEN) { await page.evaluate(id => { const el = document.getElementById(id); el.showModal ? el.showModal() : el.click() }, process.env.SHOT_OPEN); await page.waitForTimeout(1200); }
     // SHOT_SAIL=4 sails from the dock to that island (1 mist … 4 lava) before the shots.
     if (process.env.SHOT_SAIL) { await page.evaluate(n => { x = 24; z = 0; goal = null; actions.push('sail' + n); wakeSync() }, process.env.SHOT_SAIL); await page.waitForTimeout(9000); }
+    // SHOT_EVAL='enter(1)' runs page code (e.g. walk into a house) before the shots.
+    if (process.env.SHOT_EVAL) { await page.evaluate(process.env.SHOT_EVAL); await page.waitForTimeout(2500); }
     if (outfit) {
       await page.evaluate(name => { suits[0] = KkuikWardrobe.outfits[name]; saveStyles(); }, outfit);
       await page.waitForTimeout(800);

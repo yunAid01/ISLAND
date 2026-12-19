@@ -99,7 +99,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <style>#dex{width:min(520px,94vw);max-height:84vh;overflow:auto;border:none;border-radius:26px;padding:20px;background:#fff9e9;color:#374d45}#dex::backdrop{background:#132b385c}.dex-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.dex-tabs button{border:2px solid #efdcc3;border-radius:16px;padding:7px 11px;background:#fff}.dex-tabs button[aria-pressed=true]{background:#ffe29a}.dex-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dex-card{display:flex;flex-direction:column;gap:3px;padding:10px 8px;border-radius:14px;min-height:62px;font-size:13px}.dex-card.known{background:#fff;border:2px solid #cfe6c7}.dex-card.unknown{background:#efe8da;color:#8d826d;border:2px dashed #d9ccb2}.dex-card small{font-size:11px}@media(max-width:420px){.dex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <dialog id=shop aria-labelledby="shopTitle"><div class="menu-head"><h2 id=shopTitle>🐚 섬 가게</h2><button type=button class="menu-close" id=closeShop aria-label="가게 닫기">×</button></div><div id=shopBody><p>가게 문 여는 중…</p></div></dialog>
 <style>#shop{width:min(460px,94vw);max-height:84vh;overflow:auto;border:none;border-radius:26px;padding:20px;background:#fff9e9;color:#374d45}#shop::backdrop{background:#132b385c}#shop h3{margin:14px 0 6px;font-size:15px}.shop-shells{margin:0;font-weight:700;color:#8a5a2b}.shop-row{display:flex;align-items:center;gap:6px;padding:8px 10px;margin:5px 0;border-radius:14px;background:#fff;border:2px solid #efdcc3}.shop-row span{flex:1}.shop-row button{border:none;border-radius:12px;padding:7px 10px;background:#ffe29a;font-weight:700}.shop-row button:disabled{opacity:.45}</style>
-<script src="src/client/bag/bag.js"></script><script src="src/client/dex/dex.js"></script><script src="src/client/shop/shop.js"></script>
+<script src="src/client/bag/bag.js"></script><script src="src/client/dex/dex.js"></script><script src="src/client/shop/shop.js"></script><script src="src/client/home/furniture.js"></script>
 <style>
 .actor-panel{box-sizing:border-box;width:min(400px,92vw);max-width:92vw;max-height:84vh;max-height:84dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(12px,5vw,22px);border:0;border-radius:22px;background:#fff9e9;color:#354a42}
 .actor-panel h2,.actor-panel h3{margin:.35em 0;line-height:1.2}.actor-panel p{margin:.4em 0;line-height:1.45}
@@ -648,6 +648,8 @@ cyl(ivory,4.64,.4,.34,.43,.8,.29)
 for(let i=-2;i<=2;i++)ball(i%2?0x579458:0x86b862,4.64+i*.19,1.15,.34+.12*Math.cos(i*3),.174,.68,.14).rotation.z=-i*.48
 
 let group=new T.Group();group.add(...s.children.slice(start));s.add(group);group.visible=false;rooms[j]=group}
+// BUILD-01: furniture both of us placed in each house (server home.cjs).
+const houseLayouts={1:Furniture.room(T,rooms[1]),2:Furniture.room(T,rooms[2])};let houseList=[]
 let float=ball(0xff5033,26,-.71,0,.18);float.visible=false
 function person(){
 let o=actor(),root=o.p.children[0],head=root.children[0]
@@ -810,7 +812,10 @@ function near(a,b){return Math.hypot(x-a,z-b)}
 const gearNames=['빈손','낚싯대','꽃삽','물뿌리개','별사탕 검','새싹 창']
 let tool=previous?.tool||0
 function equip(n){tool=n;rememberPlayer();paintGear()}
-const backpack=createBag(bag,bagButton,gearNames,equip,()=>{keys={};goal=null},action=>{actions.push(action);wakeSync()})
+// BUILD-01: 'place:<id>' from the bag goes to the 0.5 cell about one step in front of me.
+function placeHere(action){if(!room){tell('가구는 집 안에서 놓을 수 있어');return null}const gx=Math.round((x+Math.sin(yaw)*1.1)*2),gz=Math.round((z+Math.cos(yaw)*1.1)*2);bag.close();return action+':'+gx+':'+gz}
+const nearPiece=()=>{let best=-1,d=1.15;houseList.forEach((p,i)=>{const e=Math.hypot(p.x-x,p.z-z);if(e<d){d=e;best=i}});return best}
+const backpack=createBag(bag,bagButton,gearNames,equip,()=>{keys={};goal=null},action=>{if(/^place:[a-z]+$/.test(action))action=placeHere(action);if(action){actions.push(action);wakeSync()}})
 function paintGear(){backpack.select(tool)}
 paintGear()
 function rig(o){
@@ -1338,6 +1343,7 @@ const farming=farmChoice()
 if(farming)return farming[0]
 if(voyage.prompt())return voyage.prompt()
 if(room&&near(0,-3)<1.25)return '화장실 다녀오기'
+if(room&&nearPiece()>=0)return tool?'가구 돌리기':'가구 가방에 넣기'
 if(room&&near(0,3.35)>=1.65&&nearest())return nearest().name+' 인사'
 
 if(room)return near(0,3.35)<1.65?'집 나가기':'출구 ↓'
@@ -1367,6 +1373,7 @@ else if(c==='부두 안내')tell('동쪽 끝은 출항, 북동쪽 나무 데크�
 else if(c==='집 나가기')enter(0)
 else if(c==='집 들어가기')enter(x<0?1:2)
 else if(c==='사과 따기')actions.push('fruit')
+else if(c.startsWith('가구')){const i=nearPiece();if(i>=0)actions.push((c==='가구 돌리기'?'turn:':'lift:')+i)}
 else if(voyage.fishingSpot()){voyage.audio();equip(1);if(bite!==1&&performance.now()>=landingUntil)actions.push('fish')}
 else tell(room?'아래쪽 현관 매트로 이동해 줘':'← 사과밭　 ↑ 두 집　 낚시 데크 ↗')}
 love.onclick=()=>{actions.push('heart');until=performance.now()+1800};plant.onclick=()=>{equip(2);actions.push('flower')}
@@ -1479,6 +1486,7 @@ if(peer?.greet&&peer.greet!==seenGreeting){seenGreeting=peer.greet;const pal=gua
 const landed=!!((bite||fishRhythm.reel)&&d.caught&&d.caught!==catchStamp);if(d.care)startCare(d.care);bite=d.bite;catchStamp=d.caught;fishRhythm={teases:d.teases,reel:d.reel};catchSpecies=d.expedition?.catch||0
 backpack.update(d)
 if(d.dex){dexView=d.dex;showDex()}
+if(room&&Array.isArray(d.home)){houseList=d.home;houseLayouts[room]?.draw(d.home)}else if(!room)houseList=[]
 shopState={shells:d.shells||0,stock:d.shop||shopState.stock,bag:d.bag||[]};if(shop.open)showShop()
 if(Array.isArray(d.closet)&&d.closet.join()!==myCloset.join())myCloset=d.closet
 if(dress.open)showCloset()
@@ -1691,7 +1699,7 @@ if(voyage.locked()||bag.open||menu.open||picnic?.seat||voyage.seated||voyage.sai
 if(dx||dz)goal=null
 if(goal){dx=goal.x-x;dz=goal.z-z;if(Math.hypot(dx,dz)<.06)goal=null}
 let l=Math.hypot(dx,dz),v=Math.min(1,step/(l||1))
-function ok(a,b){if(!room&&voyage.inFishingWater(a,b))return false;if(voyage.arena)return Math.hypot(a,b)<5.6;if(voyage.land)return voyage.walkable(a,b);if(room)return Math.abs(a)<4.96&&Math.abs(b)<3.73&&!(a< -1.96&&b<.82)&&!(a>1&&b< -1.08)&&Math.hypot(a-3,b-.2)>1.38;return HomeTerrain.canStep(x,z,a,b)&&walls.every(([h,k,w])=>Math.hypot(a-h,b-k)>w)}
+function ok(a,b){if(!room&&voyage.inFishingWater(a,b))return false;if(voyage.arena)return Math.hypot(a,b)<5.6;if(voyage.land)return voyage.walkable(a,b);if(room)return Math.abs(a)<4.96&&Math.abs(b)<3.73&&!(a< -1.96&&b<.82)&&!(a>1&&b< -1.08)&&Math.hypot(a-3,b-.2)>1.38&&houseList.every(p=>p.id==='rug'||Math.hypot(a-p.x,b-p.z)>.5||Math.hypot(a-p.x,b-p.z)>Math.hypot(x-p.x,z-p.z));return HomeTerrain.canStep(x,z,a,b)&&walls.every(([h,k,w])=>Math.hypot(a-h,b-k)>w)}
 const prevX=x,prevZ=z
 if(ok(x+dx*v,z))x+=dx*v;if(ok(x,z+dz*v))z+=dz*v
 if(Math.hypot(x-prevX,z-prevZ)>.008&&t>=nextStepAt&&!voyage.sailing()&&!picnic?.seat){

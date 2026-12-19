@@ -141,3 +141,16 @@ test('FARM-02 ③: 가방에서 먹기·복슬이 주기·요리 버튼이 서�
   bag.update({ snack: 0, fish: 0, bag: [] })
   assert.match(nodes['.bag-food'].innerHTML, /밭에서 키워/)
 })
+
+test('BUILD-01: 가방의 가구 칸에서 놓기를 누르면 place:<id>를 보낸다', () => {
+  const sent = [], nodes = {}, doc = { activeElement: { focus() {} } }
+  const dialog = { ownerDocument: doc, querySelector: id => nodes[id] ??= {}, showModal() {}, close() {} }
+  const bag = createBag(dialog, {}, ['빈손'], () => {}, () => {}, a => sent.push(a))
+  bag.update({ snack: 0, fish: 0, bag: [{ id: 'chair', name: '의자', kind: 'furniture', n: 2 }] })
+  assert.match(nodes['.bag-furn'].innerHTML, /의자 <b>2<\/b>/)
+  const click = use => nodes['.bag-furn'].onclick({ target: { closest: () => ({ dataset: { use } }) } })
+  click('place:chair'); click('place:chair:1:1')
+  assert.deepEqual(sent, ['place:chair'], '칸은 화면이 정한다')
+  bag.update({ snack: 0, fish: 0, bag: [] })
+  assert.match(nodes['.bag-furn'].innerHTML, /섬 가게/)
+})

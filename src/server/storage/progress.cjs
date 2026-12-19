@@ -8,6 +8,7 @@ const Items = require('../../shared/items.js');
 const Closet = require('../../shared/closet.js');
 const dex = require('../domain/dex.cjs');
 const shop = require('../domain/shop.cjs');
+const House = require('../domain/home.cjs');
 const { randomUUID } = require('node:crypto');
 
 const validLook = value => typeof value === 'string' && /^[0-3]{4}[012]$/.test(value);
@@ -34,7 +35,7 @@ function load(file) {
   }
   const data = JSON.parse(raw);
   if (data?.version !== 1 || !Array.isArray(data.flowers) || data.flowers.length > 200 ||
-      (data.farm!==undefined&&!farm.loadable(data.farm)) || !data.flowers.every(validFlower) || !data.profiles || typeof data.profiles !== 'object' ||
+      (data.farm!==undefined&&!farm.loadable(data.farm)) || (data.home!==undefined&&!House.valid(data.home)) || !data.flowers.every(validFlower) || !data.profiles || typeof data.profiles !== 'object' ||
       Array.isArray(data.profiles) || !Object.entries(data.profiles).every(([id, p]) =>
         ['yun', 'park'].includes(id) && validPlayer(p))) throw Error('Invalid save');
   return data;
@@ -51,7 +52,7 @@ function replace(file, json) {
 }
 
 function openProgress(dir) {
-  if (!dir) return { flowers: [], farm: farm.fresh(), restore: () => null, save: () => 'off' };
+  if (!dir) return { flowers: [], farm: farm.fresh(), home: House.fresh(), restore: () => null, save: () => 'off' };
   if (!path.isAbsolute(dir)) throw Error('Use an absolute save directory outside the project');
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const root = fs.realpathSync(path.resolve(__dirname, '../../..'));
@@ -69,8 +70,10 @@ function track(data, commit, local = false) {
   let committed = JSON.stringify(data);
   // Old four-plot saves move into the first plots of the 4×4 field (FARM-02).
   const plot = farm.upgrade(data.farm);
+  // BUILD-01: furniture in both houses, shared like the farm.
+  const home = data.home ? structuredClone(data.home) : House.fresh();
   return {
-    flowers: data.flowers, farm: plot,
+    flowers: data.flowers, farm: plot, home,
     restore(profile, now) {
       const p = data.profiles[profile];
       if (!p) return null;
@@ -89,6 +92,7 @@ function track(data, commit, local = false) {
       if(player.closet){if(!Closet.valid(player.closet))throw Error('Invalid closet');data.profiles[profile].closet=[...player.closet]}
       if(player.items&&Object.keys(player.items).length){if(!Items.valid(player.items))throw Error('Invalid bag');data.profiles[profile].items={...player.items}}
       if(data.farm||plot.some(p=>p[1]!==0))data.farm=plot;
+      if(data.home||home[1].length||home[2].length){if(!House.valid(home))throw Error('Invalid home');data.home=structuredClone(home)}
       const json = JSON.stringify(data);
       if (committed === json) return 'saved';
       try { await commit(json); }
@@ -116,9 +120,9 @@ function hostedProgress() {
     revision = row.revision;
     const data = row.state === null
       ? { version: 1, profiles: {}, flowers: [] }
-      : { version: row.state.schemaVersion, profiles: row.state.profiles, flowers: row.state.flowers, ...(row.state.farm?{farm:row.state.farm}:{}) };
+      : { version: row.state.schemaVersion, profiles: row.state.profiles, flowers: row.state.flowers, ...(row.state.farm?{farm:row.state.farm}:{}), ...(row.state.home?{home:row.state.home}:{}) };
     return track(data, async () => {
-      const state = { schemaVersion: data.version, profiles: data.profiles, flowers: data.flowers, ...(data.farm?{farm:data.farm}:{}) };
+      const state = { schemaVersion: data.version, profiles: data.profiles, flowers: data.flowers, ...(data.farm?{farm:data.farm}:{}), ...(data.home?{home:data.home}:{}) };
       const result = await checkpoint.write(revision, state);
       revision = result.revision;
     });
