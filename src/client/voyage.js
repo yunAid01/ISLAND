@@ -1269,24 +1269,37 @@ function petFace(look,mood){
     g.lineWidth=width;g.stroke(curve)
   }
   const surprise=mood==='surprise',pout=mood==='pout',grin=mood==='grin',blink=mood==='blink'
-  const rabbit=look.name==='rabbit-pet'
-  // 곰돌이: a wide round muzzle. 토끼: a small muzzle with two front teeth.
-  oval(128,166,rabbit?28:46,rabbit?22:33,look.muzzle)
+  const rabbit=look.name==='rabbit-pet',dragon=look.kind==='dragon'
+  // 곰돌이: a wide round muzzle. 토끼: a small muzzle with two front teeth. 용용이: soft mint snout + baby fang.
+  oval(128,dragon?164:166,dragon?48:rabbit?28:46,dragon?30:rabbit?22:33,look.muzzle)
   for(const side of [-1,1]){
     g.save();g.translate(128,0);g.scale(side,1)
     oval(70,162,15,9,look.blush)
     if(blink||grin)pen('M30 130 Q44 120 58 130',7)
     else if(surprise){oval(44,128,13,16,ink);oval(40,122,5,5,'white')}
+    else if(dragon){oval(44,128,12,14,ink);oval(40,122,4.8,4.8,'white');oval(48,134,2.4,2.4,'white')}
     else{oval(44,130,10,12,ink);oval(41,125,4,4,'white')}
     if(pout)pen('M28 108 L58 116',5)
     g.restore()
   }
-  oval(128,152,12,8,look.nose)
-  if(surprise)oval(128,182,9,11,ink)
-  else if(pout)pen('M116 184 Q128 176 140 184',5)
-  else if(grin)pen('M110 172 Q128 196 146 172 Z',5,'#ff8fa0')
-  else pen('M128 160 L128 170 M114 176 Q121 182 128 172 Q135 182 142 176',5)
-  if(rabbit&&!surprise&&!grin)pen('M122 178 L122 188 L134 188 L134 178 M128 178 L128 188',3,'#ffffff')
+  if(dragon){
+    // Cute baby-dragon nostrils instead of a dog nose.
+    oval(115,152,4.5,3.2,look.nose);oval(141,152,4.5,3.2,look.nose)
+    if(surprise)oval(128,180,9,11,ink)
+    else if(pout)pen('M114 182 Q128 173 142 182',5)
+    else if(grin)pen('M108 170 Q128 197 148 170 Z',5,'#ff8fa0')
+    else{
+      pen('M110 172 Q128 185 146 172',5)
+      pen('M133 176 L137 185 L141 175 Z',2.5,'#ffffff')
+    }
+  }else{
+    oval(128,152,12,8,look.nose)
+    if(surprise)oval(128,182,9,11,ink)
+    else if(pout)pen('M116 184 Q128 176 140 184',5)
+    else if(grin)pen('M110 172 Q128 196 146 172 Z',5,'#ff8fa0')
+    else pen('M128 160 L128 170 M114 176 Q121 182 128 172 Q135 182 142 176',5)
+    if(rabbit&&!surprise&&!grin)pen('M122 178 L122 188 L134 188 L134 178 M128 178 L128 188',3,'#ffffff')
+  }
   const texture=new T.CanvasTexture(canvas)
   texture.colorSpace=T.SRGBColorSpace
   return texture
@@ -1305,6 +1318,8 @@ function dressPet(p,index){
   p.maps[0].dispose();p.maps[1].dispose()
   // actor.animate selects the first two maps on each blink.
   p.maps[0]=faces[0];p.maps[1]=faces[1];p.faceMat.map=faces[0]
+  const dragonWings=[]
+  let dragonTail=null
   for(let i=0;i<2;i++){
     const side=i?1:-1
     // The shared rig animates its floppy dog ears; hide them and grow this pet's own ears on the head.
@@ -1312,12 +1327,16 @@ function dressPet(p,index){
     p.arms[i].children[0].material.color.set(look.furHex)
     p.legs[i].children[0].material.color.set(look.furHex)
     if(dragon){
-      // Short round horns instead of ears, and a small wing on each side of the back.
-      const horn=peak(p.head,0xffe7a8,.3*side,.98,-.05,.05,.26,.1)
-      horn.name='dragon-horn';horn.rotation.z=-.22*side
-      ball(0xffe7a8,0,.15,0,.11,.08,.11,horn)
-      const wing=ball(0x9fdcb3,.36*side,.6,-.38,.06,.28,.2,p.body)
-      wing.name='dragon-wing';wing.rotation.z=.5*side
+      // Seated golden-ivory horns with base rings and articulated flapping dragon wings.
+      const horn=peak(p.head,0xffe396,.34*side,.66,.04,.055,.28,.125)
+      horn.name='dragon-horn';horn.rotation.set(.12,0,-.34*side)
+      ball(0xdfb057,0,-.11,0,.135,.05,.135,horn)
+      ball(0xffe396,0,.14,0,.065,.065,.065,horn)
+      const wing=new T.Group();wing.name='dragon-wing';wing.position.set(.32*side,.68,-.33);p.body.add(wing)
+      const armBone=ball(0x4ca872,.18*side,.08,-.05,.22,.055,.055,wing);armBone.rotation.z=.32*side
+      const upperLobe=ball(0x9ee6b8,.28*side,.10,-.09,.24,.17,.045,wing);upperLobe.rotation.set(.18,-.22*side,.34*side)
+      const lowerLobe=ball(0x7dd49e,.22*side,-.05,-.11,.19,.13,.04,wing);lowerLobe.rotation.set(.12,-.18*side,.12*side)
+      dragonWings.push({wing,side})
     }else if(rabbit){
       const ear=ball(look.furHex,.27*side,.86,-.05,.16,.46,.12,p.head)
       ear.name='rabbit-ear';ear.rotation.z=-.16*side
@@ -1328,13 +1347,24 @@ function dressPet(p,index){
       ball(look.inner,0,0,.55,.6,.6,.4,ear)
     }
   }
-  // A round tail: fluffy white for 토끼, small and fur-coloured for 곰돌이.
+  // A round tail: fluffy white for 토끼, small and fur-coloured for 곰돌이, articulated dragon tail for 용용이.
   if(dragon){
-    // Back spikes, a cream belly and a tapering tail.
-    for(let k=0;k<3;k++)peak(p.body,0x3f9e68,0,.95-k*.2,-.43-k*.02,.01,.18,.09-k*.012).name='dragon-spike'
-    ball(look.inner,0,.55,.38,.3,.34,.12,p.body).name='dragon-belly'
-    const tail=ball(look.furHex,0,.32,-.6,.14,.12,.3,p.body);tail.name='pet-tail';tail.rotation.x=-.5
-    ball(0x3f9e68,0,.05,-.9,.6,.6,.5,tail)
+    // Soft sculpted snout on the front of the head so 용용이 reads as a cute baby dragon in 3D.
+    const snout=ball(0xd6f2c8,0,-.12,.60,.26,.16,.18,p.head);snout.name='dragon-snout'
+    for(const s0 of [-1,1])ball(0x2f6b4a,.075*s0,.025,.14,.032,.024,.025,snout)
+    // Prominent golden-amber dorsal spikes along the back (visible from behind in VIEW-01).
+    for(let k=0;k<3;k++){
+      const sp=peak(p.body,0xffcf6e,0,.92-k*.22,-.41-k*.04,.015,.22-k*.02,.095-k*.01)
+      sp.name='dragon-spike';sp.rotation.x=-.72-k*.08
+    }
+    // Ribbed cream belly.
+    const belly=ball(look.inner,0,.55,.38,.31,.35,.13,p.body);belly.name='dragon-belly'
+    for(let r=-1;r<=1;r++)ball(0xe8cb8e,0,r*.24,.82,.72,.08,.18,belly)
+    // Multi-segment tapering tail with golden spade tip (wags in update loop).
+    dragonTail=new T.Group();dragonTail.name='pet-tail';dragonTail.position.set(0,.34,-.42);p.body.add(dragonTail)
+    const seg1=ball(look.furHex,0,-.02,-.18,.15,.13,.24,dragonTail);seg1.rotation.x=-.22
+    const seg2=ball(look.furHex,0,.03,-.40,.11,.10,.20,dragonTail);seg2.rotation.x=.16
+    const tip=peak(dragonTail,0xffcf6e,0,.10,-.58,.015,.22,.11);tip.rotation.x=-1.15
   }else ball(rabbit?0xffffff:look.furHex,0,.5,-.46,rabbit?.17:.12,rabbit?.17:.12,rabbit?.17:.12,p.body).name='pet-tail'
   let yaw=0
   return (age,t,distance,dt)=>{
@@ -1344,6 +1374,15 @@ function dressPet(p,index){
       if(!resting)yaw=target
       else yaw+=Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw))*(1-Math.exp(-7*dt))
       p.body.rotation.y=yaw
+    }
+    if(dragon){
+      const lively=age<5400||(distance!==undefined&&distance>.28)
+      const flap=Math.sin(t*(lively?.014:.0055))*(lively?.48:.18)
+      for(const {wing,side} of dragonWings){
+        wing.rotation.y=side*(.25+flap)
+        wing.rotation.z=side*(.12+flap*.35)
+      }
+      if(dragonTail)dragonTail.rotation.y=Math.sin(t*(lively?.011:.0048))*(lively?.34:.16)
     }
     const blink=(t+index*1207)%3900<110
     p.faceMat.map=faces[age<1100?2:age<3000?3:age<5400?4:blink?1:0]

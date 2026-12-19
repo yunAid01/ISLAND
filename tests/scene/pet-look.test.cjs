@@ -90,3 +90,35 @@ test('용용이는 뿔·날개·등 가시·배·꼬리가 있는 초록 아기�
   assert.ok(green.g>green.r&&green.g>green.b,'green fur')
   for(const ear of dragon.ears)assert.equal(ear.children[0].visible,false)
 })
+
+test('PET-01 퀄리티: 용용이는 뿔이 머리에 밀착되고 주둥이·날개 퍼덕임·꼬리 흔들기·4표정이 동작한다', () => {
+  const { dressPet } = load();
+  const dragon = rig();
+  const update = dressPet(dragon, 2);
+  let snout = 0;
+  const horns = [], wings = [];
+  let tail = null;
+  for (const root of [dragon.head, dragon.body]) {
+    root.traverse(o => {
+      if (o.name === 'dragon-snout') snout++;
+      if (o.name === 'dragon-horn') horns.push(o);
+      if (o.name === 'dragon-wing') wings.push(o);
+      if (o.name === 'pet-tail') tail = o;
+    });
+  }
+  assert.equal(snout, 1, 'sculpted dragon snout exists');
+  assert.equal(horns.length, 2);
+  for (const h of horns) assert.ok(h.position.y < 0.85, 'horns sit snugly on head, not floating: ' + h.position.y);
+
+  // Wings flap and tail wags over time.
+  update(Infinity, 0, 0.5, 0.016);
+  const w0 = wings[0].rotation.y, t0 = tail.rotation.y;
+  update(Infinity, 260, 0.5, 0.016);
+  assert.notEqual(wings[0].rotation.y, w0, 'dragon wings flap');
+  assert.notEqual(tail.rotation.y, t0, 'dragon tail wags');
+
+  // Dragon also has 4 distinct expressions and reuses textures.
+  const frames = [Infinity, 400, 1900, 3950, Infinity].map(age => { update(age, 800); return dragon.faceMat.map; });
+  assert.equal(new Set(frames.map(f => JSON.stringify(f.image.strokes))).size, 4);
+  assert.equal(frames[0], frames[4]);
+});
