@@ -112,3 +112,27 @@ test('IslandMap includes renewed home island landmarks on walkable ground and re
   IslandMap.chart(c.getContext('2d'), 520, 340, 2);
   assert.ok(calls.includes('quadraticCurveTo') && calls.includes('arc'), 'sea chart draws routes and islands');
 });
+
+test('Hill landmarks anchor deep into the slope with zero floating bases and terrain-conforming delicate flowers', () => {
+  const HomeLandmarks = require('../../src/client/landmark/home-landmarks.js');
+  const root = new T.Group();
+  HomeLandmarks.build(T, root, H);
+  root.updateMatrixWorld(true);
+
+  for (const id of ['landmark:home-windmill', 'landmark:home-gazebo', 'landmark:home-harbor-lighthouse']) {
+    const obj = root.getObjectByName(id);
+    const box = new T.Box3().setFromObject(obj);
+    assert.ok(box.min.y <= obj.position.y - 1.2, `${id} foundation must embed into hill slope (minY=${box.min.y.toFixed(2)}, baseY=${obj.position.y.toFixed(2)})`);
+  }
+
+  const flowers = [];
+  root.traverse(o => { if (o.name === 'home-windmill-flower') flowers.push(o); });
+  assert.ok(flowers.length >= 10, `expected delicate wildflower clusters around windmill, got ${flowers.length}`);
+  const wp = new T.Vector3();
+  for (const fl of flowers) {
+    fl.getWorldPosition(wp);
+    assert.ok(H.walkable(wp.x, wp.z), `flower at (${wp.x.toFixed(1)}, ${wp.z.toFixed(1)}) must be on walkable ground, not over water`);
+    const groundY = H.heightAt(wp.x, wp.z);
+    assert.ok(Math.abs(wp.y - groundY) < 0.08, `flower must sit on terrain slope (y=${wp.y.toFixed(2)} vs ground=${groundY.toFixed(2)})`);
+  }
+});
