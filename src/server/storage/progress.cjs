@@ -1,0 +1,129 @@
+'use strict';
+const voyage = require('../domain/voyage.cjs');
+const farm = require('../domain/farm.cjs');
+const fs = require('node:fs');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+
+const validLook = value => typeof value === 'string' && /^[0-3]{4}[012]$/.test(value);
+const validSuits = value => Array.isArray(value) && value.length === 2 &&
+  value.every(item => typeof item === 'string' && /^[a-f0-9]{12}[0-4][0-2]$/.test(item));
+
+function validPlayer(p) {
+  return p && (p.crops===undefined || Number.isSafeInteger(p.crops)&&p.crops>=0) && (p.voyage === undefined || voyage.valid(p.voyage)) && [p.snack, p.fish, p.harvest, p.full].every(n => Number.isSafeInteger(n) && n >= 0)
+    && p.full <= 100 && (p.look === null || validLook(p.look))
+    && (p.suits === null || validSuits(p.suits));
+}
+
+function validFlower(f) {
+  return f && Number.isFinite(f.x) && Number.isFinite(f.z) && Math.hypot(f.x, f.z) <= 28
+    && [0, 1].includes(f.slot) && (f.grown === undefined || typeof f.grown === 'boolean');
+}
+
+function load(file) {
+  let raw;
+  try { raw = fs.readFileSync(file, 'utf8'); }
+  catch (error) {
+    if (error.code === 'ENOENT') return { version: 1, profiles: {}, flowers: [] };
+    throw error;
+  }
+  const data = JSON.parse(raw);
+  if (data?.version !== 1 || !Array.isArray(data.flowers) || data.flowers.length > 200 ||
+      (data.farm!==undefined&&!farm.valid(data.farm)) || !data.flowers.every(validFlower) || !data.profiles || typeof data.profiles !== 'object' ||
+      Array.isArray(data.profiles) || !Object.entries(data.profiles).every(([id, p]) =>
+        ['yun', 'park'].includes(id) && validPlayer(p))) throw Error('Invalid save');
+  return data;
+}
+
+function replace(file, json) {
+  const temp = file + '.' + randomUUID() + '.tmp';
+  try {
+    fs.writeFileSync(temp, json, { flag: 'wx', mode: 0o600, flush: true });
+    fs.renameSync(temp, file);
+  } finally {
+    fs.rmSync(temp, { force: true });
+  }
+}
+
+function openProgress(dir) {
+  if (!dir) return { flowers: [], farm: farm.fresh(), restore: () => null, save: () => 'off' };
+  if (!path.isAbsolute(dir)) throw Error('Use an absolute save directory outside the project');
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const root = fs.realpathSync(path.resolve(__dirname, '../../..'));
+  const relative = path.relative(root, fs.realpathSync(dir));
+  if (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep))
+    throw Error('Keep saves outside the project');
+  const file = path.join(dir, 'island.json');
+  let data;
+  try { data = load(file); }
+  catch { throw Error('Cannot load island progress. Check or restore the save before restarting.'); }
+  return track(data, json => replace(file, json), true);
+}
+
+function track(data, commit, local = false) {
+  let committed = JSON.stringify(data);
+  const plot = data.farm??farm.fresh();
+  return {
+    flowers: data.flowers, farm: plot,
+    restore(profile, now) {
+      const p = data.profiles[profile];
+      if (!p) return null;
+      const { snack, fish, harvest, look, suits, full } = p;
+      return { ...(p.voyage ? {voyage:structuredClone(p.voyage)} : {}), snack, fish, harvest, look, suits, crops:p.crops||0, pet: { full, last: now } };
+    },
+    async save(profile, player) {
+      const { snack, fish, harvest = 0, look = null, suits = null, pet } = player;
+      data.profiles[profile] = { snack, fish, harvest, full: Math.round(pet.full), look, suits };
+      if (player.voyage && JSON.stringify(player.voyage) !== JSON.stringify(voyage.fresh())) {
+        if (!voyage.valid(player.voyage)) throw Error('Invalid voyage');
+        data.profiles[profile].voyage = structuredClone(player.voyage);
+      }
+      if(player.crops)data.profiles[profile].crops=player.crops;
+      if(data.farm||plot.some(n=>n!==0))data.farm=plot;
+      const json = JSON.stringify(data);
+      if (committed === json) return 'saved';
+      try { await commit(json); }
+      catch (error) {
+        if (local) return 'failed';
+        throw error;
+      }
+      committed = json;
+      return 'saved';
+    }
+  };
+}
+
+// One hosted process owns one revision. Never accept new syncs after an
+// ambiguous write: only a fresh process can restore from the authoritative row.
+function hostedProgress() {
+  let checkpoint, current, revision, failed = false;
+  let tail = Promise.resolve();
+
+  async function restore() {
+    checkpoint = require('./supabase-checkpoint.cjs').openSupabaseCheckpoint();
+    const row = await checkpoint.read();
+    revision = row.revision;
+    const data = row.state === null
+      ? { version: 1, profiles: {}, flowers: [] }
+      : { version: row.state.schemaVersion, profiles: row.state.profiles, flowers: row.state.flowers, ...(row.state.farm?{farm:row.state.farm}:{}) };
+    return track(data, async () => {
+      const state = { schemaVersion: data.version, profiles: data.profiles, flowers: data.flowers, ...(data.farm?{farm:data.farm}:{}) };
+      const result = await checkpoint.write(revision, state);
+      revision = result.revision;
+    });
+  }
+
+  return function enqueue(apply) {
+    // Serialize the entire mutation, not just the final write. This keeps a
+    // second request from observing uncommitted flowers or player inventory.
+    const task = tail.then(async () => {
+      if (failed) throw Error('Checkpoint unavailable');
+      current ??= await restore();
+      return apply(current);
+    });
+    tail = task.catch(() => { failed = true; });
+    return task;
+  };
+}
+
+module.exports = { hostedProgress, openProgress, validLook, validSuits };

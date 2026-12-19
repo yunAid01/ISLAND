@@ -1,0 +1,18 @@
+{
+  "name": "island",
+  "private": true,
+  "description": "꾸익 섬 — 둘이 같이 사는 작은 3D 섬 게임 (Three.js + Node, 의존성 없음)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node island.cjs",
+    "private": "node -e \"process.env.ISLAND_PRIVATE='1';require('./island.cjs')\"",
+    "test": "node scripts/check.cjs",
+    "test:unit": "node scripts/check.cjs unit",
+    "test:integration": "node scripts/check.cjs integration",
+    "test:scene": "node scripts/check.cjs scene",
+    "test:one": "node --test",
+    "check": "node scripts/check.cjs && node scripts/check-tdd.cjs"
+  }
+}

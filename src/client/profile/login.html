@@ -1,0 +1,41 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꾸익 섬 · 로그인</title>
+<style>
+body{background:#d7efe3;color:#284738;display:grid;place-items:center;min-height:95vh;font:16px system-ui}
+form{display:grid;gap:14px;background:#fffaeb;padding:30px;border-radius:24px;width:min(320px,74vw)}
+input,button{font:inherit;border:1px solid #9aaa99;padding:12px;border-radius:12px;min-width:0}
+button{background:#28594a;color:white}p,h1{margin:0}
+</style>
+<form id="login" method="post">
+<h1>🌿 꾸익 섬</h1><p>초대받은 계정으로 로그인하세요.</p>
+<label for="email">이메일</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">비밀번호</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="submitLogin">입장하기</button><p role="status" id="message"></p>
+</form>
+<script>
+document.querySelector('form').onsubmit = async event => {
+  event.preventDefault();
+  submitLogin.disabled = true;
+  message.textContent = '계정 확인 중…';
+  try {
+    const config = await (await fetch('/login-config')).json();
+    const auth = await fetch(config.origin + '/auth/v1/token?grant_type=password', {
+      method: 'POST', redirect: 'error', headers: { apikey: config.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.value.trim(), password: password.value })
+    });
+    if (!auth.ok) throw Error();
+    const { access_token } = await auth.json();
+    const session = await fetch('/session', {
+      method: 'POST', redirect: 'error', headers: { Authorization: 'Bearer ' + access_token }
+    });
+    if (!session.ok) throw Error();
+    location.replace('/');
+  } catch {
+    message.textContent = '입장할 수 없어요. 계정과 초대 여부를 확인해 주세요.';
+  } finally {
+    password.value = '';
+    submitLogin.disabled = false;
+  }
+};
+</script></html>

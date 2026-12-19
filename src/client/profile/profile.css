@@ -1,0 +1,24 @@
+#profilePicker{width:min(530px,84vw);padding:28px;border:1px solid #dddfc2;border-radius:24px;background:#fff9e9;color:#324c40;text-align:center;box-shadow:0 22px 80px #102e3566}
+#profilePicker::backdrop{background:linear-gradient(155deg,#173a39e8,#477a6bdd)}
+#profilePicker h1{font-size:32px;margin:6px 0}
+.preview-kicker{font-size:12px;letter-spacing:.14em;color:#4c7569}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 12px}
+#profilePicker .profile-card{margin:0;padding:16px 8px;border-radius:17px;min-height:120px;background:#e3efd7;border:2px solid transparent;box-shadow:none}
+#profilePicker .profile-card+button{background:#f7e3df}
+#profilePicker .profile-card:hover,#profilePicker .profile-card:focus-visible{border-color:#47776c}
+#profilePicker .profile-card span{display:block;font-size:30px;margin-bottom:3px}
+#profileFeedback{min-height:1.5em;color:#873f40}
+@media(max-width:390px){#profilePicker{padding:15px}
+.profile-grid{gap:8px}}
+
+/* Character stickers are decorative; labels and input targets stay intact. */
+.kkuik-title{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px}
+.kkuik-pair{display:inline-flex;align-items:center;flex:none;gap:2px;pointer-events:none}
+.kkuik-sticker{display:block;object-fit:contain;pointer-events:none}
+.kkuik-pair .kkuik-sticker{width:30px;height:30px}
+#profilePicker .profile-card .kkuik-sticker{width:76px;height:76px;margin:0 auto 6px}
+@media(max-width:390px){
+  .kkuik-title{font-size:19px;gap:3px 5px}
+  .kkuik-pair .kkuik-sticker{width:23px;height:23px}
+  #profilePicker .profile-card .kkuik-sticker{width:62px;height:62px}
+}

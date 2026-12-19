@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꾸익 섬 · 우리 둘의 옷장</title>
+<style>
+:root{font:15px/1.5 system-ui,sans-serif;color:#374b40;background:#e8efe0}
+*{box-sizing:border-box}body{margin:0;padding:clamp(16px,4vw,48px)}
+main{max-width:1120px;margin:auto}
+header{margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,35px);letter-spacing:-.06em}
+header p{color:#617b68;font-size:13px;margin-top:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.85fr);gap:18px}
+.stage,.controls{border:1px solid #d0dbc8;background:#fff9ed;border-radius:26px;overflow:hidden;box-shadow:0 12px 34px #596b4820}
+.stage{position:relative;min-height:440px;display:flex;flex-direction:column}
+#scene{width:100%;height:400px;display:block;touch-action:none;background:#fef7e8}
+.names{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:16px;font-weight:750;padding:0 7% 14px}
+.names span:first-child{color:#356f94}.names span:last-child{color:#648c34}
+.turn{display:flex;justify-content:center;gap:8px;padding:0 14px 18px}
+.controls{padding:22px;display:grid;gap:15px;align-content:start}
+.profile{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid #d5dfca;border-radius:13px;padding:9px 15px;background:#f6f7e9;cursor:pointer}
+button[aria-pressed=true]{background:#dbe9cc;border-color:#729b6d;font-weight:750}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #50977b;outline-offset:2px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:5px;font-size:13px;font-weight:650;min-width:0}
+select{width:100%;min-width:0;padding:10px 8px;border-radius:10px;border:1px solid #d5dfca;background:#fffdf7}
+.color-row{display:flex;gap:10px;align-items:center}
+.color-row input{width:45px;height:34px;padding:0;border:1px solid #c9d8c3;border-radius:8px;background:#fff}
+#reset{justify-self:start;background:#fff6dd}
+.note{color:#64786a;font-size:12px;margin-top:12px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.stage{min-height:auto}#scene{height:300px}.controls{padding:17px}}
+</style>
+<main>
+<header><div><h1>우리 둘의 옷장</h1><p>꾸익 섬 · 3D 캐릭터 디자인 검수</p></div><button id="reset" type="button">기본 모습</button></header>
+<div class="layout">
+<section class="stage" aria-label="두 캐릭터 3D 미리보기">
+<canvas id="scene"></canvas><div class="names"><span>윤꾸익</span><span>박꾸익</span></div>
+<div class="turn"><button id="left" type="button">↶ 왼쪽으로</button><button id="front" type="button">정면</button><button id="right" type="button">오른쪽으로 ↷</button></div>
+</section>
+<section class="controls">
+<h2>꾸미기</h2>
+<div class="profile" aria-label="꾸밀 캐릭터"><button id="yun" aria-pressed="true">윤꾸익</button><button id="park" aria-pressed="false">박꾸익</button></div>
+<div class="fields">
+<label>머리 스타일<select id="hair"></select></label>
+<label>머리 색상<select id="haircolor"></select></label>
+<label>피부색<select id="skin"><option value="0">살구빛</option><option value="1">크림</option><option value="2">구릿빛</option><option value="3">밤색</option></select></label>
+<label>상의 색상<select id="top"></select></label>
+<label>옷 모양<select id="cut"></select></label>
+<label>옷 무늬<select id="pattern"></select></label>
+<label>옷 색상<div class="color-row"><input id="base" type="color"></div></label>
+<label>무늬 색상<div class="color-row"><input id="accent" type="color"></div></label>
+</div>
+<p class="note">이 화면에서는 두 사람의 외형을 독립적으로 바꿔볼 수 있어요. 실제 게임 저장 데이터에 연결하지 않은 검수용입니다.</p>
+</section></div>
+</main>
+<script src="../three.min.js"></script>
+<script src="../src/client/character/wardrobe.js"></script>
+<script>
+'use strict';
+const T=THREE, api=KkuikWardrobe, $=id=>document.getElementById(id);
+const states=Object.fromEntries(['yun','park'].map(p=>[p,{...api.defaults[p]}]));
+let selected='yun',angle=0;
+for(const [id,items] of [['hair',api.hairNames],['haircolor',api.hairColorNames],['top',api.shirtNames],['cut',api.cutNames],['pattern',api.patternNames]]){
+ for(const [i,name] of items.entries())$(id).add(new Option(name,i));
+}
+const scene=new T.Scene();scene.background=new T.Color(0xfaf4e8);
+const camera=new T.OrthographicCamera(-3.8,3.8,2.65,-2.65,.1,50);
+const renderer=new T.WebGLRenderer({canvas:$('scene'),antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.outputColorSpace=T.SRGBColorSpace;
+scene.add(new T.HemisphereLight(0xfff9e7,0xffd9bd,2.0));
+const key=new T.DirectionalLight(0xfff3d6,2.8);key.position.set(-5,8,7);scene.add(key);
+const fill=new T.DirectionalLight(0xd7e8ff,1.1);fill.position.set(5,4,-4);scene.add(fill);
+function ball(parent,color,x,y,z,w,h,d){
+ const p=new T.Mesh(new T.SphereGeometry(1,32,24),new T.MeshStandardMaterial({color,roughness:.88}));p.position.set(x,y,z);p.scale.set(w,h,d);parent.add(p);return p;
+}
+const floor=new T.Mesh(new T.PlaneGeometry(100,100),new T.MeshStandardMaterial({color:0xfaf4e8}));floor.rotation.x=-Math.PI/2;floor.position.y=-.25;scene.add(floor);
+const models={};
+function actor(profile,x){
+ const body=new T.Group(),root=new T.Group(),head=new T.Group();root.position.x=x;root.add(body);scene.add(root);body.add(head);head.position.y=1.41;
+ const coat=ball(body,0xffffff,0,.56,0,.53,.437,.44);
+ const arms=[],legs=[];
+ for(const sign of [-1,1]){
+  const arm=new T.Group();arm.position.set(sign*.445,.69,0);body.add(arm);arms.push(arm);
+  ball(arm,0xffdfc1,sign*.064,-.18,.045,.12,.218,.144);arm.rotation.z=sign*.22;
+  const leg=new T.Group();leg.position.set(sign*.225,.34,0);body.add(leg);legs.push(leg);ball(leg,profile==='yun'?0x36536f:0x824f68,0,-.17,.045,.17,.17,.215);
+ }
+ const base=new T.Mesh(new T.CylinderGeometry(1.06,1.12,.15,64),new T.MeshStandardMaterial({color:profile==='yun'?0xb9dce6:0xd5e8a9,roughness:.9}));
+ base.position.set(x,-.11,0);scene.add(base);
+ const shadow=new T.Mesh(new T.CircleGeometry(.74,48),new T.MeshBasicMaterial({color:0x586e54,transparent:true,opacity:.19}));shadow.rotation.x=-Math.PI/2;shadow.position.set(x,-.03,.06);scene.add(shadow);
+ const wardrobe=api.createKkuikWardrobe(T,{head,body,coat,arms,legs},profile);
+ models[profile]={root,wardrobe};
+}
+actor('yun',-1.38);actor('park',1.38);
+function draw(){
+ const c=$('scene'),width=c.clientWidth,height=c.clientHeight,ar=width/height;
+ renderer.setSize(width,height,false);
+ const half=Math.max(1.8,3.18/ar);camera.left=-half*ar;camera.right=half*ar;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();camera.position.set(0,3.2,9);camera.lookAt(0,1.12,0);
+ for(const m of Object.values(models))m.root.rotation.y=angle;
+ renderer.render(scene,camera);
+}
+function show(){
+ const {look,suit}=states[selected];
+ for(const [id,value] of [['skin',look[0]],['haircolor',look[1]],['hair',look[2]],['top',look[3]],['pattern',suit[12]],['cut',suit[13]]])$(id).value=value;
+ $('base').value='#'+suit.slice(0,6);$('accent').value='#'+suit.slice(6,12);
+ for(const id of ['yun','park'])$(id).setAttribute('aria-pressed',String(id===selected));
+ draw();
+}
+function change(e){
+ if(e.target.id==='top')$('base').value='#'+api.tops[+$('top').value];
+ const look=['skin','haircolor','hair','top'].map(id=>$(id).value).join('')+'1';
+ const suit=$('base').value.slice(1)+$('accent').value.slice(1)+$('pattern').value+$('cut').value;
+ if(models[selected].wardrobe.style(look,suit))states[selected]={look,suit};
+ draw();
+}
+for(const id of ['skin','haircolor','hair','top','pattern','cut','base','accent'])$(id).addEventListener('input',change);
+for(const id of ['yun','park'])$(id).onclick=()=>{selected=id;show()};
+$('left').onclick=()=>{angle-=Math.PI/4;draw()};$('right').onclick=()=>{angle+=Math.PI/4;draw()};$('front').onclick=()=>{angle=0;draw()};
+$('reset').onclick=()=>{states[selected]={...api.defaults[selected]};models[selected].wardrobe.style(states[selected].look,states[selected].suit);show()};
+window.addEventListener('resize',draw);show();
+</script>
+</html>

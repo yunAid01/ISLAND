@@ -1,0 +1,24 @@
+# local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+
+# local saves and player data
+/saves/
+/save-data/
+/runtime/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.log
+
+# tooling artifacts
+/node_modules/
+/test-results/
+/playwright-report/
+.DS_Store
+Thumbs.db
