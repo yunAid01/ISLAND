@@ -76,7 +76,7 @@ const server=http.createServer(async(q,r)=>{
  // reveals only the running commit so a deploy can prove the right code is live.
  if(q.method==='GET'&&q.url==='/healthz'){
    r.setHeader('Content-Type','application/json')
-   return r.end(JSON.stringify({ok:true,commit:/^[0-9a-f]{40}$/.test(process.env.RENDER_GIT_COMMIT||'')?process.env.RENDER_GIT_COMMIT:null}))
+   return r.end(JSON.stringify({ok:true,commit:/^[0-9a-f]{40}$/.test(process.env.RENDER_GIT_COMMIT||'')?process.env.RENDER_GIT_COMMIT:null,save:runSync.health?.()??null}))
  }
  let session
  if (gate) {
