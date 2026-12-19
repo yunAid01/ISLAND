@@ -48,7 +48,8 @@ test('HOME-RELIEF: open meadows rise into gentle hills you can walk over from an
     if(home.walkable(ax,az)&&home.walkable(bx,bz)){assert.ok(home.canStep(ax,az,bx,bz),k.id);assert.ok(home.canStep(bx,bz,ax,az),k.id)}
    }
   }
-  assert.equal(home.heightAt(k.x+k.r+.01,k.z),0,k.id+' meets the flat ground at its rim')
+  const rim=[k.x+k.r+.01,k.z]
+  if(!home.hills.some(o=>o!==k&&Math.hypot(rim[0]-o.x,rim[1]-o.z)<o.r))assert.equal(home.heightAt(...rim),0,k.id+' meets the flat ground at its rim')
  }
 })
 test('HOME-RELIEF: the ground mesh follows the hills, and the ramps are stone stairs',()=>{

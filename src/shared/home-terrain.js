@@ -206,6 +206,21 @@
     {id:'terrace-orchard-ridge',x:-35,X:-27,z:-9,Z:-4,h:2.15,left:-42,right:-21,l:-7,r:-6,width:1.22,color:0x89a36e}
   ]
   const inBox=(x,z,a,b,c,d)=>x>=a&&x<=b&&z>=c&&z<=d
+  // HOME-RELIEF: gentle hills in the open meadows (outside the village, off ramps and ground patches).
+  // Smoothstep profile: flat at the rim, steepest slope ≈ 1.5·h/r, well under the 0.19-per-step limit.
+  const hills=[
+    {id:'hill-west-meadow',x:-36,z:18,r:7,h:2.88},{id:'hill-west-knoll',x:-30,z:27,r:5,h:1.98},
+    {id:'hill-west-cove',x:-42,z:4,r:4,h:1.44},{id:'hill-south-dune',x:-20,z:36,r:6,h:2.34},
+    {id:'hill-south-lookout',x:-8,z:38,r:7,h:2.88},{id:'hill-northeast-crest',x:36,z:-26,r:9,h:3.42},
+    {id:'hill-northeast-shoulder',x:36,z:-16,r:6,h:1.8},{id:'hill-north-knoll',x:24,z:-36,r:6,h:2.16},
+    {id:'hill-northwest-knoll',x:-36,z:-28,r:5,h:1.98},{id:'hill-east-bluff',x:44,z:-18,r:6,h:2.34}
+  ]
+  const smooth=s=>s*s*(3-2*s)
+  function hillHeight(x,z){
+    let y=0
+    for(const k of hills){const d=Math.hypot(x-k.x,z-k.z);if(d<k.r)y+=k.h*smooth(1-d/k.r)}
+    return y
+  }
   function inside(points,x,z){
     let found=false
     for(let i=0,j=points.length-1;i<points.length;j=i++){
@@ -231,7 +246,7 @@
       if(inBox(x,z,t.left,t.x,t.l-t.width,t.l+t.width))return t.h*(x-t.left)/(t.x-t.left)
       if(inBox(x,z,t.X,t.right,t.r-t.width,t.r+t.width))return t.h*(t.right-x)/(t.right-t.X)
     }
-    return 0
+    return hillHeight(x,z)
   }
   function canStep(x,z,a,b){
     if(!walkable(a,b)||!Number.isFinite(x)||!Number.isFinite(z))return false
@@ -287,6 +302,30 @@
     }
     const ground=new T.Mesh(new T.ExtrudeGeometry(shape(coast),{depth:.74,bevelEnabled:false}).rotateX(-Math.PI/2),[grass,material(0x8f7a67)])
     ground.name='home-expanded-ground';ground.position.y=-.755;ground.receiveShadow=true;group.add(ground)
+    // Hill surface: a height grid over each hill's square, sharing the plateau's grass (same world UVs: u=x, v=-z).
+    {
+      const step=.75,position=[],uv=[],index=[],colors=[],foot=new T.Color(0x7fae5f),crest=new T.Color(0xf2ffd6),tint=new T.Color()
+      for(const k of hills){
+        const n=Math.ceil(2*k.r/step),base=position.length/3
+        for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){
+          const x=k.x-k.r+2*k.r*i/n,z=k.z-k.r+2*k.r*j/n
+          const y=heightAt(x,z);position.push(x,y+.006,z);uv.push(x,-z)
+          tint.setRGB(1,1,1).lerp(foot,Math.min(1,y/.7)*.6).lerp(crest,Math.max(0,Math.min(1,(y-.7)/2.6))*.7);colors.push(tint.r,tint.g,tint.b)
+        }
+        for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+          const a=base+i*(n+1)+j,b=a+n+1
+          const cx=k.x-k.r+2*k.r*(i+.5)/n,cz=k.z-k.r+2*k.r*(j+.5)/n
+          if(Math.hypot(cx-k.x,cz-k.z)<k.r+step)index.push(a,a+1,b,a+1,b+1,b)
+        }
+      }
+      const geom=new T.BufferGeometry()
+      geom.setAttribute('position',new T.Float32BufferAttribute(position,3));geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+      geom.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+      geom.setIndex(index);geom.computeVertexNormals()
+      // Its own material: vertex colours shade the foot darker and the crest lighter so the relief reads from above.
+      const reliefMaterial=material(0xffffff);reliefMaterial.vertexColors=true;reliefMaterial.side=T.FrontSide
+      const relief=new T.Mesh(geom,reliefMaterial);relief.name='home-ground-relief';relief.receiveShadow=true;group.add(relief);slopeMeshes.push(relief)
+    }
     const rock=material(0x85786c)
     for(const t of terraces){
       const points=[[t.x,t.z],[t.X,t.z],[t.X,t.Z],[t.x,t.Z]]
@@ -312,7 +351,26 @@
         const k=t.width,v=[[a,y0+.012,z-k],[b,y1+.012,z-k],[b,y1+.012,z+k],[a,y0+.012,z+k]]
         const geom=new T.BufferGeometry()
         geom.setAttribute('position',new T.Float32BufferAttribute([0,2,1,0,3,2].flatMap(i=>v[i]),3));geom.computeVertexNormals()
-        const ramp=new T.Mesh(geom,material(0xc8ae82));ramp.name=t.id+'-ramp-'+name;ramp.receiveShadow=true;group.add(ramp);slopeMeshes.push(ramp)
+        // The flat slab stays as an invisible tap target; what you see is a flight of stone steps with boulder edging.
+        const ramp=new T.Mesh(geom,material(0xc8ae82));ramp.name=t.id+'-ramp-'+name;ramp.visible=false;group.add(ramp);slopeMeshes.push(ramp)
+        const steps=Math.max(6,Math.round(t.h/.16)),run=(b-a)/steps,rise=(y1-y0)/steps
+        const stairs=new T.InstancedMesh(new T.BoxGeometry(1,1,1),material(0xffffff),steps)
+        stairs.name=t.id+'-stairs-'+name;stairs.castShadow=stairs.receiveShadow=true
+        const stoneTones=[0xb9a78c,0xa8957a,0xc4b398,0x9d8a70]
+        for(let i=0;i<steps;i++){
+          const top=Math.max(y0,y1)===y1?y0+rise*(i+1):y0+rise*i,h=top+.25
+          stairs.setMatrixAt(i,new T.Matrix4().makeScale(Math.abs(run)+.02,h,2*k-.08).setPosition(a+run*(i+.5),top-h/2+.012,z))
+          stairs.setColorAt(i,new T.Color(stoneTones[(i*7+t.h*10)%4|0]))
+        }
+        group.add(stairs)
+        const edge=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),material(0x9c907f),steps*2)
+        edge.name=t.id+'-stair-stones-'+name;edge.castShadow=true
+        for(let i=0;i<steps*2;i++){
+          const side=i%2?1:-1,u=(Math.floor(i/2)+.5)/steps,y=y0+(y1-y0)*u,size=.17+((i*37)%5)*.025
+          edge.setMatrixAt(i,new T.Matrix4().compose(new T.Vector3(a+(b-a)*u,y+.06,z+side*(k+.05)),
+            new T.Quaternion().setFromEuler(new T.Euler(i*.7,i*1.3,0)),new T.Vector3(size*1.2,size,size)))
+        }
+        group.add(edge)
         for(const edge of [-1,1]){
           const z0=z+edge*k
           const sub=new T.BufferGeometry()
@@ -330,12 +388,12 @@
     const crown=new T.InstancedMesh(new T.SphereGeometry(1,10,7),material(0xffffff),trees.length*3)
     const decals=new T.InstancedMesh(new T.CircleGeometry(1,9).rotateX(-Math.PI/2),material(0x6a8958),trees.length)
     for(const [i,[x,z]] of trees.entries()){
-      const size=.87+(i%5)*.16
-      trunk.setMatrixAt(i,new T.Matrix4().makeScale(size,size,size).setPosition(x,.72*size,z))
-      decals.setMatrixAt(i,new T.Matrix4().makeScale(1.35*size,1,.96*size).setPosition(x,.011,z))
+      const size=.87+(i%5)*.16,lift=hillHeight(x,z)
+      trunk.setMatrixAt(i,new T.Matrix4().makeScale(size,size,size).setPosition(x,lift+.72*size,z))
+      decals.setMatrixAt(i,new T.Matrix4().makeScale(1.35*size,1,.96*size).setPosition(x,lift+.011,z))
       for(let j=0;j<3;j++){
         crown.setMatrixAt(i*3+j,new T.Matrix4().makeScale(size*(1.03-.1*j),size*(.69+.05*j),size*.89)
-          .setPosition(x+size*.51*(j===0?-1:j===1?1:.08),size*(1.51+j*.34),z+.19*j))
+          .setPosition(x+size*.51*(j===0?-1:j===1?1:.08),lift+size*(1.51+j*.34),z+.19*j))
         const colors=z< -24?[0x4d7756,0x60906b,0x729d6f]:x<0?[0x638b4a,0x83a954,0x98b564]:[0x699b64,0x82af69,0x9bc279]
         crown.setColorAt(i*3+j,new T.Color(colors[j]))
       }
@@ -343,7 +401,7 @@
     group.add(decals,trunk,crown)
     return {group,slopeMeshes}
   }
-  const api={west,positionBudget,coast,terraces,patches,onRamp,walkable,heightAt,canStep,safeStep,earthworkClearance,build}
+  const api={west,positionBudget,coast,terraces,hills,hillHeight,patches,onRamp,walkable,heightAt,canStep,safeStep,earthworkClearance,build}
   if(typeof module==='object'&&module.exports)module.exports=api
   else root.HomeTerrain=api
 })(globalThis)
