@@ -7,6 +7,7 @@
 | `home-districts.js` | 본섬 구역(마을·항구·과수원…) |
 | `pet-motion.js` | 펫이 끊기지 않고 부드럽게 걷기 |
 | `bag/` | 가방 |
+| `camera/` | 따라가는 가까운 시점(`follow-cam.js`, 30° 위·뒤) — `🎥 시점` 버튼으로 전체 보기와 바꿈 |
 | `character/` | 꾸익씨 옷장(`wardrobe.js`), 쉬는 동료 산책(`companion-roam.js`) |
 | `farm/` | 해바라기 |
 | `garden/` | 심은 꽃밭 (한 번에 그리기) |

@@ -15,7 +15,7 @@ vm.createContext(ctx)
 vm.runInContext(fs.readFileSync('src/shared/mist-terrain.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/home-terrain.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/outfit-code.js','utf8'),ctx)
-for(const f of ['gag/comic.js','island-water.js','coast-beach.js','home-districts.js','voyage.js','bag/bag.js','profile/profile.js','pet-motion.js','garden/flower-bed.js','touch/drag.js','landmark/ice-bell.js','character/wardrobe.js','scenery/scatter.js','scenery/ground-texture.js'])vm.runInContext(fs.readFileSync('src/client/'+f,'utf8'),ctx)
+for(const f of ['gag/comic.js','island-water.js','coast-beach.js','home-districts.js','voyage.js','bag/bag.js','profile/profile.js','pet-motion.js','garden/flower-bed.js','touch/drag.js','landmark/ice-bell.js','character/wardrobe.js','scenery/scatter.js','scenery/ground-texture.js','camera/follow-cam.js'])vm.runInContext(fs.readFileSync('src/client/'+f,'utf8'),ctx)
 const js=html.split('<script>')[1].split('</script>')[0].replace("import('./src/client/picnic/seat.mjs')",'new Promise(()=>{})')
 vm.runInContext(js,ctx)
 vm.runInContext(`ready=true
@@ -315,7 +315,7 @@ for(const [a,b] of [[-3,9],[-14,14.9],[-12,0],[25,4]])assert.equal(voyage.walkab
 voyage.update({now:oldTerrainNow,expedition:{land:0,letters:[],arrive:0,hp:3,mobs:[]}})
 x=23;z=0;frame(1100);assert.ok(followPoint.x>23*.96)
 for(let t=1116;t<1900;t+=16)frame(t)
-assert.ok(Math.abs(followPoint.x-23*.96)<.001)
+assert.ok(Math.abs(followPoint.x-(cameraView==="close"?23:23*.96))<.001,"camera settles on the player (close view follows exactly)")
 tool=4
 voyage.update({now:Date.now(),expedition:{land:0,letters:[],arena:{x:-3,z:0,hp:5}}})
 frame(2000)
@@ -369,6 +369,7 @@ assert.equal(other.p.visible,true,'friend appears normally on shore')
  frame(2500)
  assert.equal(outside.visible,true,'board at the departure dock')
  assert.ok(me.p.position.z<1.13)
+ cameraView='map' // these checks are about the overview camera's raft-crossing view
  Date.now=()=>12000
  frame(3000)
  assert.ok(tip().y<-.85,'blade reaches the sea')

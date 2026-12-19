@@ -90,7 +90,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 </style>
 <dialog id="journal" aria-label="항해 수첩"></dialog>
 <script src="src/client/gag/comic.js"></script><script src="src/client/island-water.js"></script><script src="src/client/coast-beach.js"></script><script src="src/client/home-districts.js"></script><script src="src/shared/home-terrain.js"></script><script src="src/shared/mist-terrain.js"></script><script src="src/client/voyage.js"></script>
-<footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id="openJournal">⛵ 항해 수첩</button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id="openCare" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" aria-haspopup="dialog">🧸 곰돌이·토끼</button><button onclick="dress.showModal()">옷장</button><button id=plant>🌼 꽃 심기</button><button id=love>♥</button><button onclick="cam.zoom=cam.zoom===1?1.65:1;cam.updateProjectionMatrix()">확대</button></footer>
+<footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id="openJournal">⛵ 항해 수첩</button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id="openCare" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" aria-haspopup="dialog">🧸 곰돌이·토끼</button><button onclick="dress.showModal()">옷장</button><button id=plant>🌼 꽃 심기</button><button id=love>♥</button><button id=viewToggle type=button>🎥 시점</button><button onclick="mapCam.zoom=eyeCam.zoom=mapCam.zoom===1?1.65:1;mapCam.updateProjectionMatrix();eyeCam.updateProjectionMatrix()">확대</button></footer>
 <link rel="stylesheet" href="src/client/bag/bag.css">
 <style>@media(pointer:coarse){.keyHint{display:none}footer button{min-height:44px}}</style>
 <dialog id=bag aria-labelledby="bagTitle"></dialog>
@@ -117,12 +117,14 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <style>#dress{margin:auto 2vw auto auto;width:min(300px,72vw);max-height:86vh;padding:18px;background:#fff9ee}#dress::backdrop{background:#35281418}#dress select{padding:6px;margin:3px;background:white;border:1px solid #dccab1}#dress input{width:63px;height:38px;border:0;vertical-align:middle;padding:0}#dress hr{border:1px solid #efdcc3}</style><dialog id=dress><strong>내 캐릭터</strong><div id=choices></div><hr><strong>옷 만들기</strong> <select id=targetSuit><option>나</option><option>내 복슬이</option></select><br>
 <select id=shapeType><option>티셔츠</option><option>원피스</option><option>목도리 세트</option><option>잠옷</option></select><select id=printType><option>단색</option><option>줄무늬</option><option>도트</option><option>체크</option><option>하트</option><option>핀스트라이프</option></select><button id=pajamaWear type=button>🌙 줄무늬 잠옷</button><br>옷 <input id=cloth type=color> 무늬 <input id=accent type=color><br><button onclick="dress.close()">완료</button></dialog>
 <dialog id=invite><strong>같은 Wi-Fi에서 만나요</strong><p>상대방 기기의 브라우저에서 아래 주소를 열어 줘.</p><div id=links></div><p>주소는 둘만 공유해 줘. 서버를 끄면 가방과 섬이 초기화돼.</p><button onclick="invite.close()">닫기</button></dialog>
-<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/shared/outfit-code.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="src/client/scenery/ground-texture.js"></script><script src="three.min.js"></script>
+<script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/shared/outfit-code.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="src/client/scenery/ground-texture.js"></script><script src="src/client/camera/follow-cam.js"></script><script src="three.min.js"></script>
 <script src="src/client/profile/profile.js"></script><script src="src/client/farm/sunflower.js"></script>
 <script>
-const T=THREE,s=new T.Scene(),cam=new T.OrthographicCamera(-10,10,10,-10,.1,120),r=new T.WebGLRenderer({antialias:true})
+const T=THREE,s=new T.Scene(),mapCam=new T.OrthographicCamera(-10,10,10,-10,.1,120),r=new T.WebGLRenderer({antialias:true})
+// VIEW-01: 'close' = perspective camera ~30° above and behind the player (default); 'map' = the old overview.
+const eyeCam=new T.PerspectiveCamera(FollowCam.defaults.fov,innerWidth/innerHeight,.1,260);let cameraView=FollowCam.view(localStorage.view),cam=cameraView==='map'?mapCam:eyeCam
 document.body.append(r.domElement);r.setPixelRatio(Math.min(devicePixelRatio,1.6))
-onresize=()=>{let a=innerWidth/innerHeight,h=Math.max(5.45,6.5/a);Object.assign(cam,{left:-h*a,right:h*a,top:h,bottom:-h});cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)};onresize()
+onresize=()=>{let a=innerWidth/innerHeight,h=Math.max(5.45,6.5/a);Object.assign(mapCam,{left:-h*a,right:h*a,top:h,bottom:-h});mapCam.updateProjectionMatrix();eyeCam.aspect=a;eyeCam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)};onresize()
 const skyLight=new T.HemisphereLight(0xfff9e7,0xffdfcc,1.56)
 s.add(skyLight)
 const warmLights=[]
@@ -725,6 +727,8 @@ if(!suits)return
 let code=suits[targetSuit.selectedIndex]
 cloth.value='#'+code.slice(0,6);accent.value='#'+code.slice(6,12);printType.selectedIndex=+code[12];shapeType.selectedIndex=+code[13]}
 targetSuit.onchange=showStyle
+// VIEW-01: switch between the close follow view and the overview; remembered on this device.
+viewToggle.onclick=()=>{cameraView=cameraView==='close'?'map':'close';localStorage.view=cameraView;tracking=false}
 // CHAR-02: one tap puts the selected 꾸익씨/friend into the pinstripe pajama set.
 pajamaWear.onclick=()=>{if(!suits)return;suits[targetSuit.selectedIndex]=KkuikWardrobe.outfits.pajama;showStyle();saveStyles()}
 for(let field of [cloth,accent,printType,shapeType])field.oninput=()=>{
@@ -1619,7 +1623,8 @@ farmPose(me,myFarmMotion);if(peer)farmPose(other,peer.farmMotion)
 const reelShare=f=>f?.reel?f.reel.progress/f.reel.need:0
 let focus=angleLocal(fishRhythm.reel?3:bite,catchStamp,t,catchSpecies,fishPhase(),reelShare(fishRhythm))
 angleGuest(peer?.reel?3:peer?.bite,peer?.caught,t,peer?.catchSpecies,fishPhase(peer),reelShare(peer))
-let cx=room?x*.34:x*.96,cz=room?-1.17+z*.044:z*.95;if(onTerrain){
+const close=!room&&cameraView==='close'
+let cx=room?x*.34:close?x:x*.96,cz=room?-1.17+z*.044:close?z:z*.95;if(onTerrain){
  const edge=HomeTerrain.west[voyage.land].start
  const blend=T.MathUtils.smoothstep(edge-x,0,12)
  cx+=(x-cx)*blend;cz+=(z-cz)*blend
@@ -1632,17 +1637,21 @@ cz+=(.5*(z+castView.z)-cz)*focus+.55*showcase
 const crossing=voyage.crossingView
 cx+=(voyage.raftPosition.x-cx)*crossing
 cz+=(voyage.raftPosition.z-cz)*crossing
-const baseZoom=cam.zoom
-cam.zoom+=.55*crossing
-cam.zoom+=focus*(Math.min(1.92+.24*showcase,cam.right/(4.2-.7*showcase))-baseZoom)
-cam.updateProjectionMatrix()
+// Close-ups are worked out on the overview camera; the follow camera turns the same zoom into a shorter distance.
+const baseZoom=mapCam.zoom
+mapCam.zoom+=.55*crossing
+mapCam.zoom+=focus*(Math.min(1.92+.24*showcase,mapCam.right/(4.2-.7*showcase))-baseZoom)
+mapCam.updateProjectionMatrix()
 const jump=Math.hypot(cx-followPoint.x,cz-followPoint.z)>3.4
 const ease=!tracking||jump||focus||room||crossing?1:1-Math.exp(-dt*14)
 followPoint.x+=(cx-followPoint.x)*ease
 followPoint.z+=(cz-followPoint.z)*ease
 followPoint.y+=(groundLevel(x,z)-followPoint.y)*ease
 tracking=true
-fadeCanopies(me.p.position.x,me.p.position.z,dt,!!room||!outside.visible);cam.position.set(followPoint.x,16-7.5*crossing+followPoint.y,followPoint.z+21);cam.lookAt(followPoint);r.render(s,cam);placeSpeech();cam.zoom=baseZoom;cam.updateProjectionMatrix();renderCare(t);requestAnimationFrame(frame)}
+fadeCanopies(me.p.position.x,me.p.position.z,dt,!!room||!outside.visible);cam=close?eyeCam:mapCam
+if(close)FollowCam.place(T,eyeCam,followPoint,{zoom:mapCam.zoom/baseZoom})
+else{mapCam.position.set(followPoint.x,16-7.5*crossing+followPoint.y,followPoint.z+21);mapCam.lookAt(followPoint)}
+r.render(s,cam);placeSpeech();mapCam.zoom=baseZoom;mapCam.updateProjectionMatrix();renderCare(t);requestAnimationFrame(frame)}
 // HOME-DETAIL: grass tufts, small flowers and pebbles across the expanded lawn beyond the old village.
 // Same seed on both screens. Ramps and the sandy east promenade stay clear.
 const onHomeRamp=HomeTerrain.onRamp
