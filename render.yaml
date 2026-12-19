@@ -1,0 +1,30 @@
+# Render Blueprint for 꾸익 섬 (ISLAND). Dashboard → New → Blueprint → this repo.
+# Secrets are `sync: false`: Render asks for them once in the dashboard; they never live in Git.
+services:
+  - type: web
+    name: island
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    # Deploy only after GitHub CI (`verify`) is green for that commit.
+    autoDeployTrigger: checksPass
+    # Zero dependencies: nothing to install. Tests already ran in CI.
+    buildCommand: node --version
+    startCommand: node island.cjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: KKUIK_DEPLOYMENT
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: ALLOWED_PROFILE_YUN_USER_ID
+        sync: false
+      - key: ALLOWED_PROFILE_PARK_USER_ID
+        sync: false

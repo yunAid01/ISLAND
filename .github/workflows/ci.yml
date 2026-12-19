@@ -1,0 +1,57 @@
+# CI/CD for 꾸익 섬 (ISLAND)
+#   verify      : every push / PR → secret scan + all tests (+ TDD rule on PRs)
+#   live-check  : after a push to main, wait until Render serves exactly this commit
+# Render itself deploys main with autoDeployTrigger "checksPass" (see render.yaml),
+# so a red `verify` means nothing is deployed.
+name: CI
+on:
+  push:
+    branches: [main, preview, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Secret scan, syntax, every test (npm run check)
+        run: node scripts/check.cjs
+      - name: TDD rule (code change needs a test change)
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-tdd.cjs "origin/${{ github.base_ref }}"
+
+  live-check:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.RENDER_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Wait until Render serves this commit on /healthz
+        env:
+          URL: ${{ vars.RENDER_URL }}
+        run: |
+          set -u
+          for i in $(seq 1 90); do
+            body=$(curl -fsS --max-time 20 "$URL/healthz" || true)
+            commit=$(printf '%s' "$body" | jq -r '.commit // empty' 2>/dev/null || true)
+            if [ "$commit" = "$GITHUB_SHA" ]; then
+              echo "Live: $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "[$i] live commit: ${commit:-none}"
+            sleep 10
+          done
+          echo "::error::Render did not serve $GITHUB_SHA within 15 minutes. Check the Render dashboard (build log / health check)."
+          exit 1
