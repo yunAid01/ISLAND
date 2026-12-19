@@ -15,7 +15,7 @@
 | `home/` | 집 안 가구 모양과 배치(`furniture.js`, BUILD-01) |
 | `garden/` | 심은 꽃밭 (한 번에 그리기) |
 | `gag/` | 화장실 코믹 연출 시간표 |
-| `landmark/` | 얼음섬 얼음 종탑, 용암섬 화산(`lava-volcano.js`) |
+| `landmark/` | 얼음섬 얼음 종탑, 용암섬 화산(`lava-volcano.js`), 아마존 강섬 거대 나무·동물(`amazon-rainforest.js`) |
 | `menu/` | 하단 4버튼에 맞춘 크림색 2열 주머니 메뉴 스타일(`menu.css`) |
 | `picnic/` | 돗자리 앉기 |
 | `profile/` | 프로필 선택 화면, 로그인 화면, 커플 스티커 |
