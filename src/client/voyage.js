@@ -89,7 +89,7 @@ function buildVoyage(){
     return x>11?'낚시 데크 ↗':x< -11?'사과밭':'← 사과밭　 부두 →'
   }
   const radii=[0,10,12,11,12,12]
-  let iceBell=null,lavaVolcano=null,lavaBoss=null,amazonTree=null,amazonWild=null,amazonBoss=null,icePalace=null,iceBoss=null,mistGrove=null,squirrelVillage=null,squirrelBoss=null
+  let iceBell=null,lavaVolcano=null,lavaBoss=null,amazonTree=null,amazonWild=null,amazonBoss=null,icePalace=null,iceBoss=null,mistGrove=null,squirrelVillage=null,squirrelBoss=null,mistShrine=null
   const bossArenas=[]
   const extras=[]
   const pond={x:14,z:-11.35,y:.124,rx:2.65,rz:1.52}
@@ -655,6 +655,8 @@ function buildVoyage(){
       amazonWild=createAmazonWildlife(T,g)
     }
     if(i===1&&typeof createMistSquirrelGrove==='function')mistGrove=createMistSquirrelGrove(T,g)
+    if(i===1&&typeof createMistShrineLandmark==='function')mistShrine=createMistShrineLandmark(T,g)
+    if(typeof createIslandRelief==='function')createIslandRelief(T,g,i)
     if(i===3){
       iceBell=createIceBell(T,g)
       if(typeof createIcePalace==='function')icePalace=createIcePalace(T,g)
@@ -871,6 +873,11 @@ function buildVoyage(){
       sm.group.userData.updateDrake=sm.update
       return sm.group
     }
+    if(typeof createDetailedMob==='function'&&['wisp','bat','sprout','beetle','fox','owl'].includes(mob.kind)){
+      const dm=createDetailedMob(T,lands[land],mob.kind,mob.x,mob.z)
+      dm.group.userData.updateRoaming=dm.update
+      return dm.group
+    }
     if(land===4&&(mob.kind==='salamander'||mob.kind==='golem')&&typeof createLavaDrake==='function'){
       const drake=createLavaDrake(T,lands[land],mob.kind)
       drake.group.userData.updateDrake=drake.update
@@ -1068,7 +1075,7 @@ function buildVoyage(){
     if(!room)animateShore(shore,t*.001,reduceRowMotion())
     if(!room&&shore===4&&lavaVolcano)lavaVolcano.update(t,reduceRowMotion())
     if(!room&&shore===2){amazonTree?.update(t,reduceRowMotion());amazonWild?.update(t,reduceRowMotion())}
-    if(!room&&shore===1)mistGrove?.update(t,reduceRowMotion())
+    if(!room&&shore===1){mistGrove?.update(t,reduceRowMotion());mistShrine?.update(t,reduceRowMotion())}
     if(!room&&shore===3)icePalace?.update(t,reduceRowMotion())
     if(!room&&shore===5)squirrelVillage?.update(t,reduceRowMotion())
     if(!room&&shore>=1)bossArenas[shore]?.update(t,reduceRowMotion())
@@ -1156,10 +1163,14 @@ function buildVoyage(){
         let o=extras[n].get(mob.kind)
         if(!o){o=addExtra(n,mob);extras[n].set(mob.kind,o)}
         o.visible=!!mob.hp
-        if(o.userData.updateDrake){
-          o.position.set(mob.x,0,mob.z)
-          o.rotation.y=Math.sin(t*.0014+mob.x)*.28
-          o.userData.updateDrake(t,reduceRowMotion())
+        if(o.userData.updateRoaming){
+          o.userData.updateRoaming(t,reduceRowMotion(),mob.x,mob.z)
+        }else if(o.userData.updateDrake){
+          const still=reduceRowMotion(),rt=t*.00062+mob.x
+          const ox=still?0:Math.sin(rt)*.95,oz=still?0:Math.sin(rt*2)*.55
+          o.position.set(mob.x+ox,0,mob.z+oz)
+          o.rotation.y=still?0:Math.atan2(Math.cos(rt)*.95,Math.cos(rt*2)*1.1)
+          o.userData.updateDrake(t,still)
         }else{
           const flying=['wisp','bat','owl'].includes(mob.kind)
           o.position.set(mob.x,Math.abs(Math.sin(t*(flying?.006:.003)))*(flying?.55:.16),mob.z)

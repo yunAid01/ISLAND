@@ -18,7 +18,7 @@ vm.runInContext(fs.readFileSync('src/shared/outfit-code.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/items.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/pets.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/closet.js','utf8'),ctx)
-for(const f of ['gag/comic.js','island-water.js','coast-beach.js','home-districts.js','voyage.js','bag/bag-view.js','bag/bag.js','profile/profile.js','pet-motion.js','garden/flower-bed.js','touch/drag.js','landmark/ice-bell.js','landmark/lava-volcano.js','landmark/amazon-rainforest.js','landmark/ice-and-mist.js','landmark/squirrel-island.js','character/wardrobe.js','character/separation.js','character/pet-play.js','character/closet-view.js','dex/dex.js','shop/shop.js','map/island-map.js','home/furniture.js','scenery/scatter.js','scenery/ground-texture.js','scenery/atmosphere.js','audio/island-audio.js','camera/follow-cam.js','farm/sunflower.js','farm/crop-models.js'])vm.runInContext(fs.readFileSync('src/client/'+f,'utf8'),ctx)
+for(const f of ['gag/comic.js','island-water.js','coast-beach.js','home-districts.js','voyage.js','bag/bag-view.js','bag/bag.js','profile/profile.js','pet-motion.js','garden/flower-bed.js','touch/drag.js','landmark/ice-bell.js','landmark/lava-volcano.js','landmark/amazon-rainforest.js','landmark/ice-and-mist.js','landmark/squirrel-island.js','landmark/world-relief.js','character/wardrobe.js','character/separation.js','character/pet-play.js','character/closet-view.js','dex/dex.js','shop/shop.js','map/island-map.js','home/furniture.js','scenery/scatter.js','scenery/ground-texture.js','scenery/atmosphere.js','audio/island-audio.js','camera/follow-cam.js','farm/sunflower.js','farm/crop-models.js'])vm.runInContext(fs.readFileSync('src/client/'+f,'utf8'),ctx)
 const js=html.split('<script>')[1].split('</script>')[0].replace("import('./src/client/picnic/seat.mjs')",'new Promise(()=>{})')
 vm.runInContext(js,ctx)
 vm.runInContext(`ready=true
@@ -205,6 +205,8 @@ if(i===4){
  const grove=s.getObjectByName('mist-squirrel-grove');assert.equal(!!grove&&grove.parent.visible,i===1,'mist squirrel grove shows only on mist island')
  const oak=s.getObjectByName('landmark:squirrel-oak-house');assert.equal(!!oak&&oak.parent.visible,i===5,'squirrel oak house shows only on squirrel island')
  const king=s.getObjectByName('squirrel-acorn-king');assert.equal(!!king&&king.parent.visible,i===5,'acorn king boss shows only on squirrel island')
+ const shrine=s.getObjectByName('landmark:mist-shrine');assert.equal(!!shrine&&shrine.parent.visible,i===1,'mist shrine shows only on mist island')
+ if(i>=1){const relief=s.getObjectByName('island-relief-'+i);assert.ok(relief&&relief.parent.visible,'3D island relief shows on expedition island '+i)}
  if(i>=1){const arena=s.getObjectByName('boss-arena-'+i);assert.ok(arena&&arena.parent.visible,'boss arena shows on expedition island '+i)}
  if(i===2){assert.equal(voyage.walkable(tree.position.x,tree.position.z),false);assert.ok(voyage.walkable(tree.position.x+3.5,tree.position.z))}
  if(i===3){assert.equal(voyage.walkable(bell.position.x-1.15,bell.position.z),false);assert.ok(voyage.walkable(bell.position.x,bell.position.z))}}
