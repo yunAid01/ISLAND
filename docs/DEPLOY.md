@@ -26,8 +26,8 @@
    | `ALLOWED_PROFILE_YUN_USER_ID` / `ALLOWED_PROFILE_PARK_USER_ID` | 두 사람의 Supabase 사용자 ID |
 
 3. Render 서비스 Settings에서 **Auto-Deploy = After CI checks pass**인지 확인 (블루프린트가 설정함).
-4. **GitHub** → ISLAND → Settings → Secrets and variables → Actions → **Variables**: `RENDER_URL` = `https://<서비스>.onrender.com` (끝에 `/` 없이).
-   이게 있어야 CI가 배포 완료를 확인한다. 비밀(Secrets)은 필요 없다.
+4. 운영 주소: **https://island-v3ow.onrender.com** (2026-12-19 연결됨). CI `live-check`는 이 주소를 기본값으로 쓴다.
+   서비스를 새로 만들면 GitHub → Settings → Secrets and variables → Actions → **Variables**에 `RENDER_URL`을 넣어 덮어쓴다(끝에 `/` 없이).
 5. 옛 서비스 `kkuik-island.onrender.com`은 새 서비스 확인 뒤 Suspend (지우지 말고).
 
 ## 배포할 때 (Claude가 하는 일)

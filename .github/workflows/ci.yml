@@ -34,13 +34,14 @@ jobs:
 
   live-check:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.RENDER_URL != ''
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Wait until Render serves this commit on /healthz
         env:
-          URL: ${{ vars.RENDER_URL }}
+          # The repo variable wins; otherwise the production service created from render.yaml.
+          URL: ${{ vars.RENDER_URL || 'https://island-v3ow.onrender.com' }}
         run: |
           set -u
           for i in $(seq 1 90); do
