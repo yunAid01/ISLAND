@@ -10,7 +10,7 @@ test('HEALTH: /healthz answers 200 with the deployed commit even behind the logi
     const res = await request('/healthz');
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type'), /^application\/json/);
-    assert.deepEqual(await res.json(), { ok: true, commit: 'a'.repeat(40) });
+    assert.deepEqual(await res.json(), { ok: true, commit: 'a'.repeat(40), save: 'pending' }, 'no save tried yet');
     assert.equal((await request('three.min.js')).status, 401, 'the game itself stays protected');
   });
 });
@@ -19,7 +19,7 @@ test('HEALTH: /healthz still answers when hosted configuration is missing, so a 
   await withServer({}, async request => {
     const res = await request('/healthz');
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { ok: true, commit: null });
+    assert.deepEqual(await res.json(), { ok: true, commit: null, save: 'pending' });
   });
 });
 

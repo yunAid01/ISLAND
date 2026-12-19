@@ -94,10 +94,12 @@ function track(data, commit, local = false) {
   };
 }
 
-// One hosted process owns one revision. Never accept new syncs after an
-// ambiguous write: only a fresh process can restore from the authoritative row.
+// One hosted process owns one revision. After any failure (database down, conflicting or
+// unacknowledged write, a bug in one request) the in-memory copy is dropped and the next request
+// reloads the authoritative row first — never writing on top of stale state, and never staying
+// locked until a restart (12/19: one failure kept the island closed all day).
 function hostedProgress() {
-  let checkpoint, current, revision, failed = false;
+  let checkpoint, current, revision, health = 'pending', retryAt = 0;
   let tail = Promise.resolve();
 
   async function restore() {
@@ -114,17 +116,26 @@ function hostedProgress() {
     });
   }
 
-  return function enqueue(apply) {
+  function enqueue(apply) {
     // Serialize the entire mutation, not just the final write. This keeps a
     // second request from observing uncommitted flowers or player inventory.
     const task = tail.then(async () => {
-      if (failed) throw Error('Checkpoint unavailable');
+      if (!current && Date.now() < retryAt) throw Object.assign(Error('Checkpoint unavailable'), { code: 'CHECKPOINT_' + health });
       current ??= await restore();
-      return apply(current);
+      const result = await apply(current);
+      health = 'ok';
+      return result;
     });
-    tail = task.catch(() => { failed = true; });
+    tail = task.catch(error => {
+      current = undefined;
+      // Only the category is kept (shown on /healthz), never data or secrets.
+      health = /^CHECKPOINT_[A-Z_]+$/.test(error?.code) ? error.code.slice(11) : 'ERROR';
+      retryAt = Date.now() + 1000;
+    });
     return task;
   };
+  enqueue.health = () => health;
+  return enqueue;
 }
 
 module.exports = { hostedProgress, openProgress, validLook, validSuits };

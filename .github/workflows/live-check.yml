@@ -22,3 +22,8 @@ jobs:
           echo "$msg" | tee -a "$GITHUB_STEP_SUMMARY"
           start=$(curl -fsS --max-time 30 "$URL/session" || echo 'login required')
           echo "Start: $start" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Safe probe: an unknown character makes the server load the save and then refuse (403).
+          # 403 = save loads fine; 5xx/timeout = the game cannot get in (e.g. database trouble).
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST -H 'Content-Type: application/json' \
+            -d '{"id":"00000000000000000000000000000000","profile":"probe","room":0,"x":0,"z":0}' "$URL/sync" || true)
+          echo "Sync probe: $code (403 = healthy)" | tee -a "$GITHUB_STEP_SUMMARY"

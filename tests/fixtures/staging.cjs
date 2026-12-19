@@ -20,7 +20,9 @@ const db = process.env.FAKE_DB;
 let row = db && fs.existsSync(db) ? JSON.parse(fs.readFileSync(db, 'utf8')) : null;
 async function checkpoint(url, options) {
   if (options.headers.apikey !== 'sb_secret_fixture') throw Error('unexpected database key');
-  const mode = process.env.FAKE_MODE;
+  // FAKE_MODE_FILE lets a test change the database mood while the server keeps running.
+  const file = process.env.FAKE_MODE_FILE;
+  const mode = file && fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : process.env.FAKE_MODE;
   if (options.method === 'GET') {
     if (mode === 'offline') throw Error('offline');
     if (mode === 'corrupt') return Response.json([{revision: 2, state: {}}]);

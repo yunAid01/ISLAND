@@ -69,27 +69,47 @@ for (const mode of ['offline', 'corrupt', 'unconfigured']) {
     });
   });
 }
-test('CLOUD-SAVE-01 conflict and lost acknowledgement stop queued writes until restart', async t => {
+test('CLOUD-SAVE-01 after a conflict or lost acknowledgement the server reloads the saved row before writing again', async t => {
   const config = { ...settings, FAKE_DB: database(t) };
   await withServer(config, async request => {
     const yun = await connect(request, 'yun');
     await saved(await yun({}));
   });
-  for (const mode of ['conflict','lost']) {
-    await withServer({ ...config, FAKE_MODE: mode }, async request => {
-      const yun = await connect(request, 'yun');
-      const park = await connect(request, 'park');
-      const failed = await yun({action:'feed'});
-      assert.equal(failed.status, mode === 'conflict' ? 409 : 503);
-      assert.equal((await park({action:'flower'})).status, 503);
-    });
-    const row = JSON.parse(fs.readFileSync(config.FAKE_DB, 'utf8'));
-    assert.equal(row.revision, mode === 'conflict' ? 1 : 2);
-    assert.equal(row.state.flowers.length, 0);
-  }
+  await withServer({ ...config, FAKE_MODE: 'conflict' }, async request => {
+    const yun = await connect(request, 'yun');
+    assert.equal((await yun({action:'feed'})).status, 409);
+  });
+  assert.equal(JSON.parse(fs.readFileSync(config.FAKE_DB, 'utf8')).revision, 1, 'a conflicting write changes nothing');
+  await withServer({ ...config, FAKE_MODE: 'lost' }, async request => {
+    const yun = await connect(request, 'yun');
+    const park = await connect(request, 'park');
+    assert.equal((await yun({action:'feed'})).status, 503);
+    await new Promise(r => setTimeout(r, 1100)); // a short pause before the reload
+    // The next write starts from the row as it really is (revision 2), never from stale memory:
+    // the fake database rejects any revision that does not follow the stored one.
+    assert.equal((await park({action:'flower'})).status, 503);
+  });
+  const row = JSON.parse(fs.readFileSync(config.FAKE_DB, 'utf8'));
+  assert.equal(row.revision, 3, 'each write followed the stored revision');
+  assert.equal(row.state.flowers.length, 1);
   await withServer(config, async request => {
     const yun = await connect(request, 'yun');
     assert.equal((await saved(await yun({}))).snack, 2);
+  });
+});
+
+test('CLOUD-SAVE-01 a short database outage does not lock the island all day', async t => {
+  const modeFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'island-mode-')), 'mode');
+  fs.writeFileSync(modeFile, 'offline');
+  const config = { ...settings, FAKE_DB: database(t), FAKE_MODE_FILE: modeFile };
+  await withServer(config, async request => {
+    const yun = await connect(request, 'yun');
+    assert.equal((await yun({})).status, 503);
+    assert.equal((await (await request('/healthz')).json()).save, 'UNAVAILABLE', 'health names the reason');
+    fs.writeFileSync(modeFile, '');
+    await new Promise(r => setTimeout(r, 1100));
+    assert.equal((await yun({})).status, 200, 'back as soon as the database answers');
+    assert.equal((await (await request('/healthz')).json()).save, 'ok');
   });
 });
 
