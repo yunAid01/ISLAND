@@ -26,7 +26,8 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 ## 마지막으로 멈춘 곳
 
 - Render 배포 성공. 이제 check 초록인 걸음마다 `main`에 병합 → 자동 배포(지속 배포).
-- HOME-DETAIL ①풀·꽃·돌 배치 ②땅 질감(풀·모래·흙, `src/client/scenery/ground-texture.js`) 완료.
-- ART-02 ①바닷가(모래 띠·모래 비탈·물가 거품, `src/client/coast-beach.js`) 완료 → HOME-DETAIL의 ③해안 모래 띠·젖은 모래 ④파도·거품은 이걸로 처리됨(중복 작업 금지). 모래 색을 `ground-texture.js` 모래 질감에 맞추는 건 다음 걸음.
-- 다음 ART-02: 햇빛·그림자 → 집 앞 소품 묶음 → 해안 절벽 층 → 밤 장면.
+- HOME-DETAIL ①풀·꽃·돌 배치 ②땅 질감(`src/client/scenery/ground-texture.js`) 완료. HOME-RELIEF(완만한 언덕 10개 + 돌계단) 완료.
+- ART-02 ①바닷가(모래 띠·모래 비탈·물가 거품, `src/client/coast-beach.js`) 완료 → HOME-DETAIL의 ③해안 모래 띠·젖은 모래 ④파도·거품은 이걸로 처리됨(중복 작업 금지). 남은 것: 모래 색을 `ground-texture.js` 모래 질감에 맞추기.
+- 다음: CHAR-02 줄무늬 잠옷 → 다른 섬들 굴곡 / ART-02 햇빛·그림자 → 집 앞 소품 묶음 → 해안 절벽 층 → 밤 장면.
+- 12/25까지: 브랜치 둘(작업·main), 배포판 하나, 세이브 호환은 느슨하게(오너 결정).
 - 레퍼런스: `docs/REFERENCES.md`(캡처 86장 + 캐릭터 시트 + 우리 게임 화면), 동작 타이밍 기본값은 `references/motion-study.md` 맨 아래.

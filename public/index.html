@@ -1685,7 +1685,11 @@ function paintIsland(){
     plateau.material[0].map=groundMap('grass',33,.2);plateau.material[0].color.setHex(0xffffff);plateau.material[0].needsUpdate=true
     plateau.material[1].map=groundMap('soil',34,.35,.7);plateau.material[1].color.setHex(0xffffff);plateau.material[1].needsUpdate=true
   }
+  const relief=homeLandscape.group.getObjectByName('home-ground-relief')
+  if(relief){relief.material.map=plateau?.material[0].map||null;relief.material.needsUpdate=true}
   const soil=groundMap('soil',35,.5,1.2)
+  // Terrace tops share the plateau grass (ShapeGeometry UVs are world units too), lightly tinted by each terrace's colour.
+  for(const t of HomeTerrain.terraces){const top=homeLandscape.group.getObjectByName(t.id);if(top){top.material.map=plateau?.material[0].map||null;top.material.color.lerp(new T.Color(0xffffff),.7);top.material.needsUpdate=true}}
   homeLandscape.group.traverse(o=>{if(/-retaining-wall$/.test(o.name)){o.material.map=soil;o.material.color.setHex(0xe8ddd2);o.material.needsUpdate=true}})
   lawn.material.color.setHex(0xffffff)
   beach.material.color.setHex(0xffffff)

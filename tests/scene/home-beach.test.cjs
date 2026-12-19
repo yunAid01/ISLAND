@@ -34,3 +34,20 @@ test('풀포기·돌은 모래사장 위에 뿌리지 않는다', () => {
   })()`, ctx);
   assert.equal(onSand, 0);
 });
+
+test('언덕과 언덕 바닥 메쉬는 모래사장을 덮지 않는다', () => {
+  const ctx = loadScene();
+  const r = vm.runInContext(`(()=>{
+    const inland=CoastBeach.offsetRing(HomeTerrain.coast,-2.6)
+    const hillsOnSand=HomeTerrain.hills.filter(k=>{for(let a=0;a<6.28;a+=.1)if(!Scatter.insidePolygon(inland,k.x+k.r*Math.cos(a),k.z+k.r*Math.sin(a)))return true;return false}).map(k=>k.id)
+    const relief=s.getObjectByName('home-ground-relief'),p=relief.geometry.attributes.position,idx=relief.geometry.index.array
+    let onSand=0
+    for(let i=0;i<idx.length;i+=3){
+      let x=0,z=0;for(let j=0;j<3;j++){x+=p.getX(idx[i+j])/3;z+=p.getZ(idx[i+j])/3}
+      if(!Scatter.insidePolygon(inland,x,z))onSand++
+    }
+    return {hillsOnSand,onSand}
+  })()`, ctx);
+  assert.equal(JSON.stringify(r.hillsOnSand), '[]');
+  assert.equal(r.onSand, 0);
+});

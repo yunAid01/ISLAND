@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 
 const out = path.resolve(process.argv[2] || 'docs/images');
 const profile = Number(process.argv[3] || 0);
-const TOUR = 'plaza:0:1,south-beach:0:17,harbor:22:0,pond:13:-7,north:0:-12,east-coast:15:8,west-orchard:-14:2,west-highlands:-30:0';
+const TOUR = 'plaza:0:1,south-beach:0:17,harbor:22:0,pond:13:-7,north:0:-12,east-coast:15:8,west-orchard:-14:2,west-highlands:-30:0,stairs:3:13,hills-northeast:33:-23,hills-south:-9:35';
 const spots = (process.argv[4] === 'tour' ? TOUR : process.argv[4] || '').split(',').filter(Boolean).map(s => { const [name, x, z] = s.split(':'); return { name, x: +x, z: +z }; });
 const port = 38476;
 
