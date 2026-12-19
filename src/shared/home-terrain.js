@@ -113,7 +113,7 @@
       grain.wrapS=grain.wrapT=T.RepeatWrapping
       grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipmapLinearFilter
       grain.generateMipmaps=true;grain.needsUpdate=true
-      const surface=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,map:grain,bumpMap:grain,bumpScale:.026,roughness:id===3?.48:.94}))
+      const surface=new T.Mesh(geo,new T.MeshStandardMaterial({polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,vertexColors:true,map:grain,bumpMap:grain,bumpScale:.026,roughness:id===3?.48:.94}))
       surface.name='upland-'+id;surface.receiveShadow=true;land.add(surface)
       const side=[],strata=[]
       for(let i=0;i<rim.length;i++){

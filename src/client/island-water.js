@@ -33,7 +33,7 @@
       float crossSwell=0.5+0.5*cos(0.33*p.x-0.78*p.y-uSeconds*0.72);
       vec3 water=mix(uDeep,uLight,clamp(0.19+swell*0.36+crossSwell*0.22+vLift*1.28,0.07,0.89));
       float streak=smoothstep(0.976,0.999,swell)*smoothstep(0.73,0.97,crossSwell);
-      gl_FragColor=vec4(mix(water,uGlint,streak*0.34),1.0);
+      gl_FragColor=vec4(mix(water,uGlint,streak*0.58),1.0);
       #include <colorspace_fragment>
     }`
   const foamVertex=`
@@ -70,7 +70,7 @@
     water.name='moving-water-'+palette;water.position.set(x,y,z);parent.add(water)
     return water
   }
-  function shore(T,parent,coast,y=-.828,halfWidth=1.35){
+  function shore(T,parent,coast,y=-.828,halfWidth=1.35,widthAt){
     const pos=[],uv=[]
     let area=0,along=0
     for(let i=0;i<coast.length;i++){
@@ -81,7 +81,8 @@
     const out=coast.map(([x,z],i)=>{
       const [a,b]=coast[(i+coast.length-1)%coast.length],[c,d]=coast[(i+1)%coast.length]
       const len=Math.hypot(c-a,d-b)||1
-      return [x+sign*(d-b)*halfWidth/len,z-sign*(c-a)*halfWidth/len]
+      const w=halfWidth*(widthAt?widthAt(x,z):1)
+      return [x+sign*(d-b)*w/len,z-sign*(c-a)*w/len]
     })
     function v(point,across,dist){pos.push(point[0],y,point[1]);uv.push(across,dist)}
     coast.forEach((p,i)=>{

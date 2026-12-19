@@ -115,7 +115,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <form method="dialog"><button type="submit">닫기</button></form>
 </dialog>
 <style>#dress{margin:auto 2vw auto auto;width:min(300px,72vw);max-height:86vh;padding:18px;background:#fff9ee}#dress::backdrop{background:#35281418}#dress select{padding:6px;margin:3px;background:white;border:1px solid #dccab1}#dress input{width:63px;height:38px;border:0;vertical-align:middle;padding:0}#dress hr{border:1px solid #efdcc3}</style><dialog id=dress><strong>내 캐릭터</strong><div id=choices></div><hr><strong>옷 만들기</strong> <select id=targetSuit><option>나</option><option>내 복슬이</option></select><br>
-<select id=shapeType><option>티셔츠</option><option>원피스</option><option>목도리 세트</option><option>잠옷</option></select><select id=printType><option>단색</option><option>줄무늬</option><option>도트</option><option>체크</option><option>하트</option><option>핀스트라이프</option></select><button id=pajamaWear type=button>🌙 줄무늬 잠옷</button><br>옷 <input id=cloth type=color> 무늬 <input id=accent type=color><br><button onclick="dress.close()">완료</button></dialog>
+<select id=shapeType><option>티셔츠</option><option>원피스</option><option>목도리 세트</option><option>잠옷</option></select><select id=printType><option>단색</option><option>줄무늬</option><option>도트</option><option>체크</option><option>하트</option><option>핀스트라이프</option></select><label>움직임 <select id=motionMode><option value=auto>기기 설정</option><option value=full>활발하게</option><option value=quiet>줄이기</option></select></label><button id=pajamaWear type=button>🌙 줄무늬 잠옷</button><br>옷 <input id=cloth type=color> 무늬 <input id=accent type=color><br><button onclick="dress.close()">완료</button></dialog>
 <dialog id=invite><strong>같은 Wi-Fi에서 만나요</strong><p>상대방 기기의 브라우저에서 아래 주소를 열어 줘.</p><div id=links></div><p>주소는 둘만 공유해 줘. 서버를 끄면 가방과 섬이 초기화돼.</p><button onclick="invite.close()">닫기</button></dialog>
 <script src="src/client/pet-motion.js"></script><script src="src/client/garden/flower-bed.js"></script><script src="src/client/touch/drag.js"></script><script src="src/client/landmark/ice-bell.js"></script><script src="src/shared/outfit-code.js"></script><script src="src/client/character/wardrobe.js"></script><script src="src/client/scenery/scatter.js"></script><script src="src/client/scenery/ground-texture.js"></script><script src="src/client/camera/follow-cam.js"></script><script src="three.min.js"></script>
 <script src="src/client/profile/profile.js"></script><script src="src/client/farm/sunflower.js"></script><script src="src/client/farm/crop-models.js"></script>
@@ -273,7 +273,14 @@ function residentStride(distance,dt,setting){
  const {pace,steps,reduced}=setting
  return {distance:reduced||distance/Math.max(.001,dt)<.045?0:distance,pace,steps}
 }
-const residentMotion=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null
+let motionChoice=globalThis.localStorage?.islandMotion||'auto'
+const motionMenu=globalThis.document?.getElementById?.('motionMode')||{}
+motionMenu.value=motionChoice
+motionMenu.onchange=()=>{motionChoice=motionMenu.value;localStorage.islandMotion=motionChoice}
+function motionReduced(){
+ return motionChoice==='quiet'||(motionChoice!=='full'&&!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+}
+const residentMotion={get matches(){return motionReduced()}}
 const residentGait=(pace,steps)=>({pace,steps,get reduced(){return !!residentMotion?.matches}})
 const outdoorGait=residentGait(.92,6.6),indoorGait=residentGait(.55,8.8)
 function actor(){
@@ -369,7 +376,7 @@ phase=(phase+Math.min(.9,stride.distance*stride.steps))%(Math.PI*2)
 const breath=Math.sin(t*.0031+rhythm),rest=1-speed
 // Carry the planted foot backwards as the body passes over it.
 const swing=Math.sin(phase)*speed, bounce=Math.cos(phase)**2*speed
-const travel=Math.asin(.97*Math.sin(phase))*.145*speed
+const travel=Math.asin(.97*Math.sin(phase))*.195*speed
 body.rotation.set(.095*speed,yaw+.05*swing,.029*swing-.135*lean,'YXZ')
 body.position.y=.038*bounce+.012*(1+breath)*rest
 head.position.y=1.41+.021*breath*rest-.016*Math.cos(phase*2-.69)*speed
@@ -378,11 +385,11 @@ head.rotation.set(-.35+.035*breath-.035*speed+.03*bounce,faceTurn,-.058*swing+.0
 for(let i=0;i<2;i++){
  const k=i?1:-1,foot=k*Math.cos(phase)
  arms[i].position.set(k*.443,.69,0)
- legs[i].position.set(k*.225,.34-.038*bounce+.108*speed*Math.max(0,foot)**2,k*travel)
+ legs[i].position.set(k*.225,.34-.038*bounce+.16*speed*Math.max(0,foot)**2,k*travel)
  arms[i].rotation.y=0
- arms[i].rotation.x=k*Math.sin(phase-.19)*speed*.77+.04*breath*rest
+ arms[i].rotation.x=k*Math.sin(phase-.19)*speed*.98+.04*breath*rest
  arms[i].rotation.z=k*(.18+.26*speed+.025*breath)
- legs[i].rotation.x=-k*swing*.43
+ legs[i].rotation.x=-k*swing*.65
  ears[i].rotation.z=k*(.06*Math.sin(t*.004+rhythm)+.22*speed*(1-Math.cos(phase*2-.94)))
 }
 faceMat.map=maps[+((t+rhythm*831)%3850<118)]
@@ -432,11 +439,22 @@ for(const [a,r,w,h] of [[-.22,24,1.28,1.41],[-.29,24.45,.88,.91],[-.17,24.52,.7,
   rock.rotation.set(a,4*a,.16)
   rock.material.flatShading=true
 }
+// Narrow the beach and foam together where they meet the quay and the west trail.
+function beachWidth(x,z){
+ const entrance=Math.max(18-x,x-36,Math.abs(z)-7.5)
+ const west=Math.max(x+49,Math.abs(z)-6)
+ return T.MathUtils.smoothstep(Math.min(entrance,west),0,5)
+}
+const beachContour=HomeTerrain.coast.flatMap(([x,z],i)=>{
+ const [a,b]=HomeTerrain.coast[(i+1)%HomeTerrain.coast.length]
+ const count=Math.ceil(Math.hypot(a-x,b-z)/.72)
+ return Array.from({length:count},(_,j)=>[x+(a-x)*j/count,z+(b-z)*j/count])
+})
 const homeWater=new T.Group();homeWater.name='home-waves';s.add(homeWater)
-const reducedWater=matchMedia('(prefers-reduced-motion: reduce)')
+const reducedWater=residentMotion
 IslandWater.ocean(T,homeWater,{radius:310,y:-.848})
 // Foam starts where the sand slope meets the sea, not under the sand.
-IslandWater.shore(T,homeWater,CoastBeach.offsetRing(HomeTerrain.coast,1.7).filter(([x,z])=>!(x>18&&x<38&&Math.abs(z)<9)),-.831,2.6)
+IslandWater.shore(T,homeWater,CoastBeach.offsetRing(beachContour,1.7,beachWidth),-.831,2.6,beachWidth)
 const surf=[]
 for(let i=0;i<126;i++){
   const a=i*Math.PI/63,R=23.34+tideLine(a)
@@ -464,9 +482,9 @@ for(const y of [2.68,2.25]){
 const homeLandscape=HomeTerrain.build(T,s)
 // The harbor inlet keeps its quay wall; sand goes everywhere else along the coast.
 const harborInlet=(x,z)=>x>18&&x<36&&Math.abs(z)<7.5
-const homeBeach={band:CoastBeach.sandBand(T,homeLandscape.group,HomeTerrain.coast,{skip:harborInlet}),apron:CoastBeach.apron(T,homeLandscape.group,HomeTerrain.coast,{waterY:-.848,skip:harborInlet})}
+const homeBeach={band:CoastBeach.sandBand(T,homeLandscape.group,beachContour,{skip:harborInlet,widthAt:beachWidth}),apron:CoastBeach.apron(T,homeLandscape.group,beachContour,{waterY:-.848,widthAt:beachWidth})}
 // WAVE-01: waves run up the beach and slide back (in homeWater so IslandWater.time drives it).
-homeBeach.swash=CoastBeach.swash(T,homeWater,HomeTerrain.coast,{waterY:-.848,skip:harborInlet})
+homeBeach.swash=CoastBeach.swash(T,homeWater,beachContour,{waterY:-.848,widthAt:beachWidth})
 HomeDistricts.build(T,s)
 const palms=[]
 for(let i=0;i<40;i++){
@@ -981,7 +999,7 @@ function makeAngler(o){
      display=models.get(species)
      fx.add(display)
    }
-   if(o===me){landingUntil=t+3320;voyage.chime()}
+   if(o===me){landingUntil=t+3320;voyage.chime();tell('잡았다! 🐟')}
   }
   serial=stamp;state=n
   let u=(t-start)/1000,v=(t-haul)/1000,caught=v<3.32
@@ -993,6 +1011,19 @@ function makeAngler(o){
   const facing=Math.atan2(X-o.p.position.x,Z-o.p.position.z)
   o.body.rotation.set(.1-.22*pull,facing-.24*smooth(v/1.68)*pull,.09*pull,'YXZ')
   o.arms[1].rotation.set(-1.13-.36*pull,.06,.64+.58*pull)
+  if(caught&&v>.46){
+    const joy=smooth((v-.46)/.32)*(1-smooth((v-2.72)/.55))
+    const turn=motionReduced()?1:smooth((v-.46)/.91)
+    o.body.rotation.y*=1-turn
+    o.celebrate?.()
+    o.arms[0].rotation.x=-2.48*joy
+    o.arms[0].rotation.z=-.3-.6*joy
+    if(!motionReduced()){
+      const hop=Math.max(0,Math.sin((v-.46)*Math.PI*3.6))
+      o.p.position.y+=.29*hop*joy
+      o.body.rotation.z+=.13*Math.sin(v*11)*joy
+    }
+  }
   o.mount.quaternion.copy(o.arms[1].quaternion).invert()
   o.mount.rotateZ(.49*(1-cast)-.71*cast+.82*pull+.08*jerk+(fighting?(straining?.35:.15):0))
   o.mount.rotateX(.69-.43*pull)

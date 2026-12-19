@@ -84,3 +84,14 @@ test('실제 플레이어 연결은 로그인 슬롯, 의상 변경을 지키고
   a.style('03232',1);assert.ok(park.visible);assert.equal(a.head.visible,false);
   a.style('03001',0);assert.equal(yun.visible,true);assert.equal(a.body.children.filter(x=>x.name==='wardrobe-player-yun').length,1);
 });
+test('both player faces blink and smile with reusable textures',()=>{
+ for(const who of ['yun','park']){
+  const w=createKkuikWardrobe(T,rig(),who,canvas)
+  w.style(defaults[who].look,defaults[who].suit)
+  const mat=w.model.getObjectByName('kkuik-face').material[0],open=mat.map
+  w.expression('blink');const closed=mat.map;assert.notEqual(closed,open)
+  w.expression('joy');assert.notEqual(mat.map,closed)
+  w.expression('blink');assert.equal(mat.map,closed)
+  w.expression('open');assert.equal(mat.map,open)
+ }
+})

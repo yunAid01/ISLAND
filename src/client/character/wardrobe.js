@@ -109,7 +109,9 @@
     }
     let lastSkin=-1,lastSuit=null;
     const texture=canvas=>{const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;return map};
-    function drawFace(tone) {
+    let faces={}
+    function expression(mode){if(faces[mode])faceMat.map=faces[mode]}
+    function drawFace(tone,mode) {
       const canvas=makeCanvas();canvas.width=canvas.height=384;
       const g=canvas.getContext('2d');g.scale(1.5,1.5);
       g.fillStyle=skin[tone];g.fillRect(0,0,256,256);
@@ -118,7 +120,9 @@
       for(const side of [-1,1]){
         g.save();g.translate(128,0);g.scale(side,1);
         oval(68,158,park?14:11,park?9:6,'#f79b8c');
-        if(park){
+        if(mode!=='open'){
+          g.lineWidth=6;g.beginPath();g.moveTo(19,135);g.quadraticCurveTo(41,mode==='joy'?110:142,63,135);g.stroke();
+        }else if(park){
           oval(41,133,27,18,'#2c222b');oval(40,131,18,10,'#fff9ef');
         }else{
           g.beginPath();g.moveTo(15,127);g.quadraticCurveTo(37,132,66,123);g.bezierCurveTo(62,151,25,157,15,127);g.fillStyle='#2c222b';g.fill();
@@ -128,7 +132,7 @@
         g.restore();
       }
       g.lineWidth=5;g.beginPath();
-      if(park){
+      if(park||mode==='joy'){
         g.moveTo(97,164);g.quadraticCurveTo(128,157,158,164);g.bezierCurveTo(156,200,103,202,97,164);g.fillStyle='#f68d96';g.fill();g.stroke();
       }else{
         g.moveTo(127,137);g.lineTo(125,150);g.stroke();
@@ -145,7 +149,9 @@
       if(typeof look!=='string'||!/^\d{5}$/.test(look)||!/^[0-3]{4}[012]$/.test(look)||!Outfit.isSuit(suit))return false;
       const tone=+look[0];
       if(tone!==lastSkin){
-        faceMat.map?.dispose();faceMat.map=drawFace(tone);faceMat.needsUpdate=true;
+        Object.values(faces).forEach(map=>map.dispose());
+        for(const mode of ['open','blink','joy'])faces[mode]=drawFace(tone,mode);
+        expression('open');faceMat.needsUpdate=true;
         skinMat.color.set(skin[tone]);
         for(const arm of rig.arms||[]){const mesh=arm.children[0];if(mesh?.material?.color)mesh.material.color.set(skin[tone]);}
         lastSkin=tone;
@@ -161,7 +167,7 @@
       return true;
     }
     style(defaults[profile].look,defaults[profile].suit);
-    return {style,model};
+    return {style,model,expression};
   }
   // Keep player-only visuals separate from the animal meshes and their cached clothing.
   // The game can keep the existing movement, sync and outfit controls unchanged.
@@ -212,8 +218,13 @@
       if(typeof next!=='string'||!/^[0-3]{4}[012]$/.test(next))return false;
       legacyStyle(next,slot);look=next;profile=name;refresh();return true;
     };
-    actor.animate=(...args)=>{legacyAnimate(...args);followHead()};
-    actor.express=(...args)=>{legacyExpress(...args);followHead()};
+    actor.animate=(...args)=>{
+      legacyAnimate(...args);followHead();
+      const t=args[2]||0;
+      current?.wardrobe.expression((t+(profile==='park'?1570:420))%3680<175?'blink':'open');
+    };
+    actor.celebrate=()=>current?.wardrobe.expression('joy');
+    actor.express=(...args)=>{legacyExpress(...args);followHead();if(args[0])actor.celebrate()};
     return {wear(code){
       if(!Outfit.isSuit(code))return false;
       suit=code;refresh();return true;

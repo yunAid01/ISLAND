@@ -5,12 +5,13 @@
   const SAND=0xf3cf82,SAND_EDGE=0xe8bd73,WET=0xc79f66,UNDER=0xa88a5e
   function area(ring){let a=0;for(let i=0;i<ring.length;i++){const [x,z]=ring[i],[u,v]=ring[(i+1)%ring.length];a+=x*v-z*u}return a}
   // Positive distance pushes the ring away from the island, negative pulls it inland.
-  function offsetRing(ring,distance){
+  function offsetRing(ring,distance,widthAt){
     const sign=area(ring)>=0?1:-1
     return ring.map(([x,z],i)=>{
       const [a,b]=ring[(i+ring.length-1)%ring.length],[c,d]=ring[(i+1)%ring.length]
       const len=Math.hypot(c-a,d-b)||1
-      return [x+sign*(d-b)*distance/len,z-sign*(c-a)*distance/len]
+      const amount=distance*(widthAt?widthAt(x,z):1)
+      return [x+sign*(d-b)*amount/len,z-sign*(c-a)*amount/len]
     })
   }
   // A closed strip through several rings: [{ring,y,color}] from inland to sea.
@@ -29,17 +30,17 @@
     return g
   }
   function material(T){return new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})}
-  function sandBand(T,parent,coast,{y=-.007,width=2.6,skip}={}){
-    const rings=[{ring:offsetRing(coast,-width),y,color:SAND},{ring:offsetRing(coast,-width*.35),y,color:SAND},{ring:coast,y,color:SAND_EDGE}]
+  function sandBand(T,parent,coast,{y=-.007,width=2.6,skip,widthAt}={}){
+    const rings=[{ring:offsetRing(coast,-width,widthAt),y,color:SAND},{ring:offsetRing(coast,-width*.35,widthAt),y,color:SAND},{ring:coast,y,color:SAND_EDGE}]
     const mesh=new T.Mesh(strip(T,rings,skip),material(T))
     mesh.name='home-sand-band';mesh.receiveShadow=true;parent.add(mesh)
     return mesh
   }
-  function apron(T,parent,coast,{top=-.015,bottom=-1.2,width=3.2,waterY=-.84,skip}={}){
+  function apron(T,parent,coast,{top=-.015,bottom=-1.2,width=3.2,waterY=-.84,skip,widthAt}={}){
     const waterline=width*(top-waterY)/(top-bottom)
     const at=d=>top+(bottom-top)*d/width
     const rings=[[0,SAND_EDGE],[waterline*.62,SAND_EDGE],[waterline,WET],[width,UNDER]]
-      .map(([d,color])=>({ring:d?offsetRing(coast,d):coast,y:d===width?bottom:d?at(d):top,color}))
+      .map(([d,color])=>({ring:d?offsetRing(coast,d,widthAt):coast,y:d===width?bottom:d?at(d):top,color}))
     const mesh=new T.Mesh(strip(T,rings,skip),material(T))
     mesh.name='home-beach-apron';mesh.receiveShadow=true;mesh.userData.waterline=waterline;parent.add(mesh)
     return mesh
@@ -53,7 +54,7 @@
     varying vec2 vSwash;
     void main(){
       float along=vSwash.y,x=vSwash.x;
-      float c=fract(uSeconds*0.11+along*0.012+0.18*sin(along*0.05));
+      float c=fract(uSeconds*0.19+along*0.012+0.18*sin(along*0.05));
       float reach=mix(0.62,mix(smoothstep(0.0,0.3,c),1.0-smoothstep(0.3,1.0,c),step(0.3,c)),uMotion);
       reach=0.08+0.8*reach+0.035*sin(along*1.7+uSeconds*0.6)+0.02*sin(along*4.3);
       float film=1.0-smoothstep(reach-0.02,reach,x);
@@ -69,11 +70,11 @@
   const swashVertex=`
     varying vec2 vSwash;
     void main(){vSwash=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`
-  function swash(T,parent,coast,{top=-.015,bottom=-1.2,width=3.2,waterY=-.84,skip,lift=.012}={}){
+  function swash(T,parent,coast,{top=-.015,bottom=-1.2,width=3.2,waterY=-.84,skip,widthAt,lift=.012}={}){
     const waterline=width*(top-waterY)/(top-bottom)
     const at=d=>top+(bottom-top)*d/width
     const sea=Math.min(width,waterline+.5),land=waterline*.18
-    const a=offsetRing(coast,sea),b=offsetRing(coast,land),n=coast.length
+    const a=offsetRing(coast,sea,widthAt),b=offsetRing(coast,land,widthAt),n=coast.length
     const pos=[],uv=[]
     let along=0
     const put=(ring,i,d,u,v)=>{const [x,z]=ring[i%n];pos.push(x,at(d)+lift,z);uv.push(u,v)}

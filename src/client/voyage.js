@@ -4,6 +4,12 @@ function lavaViewOffset(land,x,z){
   if(land!==4)return 0
   return 3.7*(1-THREE.MathUtils.smoothstep(Math.hypot(x-20.3,z+5.6),.45,3.75))
 }
+function trailOffset(i,t,dx,dz,idle){
+  const beat=t*(i?.00164:.00121)+i*2.7
+  const back=(i?1.92:1.16)+.36*Math.sin(beat)+idle*.94*Math.cos(beat)
+  const side=(i?1:-1)*(1.08+(.48+idle*.55)*Math.sin(beat*.83))
+  return {x:-back*dx+side*dz,z:-back*dz-side*dx}
+}
 function buildVoyage(){
   const panel=document.querySelector('#journal'), trigger=document.querySelector('#openJournal')
   let state={land:0,arrive:0}, guide, bench=false, crew=true, rain=false, gag=0, play=0
@@ -403,7 +409,7 @@ function buildVoyage(){
   }
   let fromLand=0,crossingView=0
   oar.visible=false
-  const reduceRowMotion=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true
+  const reduceRowMotion=()=>motionReduced()
   const valleyMist=[],fallRibbons=[],fallFoam=[],fallDrops=[]
   function buildMistTerrain(g){
     const {coast,lake,river,cliff,bridge}=mistTerrain
@@ -421,7 +427,11 @@ function buildVoyage(){
     land.name='mist-terrain';land.rotation.x=-Math.PI/2;land.position.y=-.73
     land.receiveShadow=true;g.add(land)
     // Alternating pebble and sand shoulders make the visible top edge legible.
-    const inner=coast.map(([x,z],i)=>[x*(.955+.008*(i%3)),z*(.955+.008*(i%3))])
+    const inner=coast.map(([x,z],i)=>{
+      const neck=T.MathUtils.smoothstep(Math.max(x+22.7,Math.abs(z)-3),0,4)
+      const scale=1-neck*(.045-.008*(i%3))
+      return [x*scale,z*scale]
+    })
     const sandVertices=[]
     coast.forEach((point,i)=>{
       const j=(i+1)%coast.length
@@ -973,6 +983,7 @@ function buildVoyage(){
     trigger.textContent=v.arena?'⚔ 장비 · 나가기':v.catch?'🐟 물고기 정리':'⛵ 항해 수첩'
     if(guide&&(v.land||v.arrive>d.now))statusBox.textContent=v.arrive>d.now?'⛵ '+guide.names[v.land]+' 항해 중':statusBox.textContent.split(' · ').slice(0,3).join(' · ')+' · '+guide.names[v.land]+' · '+foe[v.land]+' ♥ '+v.hp
   }
+  let heading=0,restTime=0
   function draw(t,dt,pose){
     oar.visible=ripple.visible=wake.visible=false
     crossingView=0
@@ -1058,7 +1069,7 @@ function buildVoyage(){
       friend.p.visible=friend.shadow.visible=other.shadow.visible=false
       const phase=t*Math.PI/500
       // Change stroke direction across the turnaround, not on one rendered frame.
-      const strokeDirection=1-2*T.MathUtils.smoothstep(tripLeft,1860,2140)
+      const strokeDirection=1-2*T.MathUtils.smoothstep(tripLeft,1790,2210)
       const pull=reduced?0:strokeDirection*Math.sin(phase),dip=reduced?0:Math.cos(phase)
       oar.visible=aboard===1
       oar.position.set(1,.48,.47)
@@ -1067,10 +1078,10 @@ function buildVoyage(){
       buddy.p.position.set(seatX+(1+.085*pull)*aboard,seatY+.045*dip*aboard,(hull.z+.42+.075*pull)*aboard)
       buddy.body.rotation.y=-.12
       if(oar.visible){
-        buddy.arms[0].rotation.x=1.08+.2*pull
-        buddy.arms[1].rotation.x=.94-.2*pull
+        buddy.arms[0].rotation.x=1.08+.52*pull
+        buddy.arms[1].rotation.x=.94-.46*pull
       }
-      buddy.p.rotation.y=.27*pull
+      buddy.p.rotation.y=.42*pull
       buddy.shadow.visible=false
       if(oar.visible&&!reduced){
         blade.localToWorld(tip.set(0,0,.265))
@@ -1121,7 +1132,13 @@ function buildVoyage(){
     }
     if(bench&&sitPose){sitPose(me,t);me.p.position.y+=.39}
     if(peer?.bench&&other.p.visible&&sitPose){sitPose(other,t);other.p.position.y+=.39}
+    const mx=x-lastX,mz=z-lastZ
     trails(t)
+    if(Math.hypot(mx,mz)>.002){
+      const turn=Math.atan2(mx,mz)-heading
+      heading+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7))
+      restTime=0
+    }else restTime+=dt
     const elapsed=play?t-play:Infinity
     pals.forEach((p,i)=>{
       p.p.visible=p.shadow.visible=crew&&ready&&!room&&!seaTrip
@@ -1129,14 +1146,15 @@ function buildVoyage(){
       const pos=p.p.position,side=i?1:-1
       const dance=Math.max(0,elapsed-i*270)
       const playing=elapsed>=i*270&&dance<3000
-      const X=playing?buddy.p.position.x+side*(1.1+.29*Math.cos(dance*.011)):x+side*(1.32+.14*Math.sin(t*.002+i))
-      const Z=playing?buddy.p.position.z+.48*Math.sin(dance*.006):z-(i?1.54:1.09)
+      const offset=trailOffset(i,reduceRowMotion()?0:t,Math.sin(heading),Math.cos(heading),T.MathUtils.smoothstep(restTime,.4,1.9))
+      const X=playing?buddy.p.position.x+side*(1.1+.29*Math.cos(dance*.011)):x+offset.x
+      const Z=playing?buddy.p.position.z+.48*Math.sin(dance*.006):z+offset.z
       const dist=Math.hypot(X-pos.x,Z-pos.z)
-      const pace=playing?6.2:i?5.7:6
+      const pace=playing?6.2:dist>2.6?7.4:i?4.9:5.5
       const k=dist>6?1:dist<.085?0:Math.min(1,dt*pace/dist,1-Math.exp(-dt*(i?4:5)))
       const joy=dance>3000&&dance<5400
       const tx=pos.x+(X-pos.x)*k,tz=pos.z+(Z-pos.z)*k
-      const point=n===1?mistTerrain.safeStep(pos.x,pos.z,walkable(tx,tz)?tx:x,walkable(tx,tz)?tz:z):{x:tx,z:tz}
+      const point=n===1?mistTerrain.safeStep(pos.x,pos.z,walkable(tx,tz)?tx:x,walkable(tx,tz)?tz:z):n===0?HomeTerrain.safeStep(pos.x,pos.z,tx,tz):walkable(tx,tz)?{x:tx,z:tz}:{x,z}
       pose(p,point.x,point.z,joy)
       portraits[i](elapsed<i*270?Infinity:dance,t,dist,dt)
       if(playing||joy){
