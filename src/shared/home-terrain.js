@@ -261,7 +261,7 @@
       const mesh=new T.Mesh(new T.ShapeGeometry(shape(points)).rotateX(-Math.PI/2),material(c))
       mesh.name=name;mesh.position.y=y;mesh.receiveShadow=true;group.add(mesh);return mesh
     }
-    const grass=material(0x8eaf72)
+    const grass=material(0xa1ce72)
     if(typeof document!=='undefined'){
       const canvas=document.createElement('canvas');canvas.width=canvas.height=128
       const ink=canvas.getContext('2d')
@@ -277,7 +277,7 @@
         grass.map.wrapS=grass.map.wrapT=T.RepeatWrapping;grass.map.repeat.set(.24,.24)
       }
     }
-    const ground=new T.Mesh(new T.ExtrudeGeometry(shape(coast),{depth:.74,bevelEnabled:false}).rotateX(-Math.PI/2),[grass,material(0x8f7a67)])
+    const ground=new T.Mesh(new T.ExtrudeGeometry(shape(coast),{depth:.74,bevelEnabled:false}).rotateX(-Math.PI/2),[grass,material(0xb98a5f)])
     ground.name='home-expanded-ground';ground.position.y=-.755;ground.receiveShadow=true;group.add(ground)
     const rock=material(0x85786c)
     for(const t of terraces){
