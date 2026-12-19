@@ -43,3 +43,24 @@ test('저장 모양 검사와 집마다 40개', () => {
   const h = home.fresh(); h[1] = Array.from({ length: 40 }, () => ({ id: 'rug', x: 0, z: 0, r: 0 }));
   assert.match(home.act(h, me(), 'place:chair:2:1').msg, /가득/);
 });
+
+test('마당: 바깥에서는 마당 가구만, 평평한 마당 칸에만 놓는다', () => {
+  const h = home.fresh(), u = { room: 0, x: -6, z: 0, items: { fence: 2, chair: 1 } };
+  assert.match(home.act(h, u, 'place:chair:-12:1').msg, /집 안/);
+  const ok = home.act(h, u, 'place:fence:-12:1');
+  assert.match(ok.msg, /울타리/);
+  assert.deepEqual(h.yard, [{ id: 'fence', x: -6, z: 0.5, r: 0 }]);
+  for (const [gx, gz] of [[0, 2], [-7, 7], [9, 6], [5, -6]]) { // 광장, 돗자리, 벤치, 문 앞
+    const v = { room: 0, x: gx / 2, z: gz / 2, items: { fence: 1 } };
+    assert.match(home.act(h, v, `place:fence:${gx}:${gz}`).msg, /놓을 수 없/, gx + ',' + gz);
+  }
+  assert.match(home.act(h, { room: 1, x: 0, z: 0, items: { fence: 1 } }, 'place:fence:2:1').msg, /마당/);
+  home.act(h, u, 'lift:0'); assert.equal(u.items.fence, 2);
+});
+test('옛 저장(마당 없음)도 읽고, 마당 목록도 검사한다', () => {
+  assert.ok(home.valid({ 1: [], 2: [] }));
+  assert.ok(home.valid({ 1: [], 2: [], yard: [{ id: 'lantern', x: 6, z: 5, r: 0 }] }));
+  assert.equal(home.valid({ 1: [], 2: [], yard: [{ id: 'bed', x: 6, z: 5, r: 0 }] }), false);
+  assert.equal(home.valid({ 1: [{ id: 'fence', x: 0, z: 0, r: 0 }], 2: [] }), false);
+  assert.deepEqual(home.upgrade({ 1: [], 2: [] }).yard, []);
+});

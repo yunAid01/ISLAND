@@ -5,9 +5,9 @@ const T = require('../../public/vendor/three.min.js');
 const Items = require('../../src/shared/items.js');
 const Furniture = require('../../src/client/home/furniture.js');
 
-test('가구 12종 모두 모양이 있고 바닥 위에 선다', () => {
+test('집 가구 12종 + 마당 4종 모두 모양이 있고 바닥 위에 선다', () => {
   const ids = Items.list.filter(i => i.kind === 'furniture').map(i => i.id);
-  assert.equal(ids.length, 12);
+  assert.equal(ids.length, 16);
   const looks = new Set();
   for (const id of ids) {
     const g = Furniture.make(T, id);
@@ -16,7 +16,7 @@ test('가구 12종 모두 모양이 있고 바닥 위에 선다', () => {
     assert.ok(box.min.y >= -0.001 && box.max.y > 0.02 && box.max.x - box.min.x <= 1.6, id);
     looks.add(g.children.map(m => m.material.color.getHex() + ':' + m.geometry.type).join());
   }
-  assert.equal(looks.size, 12);
+  assert.equal(looks.size, 16);
 });
 
 test('방 배치: 위치·회전을 따르고, 같은 목록이면 다시 만들지 않는다', () => {

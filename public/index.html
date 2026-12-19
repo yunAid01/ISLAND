@@ -649,7 +649,7 @@ for(let i=-2;i<=2;i++)ball(i%2?0x579458:0x86b862,4.64+i*.19,1.15,.34+.12*Math.co
 
 let group=new T.Group();group.add(...s.children.slice(start));s.add(group);group.visible=false;rooms[j]=group}
 // BUILD-01: furniture both of us placed in each house (server home.cjs).
-const houseLayouts={1:Furniture.room(T,rooms[1]),2:Furniture.room(T,rooms[2])};let houseList=[]
+const houseLayouts={1:Furniture.room(T,rooms[1]),2:Furniture.room(T,rooms[2]),0:Furniture.room(T,outside)};let houseList=[]
 let float=ball(0xff5033,26,-.71,0,.18);float.visible=false
 function person(){
 let o=actor(),root=o.p.children[0],head=root.children[0]
@@ -813,7 +813,7 @@ const gearNames=['빈손','낚싯대','꽃삽','물뿌리개','별사탕 검','�
 let tool=previous?.tool||0
 function equip(n){tool=n;rememberPlayer();paintGear()}
 // BUILD-01: 'place:<id>' from the bag goes to the 0.5 cell about one step in front of me.
-function placeHere(action){if(!room){tell('가구는 집 안에서 놓을 수 있어');return null}const gx=Math.round((x+Math.sin(yaw)*1.1)*2),gz=Math.round((z+Math.cos(yaw)*1.1)*2);bag.close();return action+':'+gx+':'+gz}
+function placeHere(action){if(!room&&voyage.land){tell('가구는 본섬 집 안이나 앞마당에 놓을 수 있어');return null}const gx=Math.round((x+Math.sin(yaw)*1.1)*2),gz=Math.round((z+Math.cos(yaw)*1.1)*2);bag.close();return action+':'+gx+':'+gz}
 const nearPiece=()=>{let best=-1,d=1.15;houseList.forEach((p,i)=>{const e=Math.hypot(p.x-x,p.z-z);if(e<d){d=e;best=i}});return best}
 const backpack=createBag(bag,bagButton,gearNames,equip,()=>{keys={};goal=null},action=>{if(/^place:[a-z]+$/.test(action))action=placeHere(action);if(action){actions.push(action);wakeSync()}})
 function paintGear(){backpack.select(tool)}
@@ -1350,6 +1350,7 @@ if(room)return near(0,3.35)<1.65?'집 나가기':'출구 ↓'
 if(near(-3.44,-3.45)<1.7||near(2.56,-3.45)<1.7)return '집 들어가기'
 if(performance.now()<landingUntil&&voyage.fishingSpot())return '물고기 올리는 중'
 if(voyage.fishingSpot())return ['낚시하기','기다리는 중','지금 낚아!'][bite]
+if(!room&&!voyage.land&&nearPiece()>=0)return tool?'가구 돌리기':'가구 가방에 넣기'
 if(near(-16,0)<3)return '사과 따기'
 if(!tool&&nearest())return nearest().name+' 인사';return ['길 안내','부두 안내','꽃 심기','물 주기','별사탕 검 연습','새싹 창 연습'][tool]}
 function enter(n){
@@ -1486,7 +1487,7 @@ if(peer?.greet&&peer.greet!==seenGreeting){seenGreeting=peer.greet;const pal=gua
 const landed=!!((bite||fishRhythm.reel)&&d.caught&&d.caught!==catchStamp);if(d.care)startCare(d.care);bite=d.bite;catchStamp=d.caught;fishRhythm={teases:d.teases,reel:d.reel};catchSpecies=d.expedition?.catch||0
 backpack.update(d)
 if(d.dex){dexView=d.dex;showDex()}
-if(room&&Array.isArray(d.home)){houseList=d.home;houseLayouts[room]?.draw(d.home)}else if(!room)houseList=[]
+if(Array.isArray(d.home)){houseList=d.home;houseLayouts[room]?.draw(d.home)}else houseList=[]
 shopState={shells:d.shells||0,stock:d.shop||shopState.stock,bag:d.bag||[]};if(shop.open)showShop()
 if(Array.isArray(d.closet)&&d.closet.join()!==myCloset.join())myCloset=d.closet
 if(dress.open)showCloset()
@@ -1699,7 +1700,7 @@ if(voyage.locked()||bag.open||menu.open||picnic?.seat||voyage.seated||voyage.sai
 if(dx||dz)goal=null
 if(goal){dx=goal.x-x;dz=goal.z-z;if(Math.hypot(dx,dz)<.06)goal=null}
 let l=Math.hypot(dx,dz),v=Math.min(1,step/(l||1))
-function ok(a,b){if(!room&&voyage.inFishingWater(a,b))return false;if(voyage.arena)return Math.hypot(a,b)<5.6;if(voyage.land)return voyage.walkable(a,b);if(room)return Math.abs(a)<4.96&&Math.abs(b)<3.73&&!(a< -1.96&&b<.82)&&!(a>1&&b< -1.08)&&Math.hypot(a-3,b-.2)>1.38&&houseList.every(p=>p.id==='rug'||Math.hypot(a-p.x,b-p.z)>.5||Math.hypot(a-p.x,b-p.z)>Math.hypot(x-p.x,z-p.z));return HomeTerrain.canStep(x,z,a,b)&&walls.every(([h,k,w])=>Math.hypot(a-h,b-k)>w)}
+function ok(a,b){if(!room&&voyage.inFishingWater(a,b))return false;if(voyage.arena)return Math.hypot(a,b)<5.6;if(voyage.land)return voyage.walkable(a,b);if(room)return Math.abs(a)<4.96&&Math.abs(b)<3.73&&!(a< -1.96&&b<.82)&&!(a>1&&b< -1.08)&&Math.hypot(a-3,b-.2)>1.38&&houseList.every(p=>p.id==='rug'||Math.hypot(a-p.x,b-p.z)>.5||Math.hypot(a-p.x,b-p.z)>Math.hypot(x-p.x,z-p.z));return HomeTerrain.canStep(x,z,a,b)&&walls.every(([h,k,w])=>Math.hypot(a-h,b-k)>w)&&houseList.every(p=>Math.hypot(a-p.x,b-p.z)>.5||Math.hypot(a-p.x,b-p.z)>Math.hypot(x-p.x,z-p.z))}
 const prevX=x,prevZ=z
 if(ok(x+dx*v,z))x+=dx*v;if(ok(x,z+dz*v))z+=dz*v
 if(Math.hypot(x-prevX,z-prevZ)>.008&&t>=nextStepAt&&!voyage.sailing()&&!picnic?.seat){

@@ -71,7 +71,7 @@ function track(data, commit, local = false) {
   // Old four-plot saves move into the first plots of the 4×4 field (FARM-02).
   const plot = farm.upgrade(data.farm);
   // BUILD-01: furniture in both houses, shared like the farm.
-  const home = data.home ? structuredClone(data.home) : House.fresh();
+  const home = data.home ? House.upgrade(structuredClone(data.home)) : House.fresh();
   return {
     flowers: data.flowers, farm: plot, home,
     restore(profile, now) {
@@ -92,7 +92,7 @@ function track(data, commit, local = false) {
       if(player.closet){if(!Closet.valid(player.closet))throw Error('Invalid closet');data.profiles[profile].closet=[...player.closet]}
       if(player.items&&Object.keys(player.items).length){if(!Items.valid(player.items))throw Error('Invalid bag');data.profiles[profile].items={...player.items}}
       if(data.farm||plot.some(p=>p[1]!==0))data.farm=plot;
-      if(data.home||home[1].length||home[2].length){if(!House.valid(home))throw Error('Invalid home');data.home=structuredClone(home)}
+      if(data.home||home[1].length||home[2].length||home.yard.length){if(!House.valid(home))throw Error('Invalid home');data.home=structuredClone(home)}
       const json = JSON.stringify(data);
       if (committed === json) return 'saved';
       try { await commit(json); }

@@ -40,6 +40,11 @@
     { id: 'clock', name: '시계', kind: 'furniture', stack: 9, price: 30 },
     { id: 'counter', name: '조리대', kind: 'furniture', stack: 9, price: 55 },
     { id: 'tank', name: '수조', kind: 'furniture', stack: 9, price: 70 },
+    // yard: true = only in the front yard outside (BUILD-01 ②).
+    { id: 'fence', name: '울타리', kind: 'furniture', stack: 9, price: 10, yard: true },
+    { id: 'planter', name: '꽃 화분', kind: 'furniture', stack: 9, price: 20, yard: true },
+    { id: 'garden-bench', name: '마당 벤치', kind: 'furniture', stack: 9, price: 40, yard: true },
+    { id: 'lantern', name: '정원 등', kind: 'furniture', stack: 9, price: 35, yard: true },
     // gear: `bit` is the index in voyage.gear / voyage.worn (voyage.cjs `weapons`).
     { id: 'wood-hammer', name: '나무망치', kind: 'gear', owner: 'pet', bit: 0 },
     { id: 'star-hammer', name: '별빛 망치', kind: 'gear', owner: 'pet', bit: 1 },
