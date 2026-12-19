@@ -21,10 +21,12 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 
 ## 테스트
 
-- 143개, 44개 파일 (unit / integration / scene), 약 20초
+- FARM-02 기준 56개 테스트 파일 통과. 남쪽 밭 화면도 확인함
 
 ## 마지막으로 멈춘 곳
 
+- FARM-02 ①② 구현과 화면 검사 완료. 남쪽 (5, 34)에 공동 밭 16칸. 다음은 ③ 수확물 사용.
+- 배포 전 운영 `80c1ba4`에서 MEMORY_401 확인. 서버가 재시작하면 임시 진행이 사라질 수 있음. 저장 복구는 별도 확인 필요.
 - 12/19 운영 `6077391` 확인 — 해변 파도(WAVE-01). 다음 후보: FARM-02 농사, BUILD-01 집짓기·꾸미기 (BACKLOG).
 - 이전: `8bdbf3d` 확인 — 로그인 없이 캐릭터 선택(OPEN-01, /session open:true). 이전 `414f383`(가까운 시점 VIEW-01). 이전: `d6d8254`(Live check ✅) — https://island-v3ow.onrender.com . CI가 Render를 기다리던 교착을 풀었다(첫 배포 뒤 오늘 푸시가 하나도 안 나가고 있었음).
 
