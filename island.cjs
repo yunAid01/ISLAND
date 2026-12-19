@@ -25,6 +25,7 @@ const assets = new Map([
   ['src/client/map/island-map.js', ['src/client/map/island-map.js', 'application/javascript;charset=utf-8']],
   ['src/client/home/furniture.js', ['src/client/home/furniture.js', 'application/javascript;charset=utf-8']],
   ['src/shared/pets.js', ['src/shared/pets.js', 'application/javascript;charset=utf-8']],
+  ['src/shared/coast.js', ['src/shared/coast.js', 'application/javascript;charset=utf-8']],
   ['src/client/farm/crop-models.js', ['src/client/farm/crop-models.js', 'application/javascript;charset=utf-8']],
   ['src/client/island-water.js', ['src/client/island-water.js', 'application/javascript;charset=utf-8']],
   ['src/client/coast-beach.js', ['src/client/coast-beach.js', 'application/javascript;charset=utf-8']],

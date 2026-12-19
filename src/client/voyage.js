@@ -99,7 +99,7 @@ function buildVoyage(){
   const onPondBank=(a,b,margin=0)=>((a-pond.x)/(bank.rx+margin))**2+((b-pond.z)/(bank.rz+margin))**2<1
   const mistTerrain=globalThis.MistTerrain
   const walkable=(a,b)=>state.land===1?mistTerrain.walkable(a,b):!(state.land===3&&iceBell?.blocks(a,b))&&!(state.land===2&&amazonTree?.blocks(a,b))&&!(state.land===5&&squirrelVillage?.blocks(a,b))&&!inFishingWater(a,b)&&(
-    HomeTerrain.west[state.land].contains(a,b)||Math.hypot(a-14,b)<radii[state.land]||onPondBank(a,b)||(a>=21&&a<=25.4&&Math.abs(b)<1.13)
+    HomeTerrain.west[state.land].contains(a,b)||Coast.inside(state.land,a,b)||onPondBank(a,b)||(a>=21&&a<=25.4&&Math.abs(b)<1.13)
   )
   const fishingSpot=()=>!room&&!inFishingWater(x,z)&&near(14,-8)<2.15
   const castPoint=isLocal=>({x:pond.x+(isLocal?.43:-.43),y:pond.y,z:pond.z+.31})
@@ -642,7 +642,20 @@ function buildVoyage(){
     const R=radii[i]
     if(i===1)buildMistTerrain(g)
     else{
-      const floor=cyl(color,14,-.48,0,R,.96,R+.5)
+      // COAST-01: a wavy natural shoreline with a soft rounded grass edge and a sandy beach
+      // sloping into the sea, instead of a flat round disc with straight sides.
+      const outline=pad=>{const sh=new T.Shape();for(let k=0;k<=120;k++){const a=k/120*Math.PI*2,r=Coast.radius(i,a)+pad;k?sh.lineTo(Math.cos(a)*r,-Math.sin(a)*r):sh.moveTo(r,0)}return sh}
+      const slab=(pad,depth,bevel,hex,top)=>{
+        const geo=new T.ExtrudeGeometry(outline(pad),{depth,steps:1,curveSegments:1,bevelEnabled:true,bevelThickness:bevel*.7,bevelSize:bevel,bevelSegments:5})
+        geo.rotateX(-Math.PI/2);geo.translate(14,top-depth-bevel*.7,0);geo.computeVertexNormals()
+        const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:hex,roughness:.95}));m.receiveShadow=true;return m
+      }
+      // Each island's edge has its own feel: a wide jungle beach, a crisp ice shelf,
+      // a tall dark lava cliff, a soft golden squirrel shore.
+      const edge=[0,0,{sand:0xe9d39a,pad:1.1,bevel:1.2,top:-.16,grass:.5},{sand:0xe6f4fb,pad:.5,bevel:.35,top:-.3,grass:.18},
+        {sand:0x3b3236,pad:.35,bevel:.3,top:-.75,grass:.12},{sand:0xe6c27a,pad:.9,bevel:1,top:-.2,grass:.6}][i]
+      const beach=slab(edge.pad,.5,edge.bevel,edge.sand,edge.top);beach.name='island-beach';g.add(beach)
+      const floor=slab(-edge.grass+.05,.6+(i===4?.4:0),edge.grass,color,0);floor.name='island-floor'
       if(typeof Ground!=='undefined'&&typeof document!=='undefined'){
         const bp=[null,null,
           {base:'#6bc467',light:'#93dd7c',deep:'#49984c',warm:'#a7cf5e',blade:'#367c3c',bladeLight:'#b6ee8b',clover:'#5ca953'},
@@ -650,7 +663,7 @@ function buildVoyage(){
           {base:'#563e59',light:'#74536b',deep:'#3b2842',warm:'#855148',blade:'#312036',bladeLight:'#a6654f',clover:'#6b475d'},
           {base:'#b9bf62',light:'#d7da7d',deep:'#8f9c49',warm:'#e0b85c',blade:'#6d7c38',bladeLight:'#ece592',clover:'#9fb053'}
         ][i]
-        if(bp){floor.material.map=Ground.texture(T,'grass',{seed:40+i,size:256,repeat:[6,6],palette:bp});floor.material.color.setHex(0xffffff)}
+        if(bp){floor.material.map=Ground.texture(T,'grass',{seed:40+i,size:256,repeat:[.24,.24],palette:bp});floor.material.color.setHex(0xffffff)}
       }
       g.add(floor)
     }

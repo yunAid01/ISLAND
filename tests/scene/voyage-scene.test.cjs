@@ -17,6 +17,7 @@ vm.runInContext(fs.readFileSync('src/shared/home-terrain.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/outfit-code.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/items.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/pets.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('src/shared/coast.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('src/shared/closet.js','utf8'),ctx)
 for(const f of ['gag/comic.js','island-water.js','coast-beach.js','home-districts.js','voyage.js','bag/bag-view.js','bag/bag.js','profile/profile.js','pet-motion.js','garden/flower-bed.js','touch/drag.js','landmark/ice-bell.js','landmark/lava-volcano.js','landmark/amazon-rainforest.js','landmark/ice-and-mist.js','landmark/squirrel-island.js','landmark/world-relief.js','landmark/home-landmarks.js','character/wardrobe.js','character/separation.js','character/pet-play.js','character/closet-view.js','dex/dex.js','shop/shop.js','map/island-map.js','home/furniture.js','scenery/scatter.js','scenery/ground-texture.js','scenery/atmosphere.js','scenery/wind.js','audio/island-audio.js','audio/island-music.js','camera/follow-cam.js','farm/sunflower.js','farm/crop-models.js'])vm.runInContext(fs.readFileSync('src/client/'+f,'utf8'),ctx)
 const js=html.split('<script>')[1].split('</script>')[0].replace("import('./src/client/picnic/seat.mjs')",'new Promise(()=>{})')
@@ -235,8 +236,7 @@ assert.equal(outside.visible,i===0)
 }
 {
  // Every expedition island must carry the whole pond on land, with no scenery standing in the water.
- const slab=o=>o.geometry?.type==='CylinderGeometry'&&Math.abs(o.position.y+.48)<.01
- const islands=s.children.filter(g=>g.children.some(o=>o.userData.fishingWater)&&g.children.some(o=>o.name==='mist-terrain'||slab(o)&&o.geometry.parameters.radiusTop>=10))
+ const islands=s.children.filter(g=>g.children.some(o=>o.userData.fishingWater)&&g.children.some(o=>o.name==='mist-terrain'||o.name==='island-floor'))
  assert.equal(islands.length,5)
  const mistIsland=islands[0]
  if(i===1||i===4){
@@ -255,11 +255,12 @@ assert.equal(outside.visible,i===0)
  assert.ok(lights.every(o=>Math.abs(o.position.z)>1.13&&o.material.emissiveIntensity>0))
  for(const g of islands.slice(1))assert.ok(!g.getObjectByName('mist-owl')&&!g.getObjectByName('mist-bank'))
  const pond=islands[0].children.find(o=>o.userData.fishingWater)
- for(const g of islands){
-   const ground=g.children.filter(slab)
+ for(const [j,g] of islands.entries()){
+   const bankGround=g.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&Math.abs(o.position.y+.48)<.01)
+   if(g!==mistIsland)assert.ok(g.getObjectByName('island-floor')&&g.getObjectByName('island-beach'),'wavy grass + beach')
    for(let k=0;k<32;k++){
      const a=k*Math.PI/16,px=pond.position.x+1.12*pond.scale.x*Math.cos(a),pz=pond.position.z+1.12*pond.scale.y*Math.sin(a)
-     assert.ok(g===mistIsland?MistTerrain.walkable(px,pz):ground.some(o=>{const r=o.geometry.parameters.radiusTop;return ((px-o.position.x)/(r*o.scale.x))**2+((pz-o.position.z)/(r*o.scale.z))**2<1}),'pond rim rests on land')
+     assert.ok(g===mistIsland?MistTerrain.walkable(px,pz):Math.hypot(px-Coast.CX,pz)<Coast.radius(j+1,Math.atan2(pz,px-Coast.CX))||bankGround.some(o=>((px-o.position.x)/o.scale.x)**2+((pz-o.position.z)/o.scale.z)**2<1),'pond rim rests on land')
    }
    assert.ok(!g.children.some(o=>o.geometry?.type==='CylinderGeometry'&&o.position.y>.3&&voyage.inFishingWater(o.position.x,o.position.z)),'no tree stands in the pond')
  }
