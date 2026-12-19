@@ -28,6 +28,7 @@ const assets = new Map([
   ['', ['public/index.html', 'text/html;charset=utf-8']],
   ['src/client/pet-motion.js', ['src/client/pet-motion.js', 'application/javascript;charset=utf-8']],
   ['src/client/character/wardrobe.js', ['src/client/character/wardrobe.js', 'application/javascript;charset=utf-8']],
+  ['src/client/character/separation.js', ['src/client/character/separation.js', 'application/javascript;charset=utf-8']],
   ['src/client/scenery/scatter.js', ['src/client/scenery/scatter.js', 'application/javascript;charset=utf-8']],
   ['src/client/camera/follow-cam.js', ['src/client/camera/follow-cam.js', 'application/javascript;charset=utf-8']],
   ['src/client/scenery/ground-texture.js', ['src/client/scenery/ground-texture.js', 'application/javascript;charset=utf-8']],

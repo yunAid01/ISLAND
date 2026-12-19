@@ -9,7 +9,7 @@
 | `audio/` | 에셋 없는 Web Audio 발소리·효과음(`island-audio.js`) |
 | `bag/` | 가방 |
 | `camera/` | 따라가는 가까운 시점(`follow-cam.js`, 30° 위·뒤) — `🎥 시점` 버튼으로 전체 보기와 바꿈 |
-| `character/` | 꾸익씨 옷장(`wardrobe.js`), 쉬는 동료 산책(`companion-roam.js`) |
+| `character/` | 꾸익씨 옷장(`wardrobe.js`), 쉬는 동료 산책(`companion-roam.js`), 캐릭터·펫 겹침 방지(`separation.js`) |
 | `farm/` | 해바라기 |
 | `garden/` | 심은 꽃밭 (한 번에 그리기) |
 | `gag/` | 화장실 코믹 연출 시간표 |
