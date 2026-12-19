@@ -38,6 +38,8 @@ const port = 38476;
     const pick = buttons.filter({ hasText: profile ? '박꾸익' : '윤꾸익' });
     if (await pick.count()) await pick.first().click();
     await page.waitForTimeout(4000);
+    // SHOT_OPEN=dress (or bag, menu…) opens that dialog before the spot shots.
+    if (process.env.SHOT_OPEN) { await page.evaluate(id => document.getElementById(id).showModal(), process.env.SHOT_OPEN); await page.waitForTimeout(600); }
     if (outfit) {
       await page.evaluate(name => { suits[0] = KkuikWardrobe.outfits[name]; saveStyles(); }, outfit);
       await page.waitForTimeout(800);

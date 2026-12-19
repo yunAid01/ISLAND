@@ -4,6 +4,7 @@ const {duel}=require('./src/server/domain/duel.cjs')
 const farm = require('./src/server/domain/farm.cjs');
 const Items = require('./src/shared/items.js');
 const pantry = require('./src/server/domain/pantry.cjs');
+const Closet = require('./src/shared/closet.js');
 const voyage = require('./src/server/domain/voyage.cjs')
 const HomeTerrain=require('./src/shared/home-terrain.js')
 const MistTerrain=require('./src/shared/mist-terrain.js')
@@ -13,6 +14,8 @@ encounters.extra=voyage.extraEncounters()
 const assets = new Map([
   ['src/client/farm/sunflower.js', ['src/client/farm/sunflower.js', 'application/javascript;charset=utf-8']],
   ['src/shared/items.js', ['src/shared/items.js', 'application/javascript;charset=utf-8']],
+  ['src/shared/closet.js', ['src/shared/closet.js', 'application/javascript;charset=utf-8']],
+  ['src/client/character/closet-view.js', ['src/client/character/closet-view.js', 'application/javascript;charset=utf-8']],
   ['src/shared/pets.js', ['src/shared/pets.js', 'application/javascript;charset=utf-8']],
   ['src/client/farm/crop-models.js', ['src/client/farm/crop-models.js', 'application/javascript;charset=utf-8']],
   ['src/client/island-water.js', ['src/client/island-water.js', 'application/javascript;charset=utf-8']],
@@ -217,7 +220,7 @@ const server=http.createServer(async(q,r)=>{
    else if(!voyage.dockWalk(v.land,pet.x,pet.z)){pet.x=x;pet.z=z}
  }
  // FARM-02 ③: eat / give to 복슬이 / cook from my bag.
- let care;const used=pantry.act(u,pet,action,now,[...users.values()].find(p=>p!==u));if(used){msg=used.msg;care=used.care;if(used.motion)u.farmMotion={kind:used.motion,at:now}}
+ let care;const used=pantry.act(u,pet,action,now,[...users.values()].find(p=>p!==u))||Closet.act(u,action);if(used){msg=used.msg;care=used.care;if(used.motion)u.farmMotion={kind:used.motion,at:now}}
  else if(action==='feed'||action==='pat'){
  if(room!==pet.room||Math.hypot(x-pet.x,z-pet.z)>2.6)msg='먼저 복슬이를 불러 줘'
  else if(action==='feed'&&pet.full>95)msg='복슬이는 배가 불러'
@@ -255,7 +258,7 @@ const server=http.createServer(async(q,r)=>{
  sessionTrips.set(profile,v)
  const appearance = { look: u.look, suits: u.suits }
  r.end(JSON.stringify({expedition,now,saveStatus,appearance,ack:chat.some(m=>m.ackKey===id+':'+nonce)?nonce:null,
- chat:chat.filter(m=>m.seq>(Number(after)||0)).map(m=>({seq:m.seq,slot:m.slot,text:m.text,mine:m.id===id})),care,links:arrived?links:undefined,slot:u.slot,flowerTag:tag,flowers:flowerTag===tag?undefined:flowers,farm:farm.view(progress.farm),farmMotion:u.farmMotion,bag:Items.view(u),msg,fish:u.fish,snack:u.snack,bite:u.bite?(now>=u.bite?2:1):0,...fishing(u),gag:u.gag,rest:u.rest,pet:{sampledAt:pet.last,warp:pet.warp,x:pet.x,z:pet.z,room:pet.room,happy:pet.happy>now,full:Math.round(pet.full),mine:true},swing:u.swing,caught:u.caught,peer:peer&&{farmMotion:peer.farmMotion,spark:peer.spark,bench:peer.bench,worn:peer.voyage.worn,strike:peer.strike,sitting:peer.sitting,caught:peer.caught,catchSpecies:peer.voyage.catch,bite:peer.bite?(now>=peer.bite?2:1):0,...fishing(peer),gag:peer.gag,rest:peer.rest,tool:peer.tool,swing:peer.swing,greet:peer.greet,pal:peer.pal,pet:{sampledAt:peer.pet.last,warp:peer.pet.warp,x:peer.pet.x,z:peer.pet.z,room:peer.room,happy:peer.pet.happy>now},suits:peer.suits,x:peer.x,z:peer.z,room:peer.room,look:peer.look,slot:peer.slot,heart:now-peer.heart<1800}}))
+ chat:chat.filter(m=>m.seq>(Number(after)||0)).map(m=>({seq:m.seq,slot:m.slot,text:m.text,mine:m.id===id})),care,links:arrived?links:undefined,slot:u.slot,flowerTag:tag,flowers:flowerTag===tag?undefined:flowers,farm:farm.view(progress.farm),farmMotion:u.farmMotion,bag:Items.view(u),closet:u.closet||Closet.starter(),msg,fish:u.fish,snack:u.snack,bite:u.bite?(now>=u.bite?2:1):0,...fishing(u),gag:u.gag,rest:u.rest,pet:{sampledAt:pet.last,warp:pet.warp,x:pet.x,z:pet.z,room:pet.room,happy:pet.happy>now,full:Math.round(pet.full),mine:true},swing:u.swing,caught:u.caught,peer:peer&&{farmMotion:peer.farmMotion,spark:peer.spark,bench:peer.bench,worn:peer.voyage.worn,strike:peer.strike,sitting:peer.sitting,caught:peer.caught,catchSpecies:peer.voyage.catch,bite:peer.bite?(now>=peer.bite?2:1):0,...fishing(peer),gag:peer.gag,rest:peer.rest,tool:peer.tool,swing:peer.swing,greet:peer.greet,pal:peer.pal,pet:{sampledAt:peer.pet.last,warp:peer.pet.warp,x:peer.pet.x,z:peer.pet.z,room:peer.room,happy:peer.pet.happy>now},suits:peer.suits,x:peer.x,z:peer.z,room:peer.room,look:peer.look,slot:peer.slot,heart:now-peer.heart<1800}}))
 
  }).catch(error => {
    const conflict = error.code === 'CHECKPOINT_CONFLICT'

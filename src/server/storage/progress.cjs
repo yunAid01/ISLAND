@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isSuit } = require('../../shared/outfit-code.js');
 const Items = require('../../shared/items.js');
+const Closet = require('../../shared/closet.js');
 const { randomUUID } = require('node:crypto');
 
 const validLook = value => typeof value === 'string' && /^[0-3]{4}[012]$/.test(value);
@@ -12,7 +13,7 @@ const validSuits = value => Array.isArray(value) && value.length === 2 &&
   value.every(isSuit);
 
 function validPlayer(p) {
-  return p && (p.crops===undefined || Number.isSafeInteger(p.crops)&&p.crops>=0) && (p.items===undefined || Items.valid(p.items)) && (p.voyage === undefined || voyage.valid(p.voyage)) && [p.snack, p.fish, p.harvest, p.full].every(n => Number.isSafeInteger(n) && n >= 0)
+  return p && (p.crops===undefined || Number.isSafeInteger(p.crops)&&p.crops>=0) && (p.items===undefined || Items.valid(p.items)) && (p.closet===undefined || Closet.valid(p.closet)) && (p.voyage === undefined || voyage.valid(p.voyage)) && [p.snack, p.fish, p.harvest, p.full].every(n => Number.isSafeInteger(n) && n >= 0)
     && p.full <= 100 && (p.look === null || validLook(p.look))
     && (p.suits === null || validSuits(p.suits));
 }
@@ -72,7 +73,7 @@ function track(data, commit, local = false) {
       const p = data.profiles[profile];
       if (!p) return null;
       const { snack, fish, harvest, look, suits, full } = p;
-      return { ...(p.voyage ? {voyage:structuredClone(p.voyage)} : {}), snack, fish, harvest, look, suits, items:Items.upgrade(p), pet: { full, last: now } };
+      return { ...(p.voyage ? {voyage:structuredClone(p.voyage)} : {}), snack, fish, harvest, look, suits, items:Items.upgrade(p), ...(p.closet?{closet:[...p.closet]}:{}), pet: { full, last: now } };
     },
     async save(profile, player) {
       const { snack, fish, harvest = 0, look = null, suits = null, pet } = player;
@@ -81,6 +82,7 @@ function track(data, commit, local = false) {
         if (!voyage.valid(player.voyage)) throw Error('Invalid voyage');
         data.profiles[profile].voyage = structuredClone(player.voyage);
       }
+      if(player.closet){if(!Closet.valid(player.closet))throw Error('Invalid closet');data.profiles[profile].closet=[...player.closet]}
       if(player.items&&Object.keys(player.items).length){if(!Items.valid(player.items))throw Error('Invalid bag');data.profiles[profile].items={...player.items}}
       if(data.farm||plot.some(p=>p[1]!==0))data.farm=plot;
       const json = JSON.stringify(data);
