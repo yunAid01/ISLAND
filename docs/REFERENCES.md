@@ -31,6 +31,7 @@
 | [`references/motion.md`](references/motion.md) | 애니메이션·연출·이펙트·전환 |
 | [`references/sound.md`](references/sound.md) | 소리·음악의 분위기 (음원 파일은 두지 않음) |
 | [`references/systems.md`](references/systems.md) | 게임 규칙·놀이 방식 (낚시, 텃밭, 원정, 결투, 2인 협동) |
+| [`references/motion-study.md`](references/motion-study.md) | 농사·나무·대화·낚시·집 안·소품·가방·도구 고리 동작을 단계별로 |
 | [`references/our-game.md`](references/our-game.md) | 우리 게임을 직접 찍은 화면 (비교용, 날짜별) |
 
 분류가 애매하면 가장 가까운 곳에 넣고 다른 파일에서 한 줄로 가리킨다.
