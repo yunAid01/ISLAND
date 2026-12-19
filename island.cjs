@@ -5,6 +5,7 @@ const farm = require('./src/server/domain/farm.cjs');
 const Items = require('./src/shared/items.js');
 const pantry = require('./src/server/domain/pantry.cjs');
 const Closet = require('./src/shared/closet.js');
+const Pets = require('./src/shared/pets.js');
 const dex = require('./src/server/domain/dex.cjs');
 const shop = require('./src/server/domain/shop.cjs');
 const voyage = require('./src/server/domain/voyage.cjs')
@@ -39,6 +40,7 @@ const assets = new Map([
   ['', ['public/index.html', 'text/html;charset=utf-8']],
   ['src/client/pet-motion.js', ['src/client/pet-motion.js', 'application/javascript;charset=utf-8']],
   ['src/client/character/wardrobe.js', ['src/client/character/wardrobe.js', 'application/javascript;charset=utf-8']],
+  ['src/client/character/pet-play.js', ['src/client/character/pet-play.js', 'application/javascript;charset=utf-8']],
   ['src/client/character/separation.js', ['src/client/character/separation.js', 'application/javascript;charset=utf-8']],
   ['src/client/scenery/scatter.js', ['src/client/scenery/scatter.js', 'application/javascript;charset=utf-8']],
   ['src/client/camera/follow-cam.js', ['src/client/camera/follow-cam.js', 'application/javascript;charset=utf-8']],
@@ -138,7 +140,7 @@ const server=http.createServer(async(q,r)=>{
  if(path!=='sync'||q.method!=='POST'||q.headers['content-type']!=='application/json')throw Error()
  let body=''
  for await(const b of q){body+=b;if(body.length>450000)throw Error()}
- let {id,x,z,room,sitting,bench,look,suits,tool,action,say,nonce,after,profile,join,flowerTag,dexOpen}=JSON.parse(body),now=Date.now()
+ let {id,x,z,room,sitting,bench,look,suits,tool,action,say,nonce,after,profile,join,flowerTag,dexOpen,pets}=JSON.parse(body),now=Date.now()
  if (session) {
    if (profile !== session.profile) { r.writeHead(403); return r.end() }
    id = session.player
@@ -190,6 +192,7 @@ const server=http.createServer(async(q,r)=>{
  gag.cue(u,action,now)
  if(!join || !u.look) if(validLook(look)) u.look=look
  if(!join || !u.suits) if(validSuits(suits)) u.suits=suits
+ if(Array.isArray(pets)) u.pets=Pets.normalize(pets.slice(0,8)) // PET-02: shown on my partner's screen
  if(typeof say==='string'&&say.trim() && Number.isSafeInteger(nonce) ){
  let ackKey=id+':'+nonce
  if(!chat.some(m=>m.ackKey===ackKey)){
@@ -269,7 +272,7 @@ const server=http.createServer(async(q,r)=>{
  sessionTrips.set(profile,v)
  const appearance = { look: u.look, suits: u.suits }
  r.end(JSON.stringify({expedition,now,saveStatus,appearance,ack:chat.some(m=>m.ackKey===id+':'+nonce)?nonce:null,
- chat:chat.filter(m=>m.seq>(Number(after)||0)).map(m=>({seq:m.seq,slot:m.slot,text:m.text,mine:m.id===id})),care,links:arrived?links:undefined,slot:u.slot,flowerTag:tag,flowers:flowerTag===tag?undefined:flowers,farm:farm.view(progress.farm),farmMotion:u.farmMotion,bag:Items.view(u),shells:u.shells||0,shop:!u.room&&Math.hypot(u.x-shop.stall[0],u.z-shop.stall[1])<7?shop.stock(now):undefined,dex:(dex.sync(u,now),dexOpen===true?dex.view(u):undefined),closet:u.closet||Closet.starter(),home:u.room?progress.home[u.room]:!u.voyage?.land?progress.home.yard:undefined,msg,fish:u.fish,snack:u.snack,bite:u.bite?(now>=u.bite?2:1):0,...fishing(u),gag:u.gag,rest:u.rest,pet:{sampledAt:pet.last,warp:pet.warp,x:pet.x,z:pet.z,room:pet.room,happy:pet.happy>now,full:Math.round(pet.full),mine:true},swing:u.swing,caught:u.caught,peer:peer&&{farmMotion:peer.farmMotion,spark:peer.spark,bench:peer.bench,worn:peer.voyage.worn,strike:peer.strike,sitting:peer.sitting,caught:peer.caught,catchSpecies:peer.voyage.catch,bite:peer.bite?(now>=peer.bite?2:1):0,...fishing(peer),gag:peer.gag,rest:peer.rest,tool:peer.tool,swing:peer.swing,greet:peer.greet,pal:peer.pal,pet:{sampledAt:peer.pet.last,warp:peer.pet.warp,x:peer.pet.x,z:peer.pet.z,room:peer.room,happy:peer.pet.happy>now},suits:peer.suits,x:peer.x,z:peer.z,room:peer.room,look:peer.look,slot:peer.slot,heart:now-peer.heart<1800}}))
+ chat:chat.filter(m=>m.seq>(Number(after)||0)).map(m=>({seq:m.seq,slot:m.slot,text:m.text,mine:m.id===id})),care,links:arrived?links:undefined,slot:u.slot,flowerTag:tag,flowers:flowerTag===tag?undefined:flowers,farm:farm.view(progress.farm),farmMotion:u.farmMotion,bag:Items.view(u),shells:u.shells||0,shop:!u.room&&Math.hypot(u.x-shop.stall[0],u.z-shop.stall[1])<7?shop.stock(now):undefined,dex:(dex.sync(u,now),dexOpen===true?dex.view(u):undefined),closet:u.closet||Closet.starter(),home:u.room?progress.home[u.room]:!u.voyage?.land?progress.home.yard:undefined,msg,fish:u.fish,snack:u.snack,bite:u.bite?(now>=u.bite?2:1):0,...fishing(u),gag:u.gag,rest:u.rest,pet:{sampledAt:pet.last,warp:pet.warp,x:pet.x,z:pet.z,room:pet.room,happy:pet.happy>now,full:Math.round(pet.full),mine:true},swing:u.swing,caught:u.caught,peer:peer&&{pets:peer.pets,farmMotion:peer.farmMotion,spark:peer.spark,bench:peer.bench,worn:peer.voyage.worn,strike:peer.strike,sitting:peer.sitting,caught:peer.caught,catchSpecies:peer.voyage.catch,bite:peer.bite?(now>=peer.bite?2:1):0,...fishing(peer),gag:peer.gag,rest:peer.rest,tool:peer.tool,swing:peer.swing,greet:peer.greet,pal:peer.pal,pet:{sampledAt:peer.pet.last,warp:peer.pet.warp,x:peer.pet.x,z:peer.pet.z,room:peer.room,happy:peer.pet.happy>now},suits:peer.suits,x:peer.x,z:peer.z,room:peer.room,look:peer.look,slot:peer.slot,heart:now-peer.heart<1800}}))
 
  }).catch(error => {
    const conflict = error.code === 'CHECKPOINT_CONFLICT'

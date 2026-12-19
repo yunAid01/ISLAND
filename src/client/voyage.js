@@ -833,13 +833,13 @@ function buildVoyage(){
     for(let j=-1;j<=1;j++)ball(0xff8fb3,X+j*.22,.72-j*j*.09,-3,.22,.24,.22,pot)
     return [lamp,pot]
   })
-  const drops=group(),pals=[actor(),actor(),actor()]
+  const drops=group(),pals=[actor(),actor(),actor()],peerPals=[actor(),actor(),actor()]
   const shower=new T.InstancedMesh(new T.BoxGeometry(.014,.34,.014),new T.MeshBasicMaterial({color:0xe0faff,transparent:true,opacity:.55,depthWrite:false}),110)
   shower.frustumCulled=false
   shower.name='rain-streaks'
   drops.add(shower)
   const streakMatrix=new T.Matrix4().makeRotationZ(.18)
-  const portraits=pals.map(dressPet)
+  const portraits=pals.map(dressPet),peerPortraits=peerPals.map(dressPet)
   const bucket=group()
   cone(bucket,0xde8961,0,.29,0,.42,.58,.31)
   cone(bucket,0x87dbdf,0,.59,0,.37,.04,.37)
@@ -963,7 +963,7 @@ function buildVoyage(){
     const a=state.arena,now=clock()
     outside.visible=sea.visible=boat.visible=drops.visible=poop.visible=bucket.visible=false
     plant.hidden=true
-    for(const actor of [buddy,friend,...pals])actor.p.visible=actor.shadow.visible=false
+    for(const actor of [buddy,friend,...pals,...peerPals])actor.p.visible=actor.shadow.visible=false
     for(const dust of puffs)dust.visible=false
     for(const [actor,target,hurt,swing] of [[me,other,a.hurt,swingId],[other,me,a.otherHurt,peer?.swing]]){
       if(!actor.p.visible)continue
@@ -1010,7 +1010,7 @@ function buildVoyage(){
     trigger.textContent=v.arena?'⚔ 장비 · 나가기':v.catch?'🐟 물고기 정리':'⛵ 항해 수첩'
     if(guide&&(v.land||v.arrive>d.now))statusBox.textContent=v.arrive>d.now?'⛵ '+guide.names[v.land]+' 항해 중':statusBox.textContent.split(' · ').slice(0,3).join(' · ')+' · '+guide.names[v.land]+' · '+foe[v.land]+' ♥ '+v.hp
   }
-  let heading=0,restTime=0
+  let heading=0,restTime=0,peerHeading=0,peerRest=0,peerLastX=0,peerLastZ=0
   function draw(t,dt,pose){
     oar.visible=ripple.visible=wake.visible=false
     crossingView=0
@@ -1184,6 +1184,12 @@ function buildVoyage(){
     const elapsed=play?t-play:Infinity
     // PET-01: only the picked pets walk along (slot 0 = left, 1 = right behind me).
     const followers=party.filter(id=>id!=='boksl')
+    // PET-02: my partner's picked pets follow them on my screen; standing close, all our pets play.
+    const peerFollowers=(peer?.pets||[]).filter(id=>id!=='boksl'&&petIds.includes(id))
+    const partnerAt={x:other.p.position.x,z:other.p.position.z}
+    const petsTogether=crew&&ready&&!room&&!seaTrip&&other.p.visible&&typeof PetPlay!=='undefined'&&PetPlay.near({x,z},partnerAt)
+    const ringMid=petsTogether?PetPlay.middle({x,z},partnerAt):null,ringSize=followers.length+peerFollowers.length
+    const petRing=k=>petsTogether?PetPlay.spot(k,ringSize,reduceRowMotion()?0:t,ringMid):null
     pals.forEach((p,index)=>{
       const i=followers.indexOf(petIds[index])
       p.p.visible=p.shadow.visible=crew&&ready&&!room&&!seaTrip&&i>=0
@@ -1192,8 +1198,9 @@ function buildVoyage(){
       const dance=Math.max(0,elapsed-i*270)
       const playing=elapsed>=i*270&&dance<3000
       const offset=trailOffset(i,reduceRowMotion()?0:t,Math.sin(heading),Math.cos(heading),T.MathUtils.smoothstep(restTime,.4,1.9))
-      const X=playing?buddy.p.position.x+side*(1.1+.29*Math.cos(dance*.011)):x+offset.x
-      const Z=playing?buddy.p.position.z+.48*Math.sin(dance*.006):z+offset.z
+      const spot=playing?null:petRing(i)
+      const X=playing?buddy.p.position.x+side*(1.1+.29*Math.cos(dance*.011)):spot?spot.x:x+offset.x
+      const Z=playing?buddy.p.position.z+.48*Math.sin(dance*.006):spot?spot.z:z+offset.z
       const dist=Math.hypot(X-pos.x,Z-pos.z)
       const pace=playing?6.2:dist>2.6?7.4:i?4.9:5.5
       const k=dist>6?1:dist<.085?0:Math.min(1,dt*pace/dist,1-Math.exp(-dt*(i?4:5)))
@@ -1202,6 +1209,7 @@ function buildVoyage(){
       const point=n===1?mistTerrain.safeStep(pos.x,pos.z,walkable(tx,tz)?tx:x,walkable(tx,tz)?tz:z):n===0?HomeTerrain.safeStep(pos.x,pos.z,tx,tz):walkable(tx,tz)?{x:tx,z:tz}:{x,z}
       pose(p,point.x,point.z,joy)
       portraits[index](elapsed<i*270?Infinity:dance,t,dist,dt)
+      if(spot&&!reduceRowMotion())p.p.position.y+=PetPlay.hop(i,t)
       if(playing||joy){
         const toPet=Math.atan2(buddy.p.position.x-pos.x,buddy.p.position.z-pos.z)
         p.body.rotation.y=toPet
@@ -1210,6 +1218,27 @@ function buildVoyage(){
         if(playing)p.arms[i].rotation.z=side*(1.17+.75*Math.sin(dance*.012))
         if(joy)p.head.rotation.z+=side*.16
       }
+    })
+    {
+      const ox=partnerAt.x-peerLastX,oz=partnerAt.z-peerLastZ
+      if(Math.hypot(ox,oz)>.002&&Math.hypot(ox,oz)<3){const turn=Math.atan2(ox,oz)-peerHeading;peerHeading+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7));peerRest=0}else peerRest+=dt
+      peerLastX=partnerAt.x;peerLastZ=partnerAt.z
+    }
+    peerPals.forEach((p,index)=>{
+      const i=peerFollowers.indexOf(petIds[index])
+      p.p.visible=p.shadow.visible=crew&&ready&&!room&&!seaTrip&&other.p.visible&&i>=0
+      if(!p.p.visible)return
+      const pos=p.p.position
+      const offset=trailOffset(i,reduceRowMotion()?0:t,Math.sin(peerHeading),Math.cos(peerHeading),T.MathUtils.smoothstep(peerRest,.4,1.9))
+      const spot=petRing(followers.length+i)
+      const X=spot?spot.x:partnerAt.x+offset.x,Z=spot?spot.z:partnerAt.z+offset.z
+      const dist=Math.hypot(X-pos.x,Z-pos.z)
+      const k=dist>6?1:dist<.085?0:Math.min(1,dt*(dist>2.6?7.4:5)/dist,1-Math.exp(-dt*4.5))
+      const tx=pos.x+(X-pos.x)*k,tz=pos.z+(Z-pos.z)*k
+      const point=n===1?mistTerrain.safeStep(pos.x,pos.z,walkable(tx,tz)?tx:partnerAt.x,walkable(tx,tz)?tz:partnerAt.z):n===0?HomeTerrain.safeStep(pos.x,pos.z,tx,tz):walkable(tx,tz)?{x:tx,z:tz}:partnerAt
+      pose(p,point.x,point.z,!!spot)
+      peerPortraits[index](Infinity,t,dist,dt)
+      if(spot&&!reduceRowMotion())p.p.position.y+=PetPlay.hop(followers.length+i,t)
     })
     if(elapsed<3000)buddy.p.children[0].rotation.z=.24*Math.sin(t*.018)
     if(elapsed>3000&&elapsed<5400){buddy.heart.visible=true;buddy.express(true,t,true)}

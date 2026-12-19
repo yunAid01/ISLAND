@@ -9,7 +9,7 @@
 | `audio/` | 에셋 없는 Web Audio 발소리·효과음(`island-audio.js`) |
 | `bag/` | 탭 있는 내 가방 (`bag.js` 화면, `bag-view.js` 탭·칸·버튼 규칙) |
 | `camera/` | 따라가는 가까운 시점(`follow-cam.js`, 30° 위·뒤) — `🎥 시점` 버튼으로 전체 보기와 바꿈 |
-| `character/` | 꾸익씨 옷장(`wardrobe.js`), 쉬는 동료 산책(`companion-roam.js`), 캐릭터·펫 겹침 방지(`separation.js`) |
+| `character/` | 꾸익씨 옷장(`wardrobe.js`), 쉬는 동료 산책(`companion-roam.js`), 캐릭터·펫 겹침 방지(`separation.js`), 둘이 가까우면 펫끼리 놀기(`pet-play.js`) |
 | `dex/` | 꾸익 도감 화면(`dex.js`) |
 | `farm/` | 해바라기, 밭 작물 모양(`crop-models.js`) |
 | `home/` | 집 안 가구 모양과 배치(`furniture.js`, BUILD-01) |
