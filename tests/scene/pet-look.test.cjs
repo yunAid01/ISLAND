@@ -24,7 +24,7 @@ function rig(){
   const joint=()=>new T.Group().add(new T.Mesh())
   const faceMat=new T.MeshStandardMaterial()
   const fur=new T.Mesh(new T.SphereGeometry(),[faceMat,new T.MeshStandardMaterial()])
-  return {head:new T.Group().add(fur),p:new T.Group(),shadow:new T.Group(),fur,faceMat,
+  return {head:new T.Group().add(fur),p:new T.Group(),body:new T.Group(),shadow:new T.Group(),fur,faceMat,
     maps:[new T.Texture(),new T.Texture()],coat:new T.Mesh(),ears:[joint(),joint()],
     arms:[joint(),joint()],legs:[joint(),joint()]}
 }

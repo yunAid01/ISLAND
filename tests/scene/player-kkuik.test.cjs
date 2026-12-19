@@ -29,3 +29,10 @@ test('the outfit menu no longer offers to turn the player into a bear or a rabbi
   const html = require('node:fs').readFileSync('public/index.html', 'utf8');
   assert.doesNotMatch(html, /'캐릭터 곰돌이 사람 토끼'/);
 });
+
+test('a new player wears the character-sheet outfit, not the old striped default', () => {
+  const ctx = loadScene();
+  assert.equal(vm.runInContext(`defaultSuits(0)[0]`, ctx), vm.runInContext(`KkuikWardrobe.defaults.yun.suit`, ctx));
+  assert.equal(vm.runInContext(`defaultSuits(1)[0]`, ctx), vm.runInContext(`KkuikWardrobe.defaults.park.suit`, ctx));
+  assert.equal(vm.runInContext(`defaultSuits(1).length`, ctx), 2, 'the second outfit still dresses the pet');
+});

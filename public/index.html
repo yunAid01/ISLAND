@@ -90,7 +90,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 </style>
 <dialog id="journal" aria-label="항해 수첩"></dialog>
 <script src="src/client/gag/comic.js"></script><script src="src/client/island-water.js"></script><script src="src/client/home-districts.js"></script><script src="src/shared/home-terrain.js"></script><script src="src/shared/mist-terrain.js"></script><script src="src/client/voyage.js"></script>
-<footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id="openJournal">⛵ 항해 수첩</button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id="openCare" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" aria-haspopup="dialog">🐥 꾸익씨</button><button onclick="dress.showModal()">옷장</button><button id=plant>🌼 꽃 심기</button><button id=love>♥</button><button onclick="cam.zoom=cam.zoom===1?1.65:1;cam.updateProjectionMatrix()">확대</button></footer>
+<footer><button id=chatToggle>💬 채팅<span class=keyHint> · Enter</span></button><button id="openJournal">⛵ 항해 수첩</button><button id=use>스페이스</button><button id=bagButton aria-haspopup="dialog">🎒 가방<span class=keyHint> B</span></button><button id="openCare" aria-haspopup="dialog">🐾 복슬이</button><button id="openCrew" aria-haspopup="dialog">🧸 곰돌이·토끼</button><button onclick="dress.showModal()">옷장</button><button id=plant>🌼 꽃 심기</button><button id=love>♥</button><button onclick="cam.zoom=cam.zoom===1?1.65:1;cam.updateProjectionMatrix()">확대</button></footer>
 <link rel="stylesheet" href="src/client/bag/bag.css">
 <style>@media(pointer:coarse){.keyHint{display:none}footer button{min-height:44px}}</style>
 <dialog id=bag aria-labelledby="bagTitle"></dialog>
@@ -109,7 +109,7 @@ header section,footer button,#chatToggle{border:1px solid #fff9e7a8;box-shadow:0
 <form method="dialog"><button type="submit">닫기</button></form>
 </dialog>
 <dialog id="crewPanel" class="actor-panel" aria-labelledby="crewTitle">
-<h2 id="crewTitle">🐥 꾸익씨 동료</h2><p>따라다니는 윤꾸익·박꾸익 캐릭터야. 함께 접속한 플레이어와는 별개야.</p>
+<h2 id="crewTitle">🧸 곰돌이·토끼</h2><p>복슬이처럼 같이 산책하는 우리 펫이야.</p>
 <p id="crewState" role="status"></p>
 <div class="actor-controls"><button type="button" id="crewToggle" autofocus>따라오기</button><button type="button" id="crewPlay">복슬이와 놀기</button></div>
 <form method="dialog"><button type="submit">닫기</button></form>
@@ -693,9 +693,10 @@ const buddyMotion=createPetMotion(),friendMotion=createPetMotion()
 const buddy=actor();buddy.p.scale.setScalar(.58);buddy.shadow.scale.multiplyScalar(.58)
 const friend=actor();friend.p.scale.setScalar(.58);friend.shadow.scale.multiplyScalar(.58)
 let suits=profile?previous?.suits:null
-const presets=['519ab9','f67d8e','ffba37','59b782']
+const presets=KkuikWardrobe.tops
 // CHAR-01: both players are 꾸익씨 (윤꾸익 slot 0, 박꾸익 slot 1), drawn by the wardrobe model.
 const defaultLook=slot=>KkuikWardrobe.defaults[slot?'park':'yun'].look
+const defaultSuits=slot=>[KkuikWardrobe.defaults[slot?'park':'yun'].suit,slot?'ff86acfff4d341':'60b4bcfff1b932']
 function wear(o,code){
 if(!code||o.fabric===code)return;o.fabric=code
 let base='#'+code.slice(0,6),trim='#'+code.slice(6,12),pattern=+code[12],cut=+code[13]
@@ -1372,7 +1373,7 @@ if(hostedGame && res.status===409){statusBox.textContent='다른 세션이 사�
 if(res.status===409){picnic?.reset();profile=null;ready=false;peer=null;sessionStorage.removeItem(playerKey);entrance.show('이 프로필은 사용 중이에요. 다른 프로필을 골라 주세요.');return}
 let d=await res.json();if(!d.pet){statusBox.textContent="새 버전은 Start.cmd로 열어 줘";return}
 if(!ready){ready=true;entrance.close();me.p.visible=true;slot=d.slot;x=slot?1:-1;me.p.position.set(x,0,z);look=d.appearance?.look||look||defaultLook(slot)
-suits=d.appearance?.suits||suits||[presets[look[3]]+'fff6db10',slot?'ff86acfff4d341':'60b4bcfff1b932']
+suits=d.appearance?.suits||suits||defaultSuits(slot)
 showStyle();refreshClothes();rememberPlayer();choices.querySelectorAll('select').forEach((el,i)=>el.selectedIndex=+look[i])
 for(let url of d.links||[]){let el=document.createElement('input');el.readOnly=true;el.value=url;el.onclick=()=>el.select();links.append(el)}}
 slot=d.slot

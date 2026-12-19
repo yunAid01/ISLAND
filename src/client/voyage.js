@@ -807,14 +807,14 @@ function buildVoyage(){
   shower.name='rain-streaks'
   drops.add(shower)
   const streakMatrix=new T.Matrix4().makeRotationZ(.18)
-  const portraits=pals.map(dressCompanion)
+  const portraits=pals.map(dressPet)
   const bucket=group()
   cone(bucket,0xde8961,0,.29,0,.42,.58,.31)
   cone(bucket,0x87dbdf,0,.59,0,.37,.04,.37)
   const hoop=mesh(new T.TorusGeometry(.41,.045,8,20),0xffdc9a,0,.82,0,bucket)
   const net=ball(0xddffff,0,.64,0,.38,.27,.38,bucket)
   net.material.wireframe=true
-  // One leaf pin and one ribbon keep the two companions distinct from the players.
+  // A leaf pin for 곰돌이 and a ribbon for 토끼, as small accessories.
   const pin=group(pals[0].head)
   pin.position.set(-.47,.49,.45)
   for(const sign of [-1,1]){
@@ -1223,13 +1223,18 @@ function buildVoyage(){
   return {draw,update,homeLocation,get upland(){return peaks[state.land]},get raining(){return rain},get crossingView(){return crossingView},get raftPosition(){return boat.position},petEquipment,petGag,playCompanions,toggleCompanions(){crew=!crew},get companionsFollowing(){return crew},prompt,useAction,fishCue,benchTarget,sailing,locked,walkable,fishingSpot,inFishingWater,onPondBank,castPoint,get arena(){return !!state.arena},chime,audio,rest,get resting(){return performance.now()<restUntil},get land(){return state.land},get seated(){return bench}}
 }
 
-// The two companions reuse actor() joints. Their artwork never changes a player's look.
-function companionFace(park,mood){
+// CHAR-01: the two followers are pets like 복슬이 — 곰돌이 (0) and 토끼 (1). They reuse actor() joints
+// and never change a player's look. Original designs drawn with basic shapes (docs/CHARACTERS.md).
+const petLooks=[
+  {name:'bear-pet',fur:'#d9975a',muzzle:'#ffe3bd',inner:0xffc9a3,furHex:0xd9975a,coat:0x8fcbe9,blush:'#ff9a86',nose:'#3b2426'},
+  {name:'rabbit-pet',fur:'#fff4ea',muzzle:'#ffffff',inner:0xffb3c4,furHex:0xfff4ea,coat:0xc9b6f2,blush:'#ffa3b5',nose:'#f2879a'}
+]
+function petFace(look,mood){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=384
-  const g=canvas.getContext('2d'),ink='#211821'
+  const g=canvas.getContext('2d'),ink='#2a1d24'
   g.scale(1.5,1.5)
-  g.fillStyle='#ffe0c3';g.fillRect(0,0,256,256)
+  g.fillStyle=look.fur;g.fillRect(0,0,256,256)
   g.lineCap=g.lineJoin='round';g.strokeStyle=ink
   function oval(x,y,w,h,color,angle=0){
     g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,angle,0,2*Math.PI);g.fill()
@@ -1239,85 +1244,65 @@ function companionFace(park,mood){
     if(fill){g.fillStyle=fill;g.fill(curve)}
     g.lineWidth=width;g.stroke(curve)
   }
-  const surprise=mood==='surprise',pout=mood==='pout',grin=mood==='grin'
+  const surprise=mood==='surprise',pout=mood==='pout',grin=mood==='grin',blink=mood==='blink'
+  const rabbit=look.name==='rabbit-pet'
+  // 곰돌이: a wide round muzzle. 토끼: a small muzzle with two front teeth.
+  oval(128,166,rabbit?28:46,rabbit?22:33,look.muzzle)
   for(const side of [-1,1]){
     g.save();g.translate(128,0);g.scale(side,1)
-    oval(68,158,park?14:11,park?10:6,'#ff9077',-.14)
-    if(mood==='blink'||(grin&&park)){
-      pen(park?'M19 138 Q40 111 63 134':'M16 134 Q35 144 62 132',8)
-    }else if(park){
-      oval(41,133,27,surprise?24:18,ink,.16)
-      oval(40,131,18,surprise?16:10,'#fffdf4',.13)
-      if(surprise)oval(35,134,4,6,ink)
-    }else if(surprise){
-      oval(41,131,20,23,ink);oval(36,124,7,6,'white')
-    }else{
-      pen('M15 127 Q37 131 66 123 C62 151 25 157 15 127Z',5,ink)
-      oval(32,134,7,3.1,'#fffdf2',-.14)
-    }
-    if(pout)pen('M13 117 L55 104',6)
-    else if(surprise)pen('M26 102 Q40 93 55 101',5)
-    else if(!park)pen(side===1?'M17 116 Q43 110 60 104':'M19 110 L58 115',5)
+    oval(70,162,15,9,look.blush)
+    if(blink||grin)pen('M30 130 Q44 120 58 130',7)
+    else if(surprise){oval(44,128,13,16,ink);oval(40,122,5,5,'white')}
+    else{oval(44,130,10,12,ink);oval(41,125,4,4,'white')}
+    if(pout)pen('M28 108 L58 116',5)
     g.restore()
   }
-  if(!park)pen('M127 137 L125 150',4)
-  if(pout)pen('M105 162 Q118 178 107 186 M108 174 Q126 168 144 175 Q151 167 150 163 M144 175 L149 184',5)
-  else if(surprise)oval(128,179,park?22:13,park?25:17,ink)
-  else if(grin){
-    pen('M87 166 Q117 175 166 161 C186 188 109 204 87 166Z',6,'#fffdfa')
-    pen('M113 179 L148 175 M128 172 L129 182',3)
-  }else if(park)pen('M99 162 Q131 157 158 165 C155 204 101 202 99 162Z',6,'#fc967f')
-  else pen('M101 168 Q132 187 157 162 L164 166',6)
+  oval(128,152,12,8,look.nose)
+  if(surprise)oval(128,182,9,11,ink)
+  else if(pout)pen('M116 184 Q128 176 140 184',5)
+  else if(grin)pen('M110 172 Q128 196 146 172 Z',5,'#ff8fa0')
+  else pen('M128 160 L128 170 M114 176 Q121 182 128 172 Q135 182 142 176',5)
+  if(rabbit&&!surprise&&!grin)pen('M122 178 L122 188 L134 188 L134 178 M128 178 L128 188',3,'#ffffff')
   const texture=new T.CanvasTexture(canvas)
   texture.colorSpace=T.SRGBColorSpace
   return texture
 }
 
-function dressCompanion(p,index){
-  const park=index===1, hair=0x241e28, skin=0xffdfbe
-  p.p.name=park?'park-companion':'yun-companion'
-  p.p.scale.setScalar(.73);p.shadow.scale.multiplyScalar(.73)
-  p.coat.material.color.set(park?0xb6df58:0x72bdec)
+function dressPet(p,index){
+  const look=petLooks[index],rabbit=index===1
+  p.p.name=look.name
+  p.p.scale.setScalar(.6);p.shadow.scale.multiplyScalar(.6)
+  p.coat.material.color.set(look.coat)
   p.coat.material.roughness=.96
   p.fur.name='portrait'
-  p.fur.material[1].color.set(skin)
-  const faces=['rest','blink','surprise','pout','grin'].map(m=>companionFace(park,m))
+  p.fur.material[1].color.set(look.furHex)
+  const faces=['rest','blink','surprise','pout','grin'].map(m=>petFace(look,m))
   p.maps[0].dispose();p.maps[1].dispose()
   // actor.animate selects the first two maps on each blink.
   p.maps[0]=faces[0];p.maps[1]=faces[1];p.faceMat.map=faces[0]
-  const tuft=(x,y,z,w,h,d)=>ball(hair,x,y,z,w,h,d,p.head)
-  tuft(0,.25,-.13,.905,.61,.722)
-  tuft(0,-.055,-.36,.816,park?.69:.53,.43)
   for(let i=0;i<2;i++){
     const side=i?1:-1
-    const ear=p.ears[i].children[0]
-    ear.material.color.set(skin);ear.position.set(.014*side,-.12,.03)
-    ear.scale.set(.172,.192,.146);ear.rotation.z=0
-    p.arms[i].children[0].material.color.set(skin)
-    p.legs[i].children[0].material.color.set(park?0x804052:0x324967)
-    tuft(.738*side,.193,.1,.125,.251,.238)
-  }
-  if(park){
-    for(let i=-2;i<=2;i++){
-      const bang=tuft(i*.265,.417+.024*i*i,.533-.048*i*i,.19,.297,.173)
-      bang.rotation.z=i*.14;bang.name='round-fringe'
+    // The shared rig animates its floppy dog ears; hide them and grow this pet's own ears on the head.
+    p.ears[i].children[0].visible=false
+    p.arms[i].children[0].material.color.set(look.furHex)
+    p.legs[i].children[0].material.color.set(look.furHex)
+    if(rabbit){
+      const ear=ball(look.furHex,.27*side,.86,-.05,.16,.46,.12,p.head)
+      ear.name='rabbit-ear';ear.rotation.z=-.16*side
+      ball(look.inner,0,.02,.6,.55,.78,.3,ear)
+    }else{
+      const ear=ball(look.furHex,.55*side,.55,-.02,.22,.21,.14,p.head)
+      ear.name='bear-ear'
+      ball(look.inner,0,0,.55,.6,.6,.4,ear)
     }
-    for(const side of [-1,1]){
-      const tie=tuft(.633*side,-.42,-.379,.253,.426,.238)
-      tie.name='low-tie';tie.rotation.z=.36*side
-      ball(0xf97690,.654*side,-.264,-.259,.212,.085,.199,p.head)
-    }
-  }else{
-    const left=tuft(-.467,.434,.41,.453,.24,.29)
-    const right=tuft(.285,.449,.435,.583,.275,.302)
-    left.rotation.z=.53;right.rotation.z=-.38;right.name='parted-fringe'
   }
-  // At rest the tiny side-to-side follower drift otherwise turns both faces away.
+  // A round tail: fluffy white for 토끼, small and fur-coloured for 곰돌이.
+  ball(rabbit?0xffffff:look.furHex,0,.5,-.46,rabbit?.17:.12,rabbit?.17:.12,rabbit?.17:.12,p.body).name='pet-tail'
   let yaw=0
   return (age,t,distance,dt)=>{
     if(distance!==undefined){
       const resting=age>=5400&&distance<.32
-      const target=resting?(park?-.23:.23):p.body.rotation.y
+      const target=resting?(rabbit?-.23:.23):p.body.rotation.y
       if(!resting)yaw=target
       else yaw+=Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw))*(1-Math.exp(-7*dt))
       p.body.rotation.y=yaw
