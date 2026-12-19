@@ -26,4 +26,5 @@ Render 운영 서비스(https://island-v3ow.onrender.com)가 `main`에 연결돼
 ## 마지막으로 멈춘 곳
 
 - 12/19: 용용이 새 모양(Gemini 패치에서 실제 마스코트와 겹치는 가지뿔·외송곳니·볼 수염·줄무늬 배를 뺌) 배포. AGENTS/RENDERING에 "Three.js + Blender 규칙" 추가.
-- 다음: Gemini WORLD-SCULPT-02 패치 적용 → 섬별 브금(Web Audio, 음원 파일 없음).
+- WORLD-SCULPT-02 패치 배포. MUSIC-01 섬별 브금(`src/client/audio/island-music.js`, Web Audio로 연주, 음원 파일 없음): 본섬 우쿨렐레·안개 몽글·아마존 마림바·얼음 종·용암 북·다람쥐 통통·항해. 메뉴에서 켜기/끄기·볼륨.
+- 다음: Gemini home-landmarks-realism 패치 → 랜덤 맵·집 짓기(범위 오너 확인 중).

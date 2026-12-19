@@ -49,6 +49,7 @@ const assets = new Map([
   ['src/client/scenery/wind.js', ['src/client/scenery/wind.js', 'application/javascript;charset=utf-8']],
   ['src/client/scenery/atmosphere.js', ['src/client/scenery/atmosphere.js', 'application/javascript;charset=utf-8']],
   ['src/client/audio/island-audio.js', ['src/client/audio/island-audio.js', 'application/javascript;charset=utf-8']],
+  ['src/client/audio/island-music.js', ['src/client/audio/island-music.js', 'application/javascript;charset=utf-8']],
   ['src/client/touch/drag.js', ['src/client/touch/drag.js', 'application/javascript;charset=utf-8']],
   ['src/client/garden/flower-bed.js', ['src/client/garden/flower-bed.js', 'application/javascript;charset=utf-8']],
   ['src/client/landmark/ice-bell.js', ['src/client/landmark/ice-bell.js', 'application/javascript;charset=utf-8']],

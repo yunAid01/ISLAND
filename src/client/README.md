@@ -6,7 +6,7 @@
 | `island-water.js` | 바다 물결·너울·해안 거품 |
 | `home-districts.js` | 본섬 구역(마을·항구·과수원…) |
 | `pet-motion.js` | 펫이 끊기지 않고 부드럽게 걷기 |
-| `audio/` | 에셋 없는 Web Audio 발소리·효과음(`island-audio.js`) |
+| `audio/` | 에셋 없는 Web Audio 발소리·효과음(`island-audio.js`), 섬별 브금(`island-music.js`) |
 | `bag/` | 탭 있는 내 가방 (`bag.js` 화면, `bag-view.js` 탭·칸·버튼 규칙) |
 | `camera/` | 따라가는 가까운 시점(`follow-cam.js`, 30° 위·뒤) — `🎥 시점` 버튼으로 전체 보기와 바꿈 |
 | `character/` | 꾸익씨 옷장(`wardrobe.js`), 쉬는 동료 산책(`companion-roam.js`), 캐릭터·펫 겹침 방지(`separation.js`), 둘이 가까우면 펫끼리 놀기(`pet-play.js`) |
